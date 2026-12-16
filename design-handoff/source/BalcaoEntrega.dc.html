@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<title>Balcão · Receber entrega</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="roots.css">
+<link rel="stylesheet" href="ds/bramble/components/bundle.css">
+<script src="ds/bramble/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&amp;family=DM+Serif+Display&amp;family=DM+Sans:wght@400;700&amp;family=Patrick+Hand&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="tela"><div class="rola"><header class="cab claro" style="background: var(--terracotta)"><div class="cab-l" style="height: 104px"><div><div style="display: flex; align-items: center; gap: 12px; color: inherit"><a class="ib foco" href="BalcaoEstoque.dc.html" aria-label="Back to Stock"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M15 5l-7 7 7 7"></path></svg></a><span class="st">Stock</span></div></div><div class="cab-m anda"><span class="bicho corre"><span class="mk m-corre" aria-hidden="true" style="width: 126px; height: 104px; color: #fcf4e2"></span></span></div></div><h1 class="dm">Log a delivery</h1><p class="p" style="margin-top: 10px">Check the boxes against the order.</p><svg class="onda" viewBox="0 0 390 30" preserveAspectRatio="none" aria-hidden="true" style="bottom: -1px; height: 28px"><path d="M0 16C50 -2 96 -2 150 12s104 14 152 2 66-12 88-6v24H0z" fill="var(--surface)"></path></svg></header><div><div class="li"><div style="flex: 1; min-width: 0"><h2 class="st">Oat milk</h2><p class="sm mu">{{ d_aveia }}</p></div><button class="ib" type="button" aria-label="Less Oat milk" onClick="{{ m_aveia }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5 12h14"></path></svg></button><span class="st num" style="width: 28px; text-align: center">{{ aveia }}</span><button class="ib" type="button" aria-label="More Oat milk" onClick="{{ p_aveia }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 5v14M5 12h14"></path></svg></button></div><div class="li"><div style="flex: 1; min-width: 0"><h2 class="st">Strawberries</h2><p class="sm mu">{{ d_morango }}</p></div><button class="ib" type="button" aria-label="Less Strawberries" onClick="{{ m_morango }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5 12h14"></path></svg></button><span class="st num" style="width: 28px; text-align: center">{{ morango }}</span><button class="ib" type="button" aria-label="More Strawberries" onClick="{{ p_morango }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 5v14M5 12h14"></path></svg></button></div><div class="li"><div style="flex: 1; min-width: 0"><h2 class="st">12 oz cups</h2><p class="sm mu">{{ d_copo }}</p></div><button class="ib" type="button" aria-label="Less 12 oz cups" onClick="{{ m_copo }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5 12h14"></path></svg></button><span class="st num" style="width: 28px; text-align: center">{{ copo }}</span><button class="ib" type="button" aria-label="More 12 oz cups" onClick="{{ p_copo }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 5v14M5 12h14"></path></svg></button></div></div><label class="campo">If something is missing<select class="inp"><option>Tell the supplier</option><option>Coming in the next delivery</option><option>We ordered too many</option></select></label><div style="padding-bottom: 4px"><div class="cheio"><x-import component-from-global-scope="Bramble.Button" variant="primary" size="md" on-click="{{ salvar }}">{{ rotulo }}</x-import></div></div></div><div class="barra"><dc-import name="NavBalcao" ativo="estoque" hint-size="100%,84px"></dc-import></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+state={"aveia": 16, "morango": 6, "copo": 15, "ok": false};
+renderVals() {
+const s=this.state,E={"aveia": [16, "cartons"], "morango": [7, "punnets"], "copo": [15, "sleeves"]};const r={}; Object.keys(E).forEach(k=>{const df=s[k]-E[k][0]; r[k]=s[k]; r['d_'+k]='Ordered '+E[k][0]+' '+E[k][1]+(df?', '+Math.abs(df)+(df>0?' over':' short'):''); r['m_'+k]=()=>this.setState({[k]:Math.max(0,s[k]-1),ok:false}); r['p_'+k]=()=>this.setState({[k]:s[k]+1,ok:false})}); r.rotulo=s.ok?'Added to stock':'Add to stock'; r.salvar=()=>this.setState({ok:true}); return r;
+}
+}
+</script>
+</body>
+</html>

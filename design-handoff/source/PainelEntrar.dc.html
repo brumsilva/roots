@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<title>Painel · Entrar</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="roots.css">
+<link rel="stylesheet" href="ds/bramble/components/bundle.css">
+<script src="ds/bramble/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&amp;family=DM+Serif+Display&amp;family=DM+Sans:wght@400;700&amp;family=Patrick+Hand&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="pag" style="min-height: 900px"><div style="flex: 1 1 480px; background: var(--terracotta); color: var(--on-accent); position: relative; overflow: hidden; min-height: 360px"><span class="mk m-lr" aria-hidden="true" style="width: 269px; height: 330px; color: var(--peach); position: absolute; left: 70px; top: 90px; transform: rotate(-3deg)"></span><span class="mk m-lo" aria-hidden="true" style="width: 208px; height: 280px; color: #fcf4e2; position: absolute; left: 50px; top: 450px; transform: rotate(-4deg)"></span><span class="mk m-lt" aria-hidden="true" style="width: 222px; height: 280px; color: var(--ink); position: absolute; left: 246px; top: 462px; transform: rotate(2deg)"></span><span class="mk m-ls" aria-hidden="true" style="width: 216px; height: 280px; color: #fcf4e2; position: absolute; left: 448px; top: 446px; transform: rotate(4deg)"></span><div class="anda" style="position: absolute; left: 190px; top: 70px"><span class="bicho"><span class="mk m-walk" aria-hidden="true" style="width: 447px; height: 396px; color: var(--berry-print)"></span></span></div></div><main style="flex: 1 1 420px; display: grid; place-items: center; padding: 48px 24px"><div style="width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 18px"><div><h1 class="dm">Hi, team</h1><p class="p mu" style="margin-top: 8px">Sign in to run the club.</p></div><sc-if value="{{ falha }}" hint-placeholder-val="{{ false }}"><p class="aviso sm" role="alert">{{ falha }}</p></sc-if><div style="display: flex; flex-direction: column; gap: 4px; min-width: 0"><label class="campo">Work email<input class="inp" type="email" placeholder="you@roots.ie" autocomplete="username" value="{{ f_email }}" onChange="{{ s_email }}"></label><sc-if value="{{ e_email }}" hint-placeholder-val="{{ false }}"><p class="err" role="alert">{{ e_email }}</p></sc-if></div><div style="display: flex; flex-direction: column; gap: 4px; min-width: 0"><label class="campo">Password<input class="inp" type="password" placeholder="Your password" autocomplete="current-password" value="{{ f_pw }}" onChange="{{ s_pw }}"></label><sc-if value="{{ e_pw }}" hint-placeholder-val="{{ false }}"><p class="err" role="alert">{{ e_pw }}</p></sc-if></div><a href="PainelGeral.dc.html" class="brm-btn brm-btn-primary brm-btn-md lk" style="width: 100%">Sign in</a><a href="Forgot.dc.html" class="brm-btn brm-btn-ghost brm-btn-md lk" style="">Forgot password?</a><p class="sm mu">This is private. Ask your manager if you need access.</p></div></main></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 900}}'>
+class Component extends DCLogic {
+state={f:{email:'',pw:''},err:{}};
+renderVals() {
+const s=this.state,r={},view=s.view||this.props.view||''; Object.keys(s.f).forEach(k=>{r['f_'+k]=s.f[k]; r['s_'+k]=e=>this.setState({f:{...this.state.f,[k]:e.target.value},err:{...(this.state.err||{}),[k]:''}}); r['e_'+k]=(s.err||{})[k]||''});
+r.falha=view==='wrong'?'That email and password don’t match.':'';return r;
+}
+}
+</script>
+</body>
+</html>

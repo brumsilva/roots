@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<title>Cliente · Seus dados</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="roots.css">
+<link rel="stylesheet" href="ds/bramble/components/bundle.css">
+<script src="ds/bramble/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&amp;family=DM+Serif+Display&amp;family=DM+Sans:wght@400;700&amp;family=Patrick+Hand&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="tela cli"><div class="rola"><header class="cab claro" style="background: var(--blush)"><div class="cab-l" style="height: 92px"><div><div style="display: flex; align-items: center; gap: 12px; color: inherit"><a class="ib foco" href="Perfil.dc.html" aria-label="Back to You"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M15 5l-7 7 7 7"></path></svg></a><span class="st">You</span></div></div><div class="cab-m anda"><span class="bicho"><span class="mk m-zen" aria-hidden="true" style="width: 114px; height: 92px; color: var(--berry-print)"></span></span></div></div><h1 class="dm">Your data</h1><svg class="onda" viewBox="0 0 390 30" preserveAspectRatio="none" aria-hidden="true" style="bottom: -1px; height: 28px"><path d="M0 16C50 -2 96 -2 150 12s104 14 152 2 66-12 88-6v24H0z" fill="var(--surface)"></path></svg></header>
+<section class="card" style="display: flex; flex-direction: column; gap: 12px; align-items: flex-start"><h2 class="st">Get a copy</h2><p class="p mu">Your details, cards and full history in one file, sent to your email.</p><x-import component-from-global-scope="Bramble.Button" variant="secondary" size="md" on-click="{{ pedir }}">{{ rot }}</x-import></section>
+<section class="card" style="display: flex; flex-direction: column; gap: 12px; align-items: flex-start"><h2 class="st">What we keep</h2><p class="p mu">Your name, email and mobile, to protect your card. Your stamps, to run the club. We never see where you are.</p></section>
+<section style="display: flex; flex-direction: column; gap: 12px; align-items: flex-start"><h2 class="st">Delete account</h2><p class="p mu">Your card stops working and your stamps are gone for good.</p><div class="perigo"><x-import component-from-global-scope="Bramble.Button" variant="secondary" size="md" on-click="{{ abrir }}">Delete my account</x-import></div></section></div><div class="barra"><dc-import name="NavCliente" ativo="perfil" hint-size="100%,84px"></dc-import></div>
+<sc-if value="{{ apagar }}" hint-placeholder-val="{{ false }}"><div class="veu"><section class="dlg" role="dialog" aria-modal="true" aria-label="Delete your account?"><h2 class="tt">Delete your account?</h2><p class="p">You’ll lose 7 coffee, 2 bowl and 3 sandwich stamps. We can’t bring them back.</p><label style="display: flex; gap: 12px; align-items: flex-start"><input class="ck" type="checkbox" checked="{{ sei }}" onChange="{{ tsei }}"><span class="p">I understand my stamps will be lost.</span></label><div class="ch"><sc-if value="{{ sei }}" hint-placeholder-val="{{ false }}"><a class="brm-btn brm-btn-secondary brm-btn-md lk" href="Abertura.dc.html" style="color: var(--error); border-color: var(--error)">Delete for good</a></sc-if><x-import component-from-global-scope="Bramble.Button" variant="secondary" size="md" on-click="{{ fechar }}">Keep my card</x-import></div></section></div></sc-if></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+state={ok:false,m:null,sei:false};
+renderVals() {
+const s=this.state,m=s.m===null?this.props.view==='delete':s.m;return {rot:s.ok?'On its way to your email':'Email me a copy',pedir:()=>this.setState({ok:true}),apagar:m,abrir:()=>this.setState({m:true}),fechar:()=>this.setState({m:false,sei:false}),sei:s.sei,tsei:()=>this.setState({sei:!s.sei})};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<title>Balcão · Aceitar convite</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="roots.css">
+<link rel="stylesheet" href="ds/bramble/components/bundle.css">
+<script src="ds/bramble/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&amp;family=DM+Serif+Display&amp;family=DM+Sans:wght@400;700&amp;family=Patrick+Hand&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="tela"><div class="rola"><sc-if value="{{ ok }}" hint-placeholder-val="{{ true }}"><header class="cab claro" style="background: var(--peach)"><div class="cab-l" style="height: 130px"><div><div role="img" aria-label="Roots" style="padding-top: 2px"><span class="mk m-word" aria-hidden="true" style="width: 105px; height: 28px; color: currentColor"></span></div></div><div class="cab-m anda"><span class="bicho"><span class="mk m-danca" aria-hidden="true" style="width: 128px; height: 130px; color: var(--berry-print)"></span></span></div></div><h1 class="dm">Welcome in</h1><p class="p" style="margin-top: 10px">Júlia added you as a barista at Drury Street.</p><svg class="onda" viewBox="0 0 390 30" preserveAspectRatio="none" aria-hidden="true" style="bottom: -1px; height: 28px"><path d="M0 16C50 -2 96 -2 150 12s104 14 152 2 66-12 88-6v24H0z" fill="var(--surface)"></path></svg></header></sc-if><sc-if value="{{ velho }}" hint-placeholder-val="{{ false }}"><header class="cab claro" style="background: var(--terracotta)"><div class="cab-l" style="height: 116px"><div><div role="img" aria-label="Roots" style="padding-top: 2px"><span class="mk m-word" aria-hidden="true" style="width: 105px; height: 28px; color: currentColor"></span></div></div><div class="cab-m anda"><span class="bicho"><span class="mk m-zen" aria-hidden="true" style="width: 143px; height: 116px; color: #fcf4e2"></span></span></div></div><h1 class="dm">Invite expired</h1><svg class="onda" viewBox="0 0 390 30" preserveAspectRatio="none" aria-hidden="true" style="bottom: -1px; height: 28px"><path d="M0 16C50 -2 96 -2 150 12s104 14 152 2 66-12 88-6v24H0z" fill="var(--surface)"></path></svg></header></sc-if><sc-if value="{{ ok }}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 18px"><div style="display: flex; flex-direction: column; gap: 4px; min-width: 0"><label class="campo">Your name<input class="inp" type="text" placeholder="" autocomplete="off" value="{{ f_nome }}" onChange="{{ s_nome }}"></label><sc-if value="{{ e_nome }}" hint-placeholder-val="{{ false }}"><p class="err" role="alert">{{ e_nome }}</p></sc-if></div><div style="display: flex; flex-direction: column; gap: 4px; min-width: 0"><label class="campo">Choose a password<input class="inp" type="password" placeholder="At least 8 characters" autocomplete="new-password" value="{{ f_pw }}" onChange="{{ s_pw }}"></label><sc-if value="{{ e_pw }}" hint-placeholder-val="{{ false }}"><p class="err" role="alert">{{ e_pw }}</p></sc-if></div><div class="card"><h2 class="st">As a barista you can</h2><p class="p mu">Add stamps, redeem rewards, count stock and tick off tasks. Fixing a balance takes a manager.</p></div><sc-if value="{{ livre }}" hint-placeholder-val="{{ false }}"><a href="BalcaoEscanear.dc.html" class="brm-btn brm-btn-primary brm-btn-md lk" style="width: 100%">Join the team</a></sc-if><sc-if value="{{ falta }}" hint-placeholder-val="{{ true }}"><div class="cheio"><x-import component-from-global-scope="Bramble.Button" variant="primary" size="md" on-click="{{ vai }}">Join the team</x-import></div></sc-if></div></sc-if><sc-if value="{{ velho }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 18px"><p class="p">Invites last 7 days. Ask your manager to send a new one.</p></div></sc-if></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+state={f:{nome:'Noor A.',pw:''},err:{}};
+renderVals() {
+const s=this.state,r={},view=s.view||this.props.view||''; Object.keys(s.f).forEach(k=>{r['f_'+k]=s.f[k]; r['s_'+k]=e=>this.setState({f:{...this.state.f,[k]:e.target.value},err:{...(this.state.err||{}),[k]:''}}); r['e_'+k]=(s.err||{})[k]||''});
+r.velho=view==='expired';r.ok=!r.velho;const g=s.f.pw.length>=8&&!!s.f.nome.trim();r.livre=g;r.falta=!g;r.vai=()=>this.setState({err:{pw:s.f.pw.length>=8?'':'Use at least 8 characters.',nome:s.f.nome.trim()?'':'Add your name.'}});return r;
+}
+}
+</script>
+</body>
+</html>

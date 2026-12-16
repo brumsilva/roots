@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<title>Painel · Clientes</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="roots.css">
+<link rel="stylesheet" href="ds/bramble/components/bundle.css">
+<script src="ds/bramble/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&amp;family=DM+Serif+Display&amp;family=DM+Sans:wght@400;700&amp;family=Patrick+Hand&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="pag" style="min-height: 940px"><div class="menu"><dc-import name="MenuPainel" ativo="clientes" hint-size="100%,800px"></dc-import></div><main class="cont"><header class="cabp claro" style="background: var(--peach)"><div style="flex: 1 1 360px"><h1 class="dm">Customers</h1><p class="p" style="margin-top: 10px">412 cards. Find someone, or see who’s drifting away.</p></div><div class="ch"></div><div class="bi anda"><span class="bicho"><span class="mk m-walk" aria-hidden="true" style="width: 199px; height: 176px; color: var(--berry-print)"></span></span></div><svg class="onda" viewBox="0 0 390 30" preserveAspectRatio="none" aria-hidden="true" style="bottom: -1px; height: 32px"><path d="M0 16C50 -2 96 -2 150 12s104 14 152 2 66-12 88-6v24H0z" fill="var(--surface)"></path></svg></header><div class="topo"><div class="ch" role="group" aria-label="Group"><x-import component-from-global-scope="Bramble.Chip" tone="neutral" selected="{{ s_t }}" on-toggle="{{ o_t }}">All</x-import><x-import component-from-global-scope="Bramble.Chip" tone="neutral" selected="{{ s_r }}" on-toggle="{{ o_r }}">Regulars</x-import><x-import component-from-global-scope="Bramble.Chip" tone="neutral" selected="{{ s_n }}" on-toggle="{{ o_n }}">New</x-import><x-import component-from-global-scope="Bramble.Chip" tone="neutral" selected="{{ s_q }}" on-toggle="{{ o_q }}">One stamp away</x-import><x-import component-from-global-scope="Bramble.Chip" tone="neutral" selected="{{ s_s }}" on-toggle="{{ o_s }}">Away 30 days</x-import></div><label style="flex: 0 1 280px; position: relative; display: block"><span style="position: absolute; left: 14px; top: 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l4 4"></path></svg></span><input class="inp" type="search" aria-label="Find a customer" placeholder="Name or email" value="{{ q }}" onChange="{{ sq }}" style="padding-left: 44px"></label></div>
+<div class="tw"><table class="tb" style="min-width: 900px"><thead><tr><th scope="col" style="width: 30%">Customer</th><th scope="col" style="width: 12%">Coffee</th><th scope="col" style="width: 12%">Bowls</th><th scope="col" style="width: 14%">Sandwiches</th><th scope="col" style="width: 16%">Last visit</th><th scope="col" style="width: 16%">Gets offers</th></tr></thead><tbody><sc-for list="{{ l }}" as="p" hint-placeholder-count="7"><tr><th scope="row"><a class="foco" href="PainelCliente.dc.html" style="color: inherit"><span style="display: block">{{ p.n }}</span></a><span class="sm mu" style="display: block; font-weight: 400">{{ p.e }}</span></th><td class="num">{{ p.c }}</td><td class="num">{{ p.b }}</td><td class="num">{{ p.s }}</td><td>{{ p.u }}</td><td>{{ p.o }}</td></tr></sc-for></tbody></table></div><sc-if value="{{ nada }}" hint-placeholder-val="{{ false }}"><p class="p">Nobody matches. Try another name or go back to “All”.</p></sc-if></main></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 940}}'>
+class Component extends DCLogic {
+state={f:'t',q:''};
+renderVals() {
+const s=this.state,P=[{"n": "Marina Souza", "e": "marina@example.com", "c": "7 / 10", "b": "2 / 7", "s": "3 / 6", "u": "Yesterday", "k": "r", "o": "Yes"}, {"n": "Pedro Lima", "e": "pedro@example.com", "c": "4 / 10", "b": "0 / 7", "s": "1 / 6", "u": "Today", "k": "r", "o": "Yes"}, {"n": "Chloe Byrne", "e": "chloe@example.com", "c": "0 / 10", "b": "5 / 7", "s": "0 / 6", "u": "Today", "k": "r", "o": "Yes"}, {"n": "Tom Kelly", "e": "tom@example.com", "c": "9 / 10", "b": "1 / 7", "s": "0 / 6", "u": "Yesterday", "k": "q", "o": "No"}, {"n": "Aoife Walsh", "e": "aoife@example.com", "c": "1 / 10", "b": "0 / 7", "s": "0 / 6", "u": "Today", "k": "n", "o": "Yes"}, {"n": "Rafael Dias", "e": "rafael@example.com", "c": "6 / 10", "b": "2 / 7", "s": "4 / 6", "u": "12 Nov", "k": "s", "o": "Yes"}, {"n": "Sinéad Doyle", "e": "sinead@example.com", "c": "3 / 10", "b": "0 / 7", "s": "0 / 6", "u": "2 Nov", "k": "s", "o": "No"}],T={t:'All',r:'Regulars',n:'New',q:'One stamp away',s:'Away 30 days'},r={q:s.q,sq:e=>this.setState({q:e.target.value}),l:P.filter(p=>(s.f==='t'||p.k===s.f)&&(p.n+p.e).toLowerCase().includes(s.q.toLowerCase()))};r.nada=!r.l.length;Object.keys(T).forEach(k=>{r['s_'+k]=s.f===k;r['o_'+k]=()=>this.setState({f:k})});return r;
+}
+}
+</script>
+</body>
+</html>

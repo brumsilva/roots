@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Cobertura dos fluxos</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="roots.css">
+<link rel="stylesheet" href="ds/bramble/components/bundle.css">
+<script src="ds/bramble/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&amp;family=DM+Serif+Display&amp;family=DM+Sans:wght@400;700&amp;family=Patrick+Hand&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="pag" style="display: block; padding: 64px 96px; min-height: 1200px"><h1 class="dm">Cada fluxo e a sua tela</h1><p class="p mu" style="margin: 12px 0 28px; max-width: 900px">“No repositório” quer dizer que a regra já existe no código. “Novo” precisa ser programado.</p><div class="tw"><table class="tb" style="min-width: 900px"><thead><tr><th scope="col" style="width: 24%">Fluxo</th><th scope="col" style="width: 16%">Origem</th><th scope="col" style="width: 30%">Telas</th><th scope="col" style="width: 30%">Situações desenhadas</th></tr></thead><tbody><tr><th scope="row">Criar conta</th><td>No repositório</td><td>Criar conta, Web criar conta</td><td>Campo inválido, e-mail já usado, cartão antigo achado ou recusado</td></tr><tr><th scope="row">Entrar e sair</th><td>No repositório</td><td>Entrar do cliente, do balcão e do painel</td><td>Senha errada, muitas tentativas, acesso desativado</td></tr><tr><th scope="row">Entrar com Apple ou Google</th><td>Novo</td><td>Abertura, Cadastro, Entrar, Web</td><td>Conta externa pede só o celular</td></tr><tr><th scope="row">Recuperar senha</th><td>Novo</td><td>Esqueci a senha, E-mail, Nova senha</td><td>Enviado, link vencido, salva</td></tr><tr><th scope="row">Guardar na Wallet</th><td>No repositório</td><td>Cartão pronto, Cartão</td><td>Wallet não configurada</td></tr><tr><th scope="row">Permitir avisos</th><td>No repositório</td><td>Pedir avisos</td><td>Ativar ou deixar para depois</td></tr><tr><th scope="row">Ver cartão e saldo</th><td>No repositório</td><td>Início, Cartão, Web cartão</td><td>Carregando, sem internet, prêmio pronto</td></tr><tr><th scope="row">Receber selo</th><td>No repositório</td><td>Avisos no celular, Selo novo</td><td>Selo novo, cartão completo</td></tr><tr><th scope="row">Histórico</th><td>No repositório</td><td>Histórico</td><td>Vazio, erro</td></tr><tr><th scope="row">Editar, baixar e excluir dados</th><td>Novo</td><td>Editar dados, Seus dados</td><td>Confirmar exclusão</td></tr><tr><th scope="row">Achar o cartão</th><td>No repositório</td><td>Escanear</td><td>Câmera negada, sem leitor, código errado</td></tr><tr><th scope="row">Registrar compra e resgatar</th><td>No repositório, com 3 programas novos</td><td>Confirmar e resgatar</td><td>Sem resposta, prêmio pronto, resgatado</td></tr><tr><th scope="row">Corrigir saldo</th><td>No repositório</td><td>Corrigir saldo, Detalhe do cliente</td><td>Saldo nunca abaixo de zero, barista sem permissão</td></tr><tr><th scope="row">Convidar e desativar equipe</th><td>Novo</td><td>Equipe, Aceitar convite</td><td>Convite vencido, confirmar desativação</td></tr><tr><th scope="row">Enviar mensagem</th><td>Novo</td><td>Notificações</td><td>Confirmar envio, agendar, cancelar</td></tr><tr><th scope="row">Promoções</th><td>Parte no repositório</td><td>Promoções, Nova promoção</td><td>Fim antes do início, ofertas que se cruzam</td></tr><tr><th scope="row">Produtos, estoque e tarefas</th><td>Novo</td><td>Produtos, Estoque, Contagem, Entrega, Atividades</td><td>Falta de item, diferença na contagem, tarefa atrasada</td></tr></tbody></table></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 1200}}'>
+class Component extends DCLogic {
+
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

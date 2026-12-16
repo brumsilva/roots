@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<title>Balcão · Escanear</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="roots.css">
+<link rel="stylesheet" href="ds/bramble/components/bundle.css">
+<script src="ds/bramble/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&amp;family=DM+Serif+Display&amp;family=DM+Sans:wght@400;700&amp;family=Patrick+Hand&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="tela" style="background: var(--ink); color: var(--surface)"><div class="rola" style="gap: 22px">
+<div style="display: flex; justify-content: space-between; align-items: center"><h1 class="dm" style="font-size: 44px">Scan</h1><span class="sm">Ana, until 3pm</span></div>
+<div style="position: relative; margin-top: 34px; height: 270px; border-radius: 28px; background: #3b3839; display: grid; place-items: center; padding: 0 44px"><div style="position: absolute; left: 128px; top: -89px; line-height: 0"><span class="bicho flutua"><span class="mk m-zen" aria-hidden="true" style="width: 119px; height: 96px; color: var(--peach)"></span></span></div><sc-if value="{{ moldura }}" hint-placeholder-val="{{ true }}"><div style="position: absolute; inset: 0"><span style="position: absolute; left: 44px; top: 30px; border-left: 4px solid var(--peach); border-top: 4px solid var(--peach); border-radius: 16px 0 0 0; width: 44px; height: 44px"></span><span style="position: absolute; right: 44px; top: 30px; border-right: 4px solid var(--peach); border-top: 4px solid var(--peach); border-radius: 0 16px 0 0; width: 44px; height: 44px"></span><span style="position: absolute; left: 44px; bottom: 30px; border-left: 4px solid var(--peach); border-bottom: 4px solid var(--peach); border-radius: 0 0 0 16px; width: 44px; height: 44px"></span><span style="position: absolute; right: 44px; bottom: 30px; border-right: 4px solid var(--peach); border-bottom: 4px solid var(--peach); border-radius: 0 0 16px 0; width: 44px; height: 44px"></span></div></sc-if><div style="text-align: center; display: flex; flex-direction: column; gap: 8px; align-items: center"><sc-if value="{{ cam }}" hint-placeholder-val="{{ false }}"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"></path></svg></sc-if><p class="st" role="status">{{ t }}</p><sc-if value="{{ d }}" hint-placeholder-val="{{ false }}"><p class="sm">{{ d }}</p></sc-if><sc-if value="{{ aj }}" hint-placeholder-val="{{ false }}"><button class="brm-btn brm-btn-secondary brm-btn-sm" type="button" style="min-height: 44px">Open settings</button></sc-if></div></div>
+<sc-if value="{{ sim }}" hint-placeholder-val="{{ true }}"><a href="BalcaoConfirmar.dc.html" class="brm-btn brm-btn-secondary brm-btn-md lk" style="width: 100%; background: var(--peach); color: var(--on-accent)">Simulate a scan</a></sc-if>
+<form style="display: flex; gap: 8px; align-items: flex-end"><label class="campo" style="flex: 1">Or type the code<input class="inp" type="text" placeholder="e.g. 7kQ2vX9p" style="color: var(--ink)"></label><button class="brm-btn brm-btn-secondary brm-btn-sm" type="button" style="min-height: 48px">Find</button></form><sc-if value="{{ nf }}" hint-placeholder-val="{{ false }}"><p class="aviso sm" role="alert">No card with that code. Check it and scan again.</p></sc-if>
+<sc-if value="{{ sim }}" hint-placeholder-val="{{ true }}"><section><h2 class="st">Latest</h2><div style="display: flex; justify-content: space-between; padding: 10px 0" class="sm"><span>Pedro L.</span><span>+2 coffee, 10:12</span></div><div style="display: flex; justify-content: space-between; padding: 10px 0; border-top: 2px solid #4b4849" class="sm"><span>Chloe B.</span><span>Free coffee, 10:07</span></div></section></sc-if>
+</div><div class="barra"><dc-import name="NavBalcao" ativo="escanear" hint-size="100%,84px"></dc-import></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+
+renderVals() {
+const v=this.props.view||'',T={denied:['Camera access is off','Allow the camera in Settings, or type the code below.'],unsupported:['This phone can’t scan codes','Type the code from the customer’s card below.'],looking:['Finding the card…','']}[v]||['Point at the customer’s QR',''];return {t:T[0],d:T[1],cam:v==='denied'||v==='unsupported',aj:v==='denied',moldura:v!=='denied'&&v!=='unsupported',sim:!v||v==='looking',nf:v==='notfound'};
+}
+}
+</script>
+</body>
+</html>

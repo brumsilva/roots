@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<title>Painel · Estoque</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="roots.css">
+<link rel="stylesheet" href="ds/bramble/components/bundle.css">
+<script src="ds/bramble/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&amp;family=DM+Serif+Display&amp;family=DM+Sans:wght@400;700&amp;family=Patrick+Hand&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="pag" style="min-height: 1020px"><div class="menu"><dc-import name="MenuPainel" ativo="estoque" hint-size="100%,800px"></dc-import></div><main class="cont"><header class="cabp claro" style="background: var(--terracotta)"><div style="flex: 1 1 360px"><h1 class="dm">Stock</h1><p class="p" style="margin-top: 10px">Every sale at the counter takes its ingredients off the shelf.</p></div><div class="ch"><a href="BalcaoEntrega.dc.html" class="brm-btn brm-btn-secondary brm-btn-md lk" style="">Log a delivery</a><a href="BalcaoEstoque.dc.html" class="brm-btn brm-btn-secondary brm-btn-md lk" style="">Count now</a></div><div class="bi anda"><span class="bicho corre"><span class="mk m-corre" aria-hidden="true" style="width: 214px; height: 176px; color: var(--surface)"></span></span></div><svg class="onda" viewBox="0 0 390 30" preserveAspectRatio="none" aria-hidden="true" style="bottom: -1px; height: 32px"><path d="M0 16C50 -2 96 -2 150 12s104 14 152 2 66-12 88-6v24H0z" fill="var(--surface)"></path></svg></header><div class="duo"><div style="flex: 3 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 16px"><div class="ch" role="group" aria-label="Filter"><x-import component-from-global-scope="Bramble.Chip" tone="neutral" selected="{{ f0 }}" on-toggle="{{ o0 }}">All</x-import><x-import component-from-global-scope="Bramble.Chip" tone="neutral" selected="{{ f1 }}" on-toggle="{{ o1 }}">Running low</x-import></div><div class="tw"><table class="tb" style="min-width: 640px"><thead><tr><th scope="col" style="width: 30%">Item</th><th scope="col" style="width: 38%">On hand</th><th scope="col" style="width: 16%">Lasts until</th><th scope="col" style="width: 16%">Status</th></tr></thead><tbody><sc-for list="{{ linhas }}" as="p" hint-placeholder-count="6"><tr><th scope="row"><span style="display: block">{{ p.n }}</span><span class="sm mu" style="display: block; font-weight: 400">{{ p.c }}</span></th><td><div style="display: flex; justify-content: space-between; gap: 12px" class="num"><span>{{ p.q }}</span><span class="sm mu">{{ p.min }}</span></div><div class="med" style="margin-top: 6px"><div style="width: {{ p.pct }}%; height: 100%; background: var(--ink)"></div><div style="position: absolute; left: 50%; top: 0; width: 3px; height: 100%; background: var(--terracotta)"></div></div></td><td>{{ p.d }}</td><td><sc-if value="{{ p.r }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="Bramble.Badge" tone="peach">Low</x-import></sc-if><sc-if value="{{ p.ok }}" hint-placeholder-val="{{ false }}"><span class="sm mu">Good</span></sc-if></td></tr></sc-for></tbody></table></div><p class="sm mu">The orange mark is each item’s minimum.</p></div>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 24px"><section class="card" style="padding: 20px; background: var(--peach); border-color: var(--peach); color: var(--on-accent); display: flex; flex-direction: column; gap: 12px"><h2 class="tt">Suggested order</h2><div><p class="p" style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 2px solid #dba77f"><span>Oat milk</span><span class="num">16 cartons</span></p><p class="p" style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 2px solid #dba77f"><span>Strawberries</span><span class="num">7 punnets</span></p><p class="p" style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 2px solid #dba77f"><span>12 oz cups</span><span class="num">15 sleeves</span></p></div><p class="sm">Brings each one to twice its minimum. Check with your supplier first.</p><div class="cheio"><x-import component-from-global-scope="Bramble.Button" variant="primary" size="md" on-click="{{ ped }}">{{ rot }}</x-import></div></section>
+<section><h2 class="tt">Latest changes</h2><div class="li"><div style="flex: 1"><p class="st">Strawberries</p><p class="sm mu">Waste, Ana, 9:40am</p></div><span class="st num">−1</span></div><div class="li"><div style="flex: 1"><p class="st">12 oz cups</p><p class="sm mu">This morning’s sales</p></div><span class="st num">−1</span></div><div class="li"><div style="flex: 1"><p class="st">Açaí</p><p class="sm mu">Delivery, Davi, 7:20am</p></div><span class="st num">+10</span></div></section></div></div></main></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 1020}}'>
+class Component extends DCLogic {
+state={f:false,ok:false};
+renderVals() {
+const s=this.state,P=[{"n": "Oat milk", "q": "4 cartons", "pct": 20, "min": "Minimum 10", "d": "Tomorrow", "r": true, "c": "Drinks", "ok": false}, {"n": "Strawberries", "q": "5 punnets", "pct": 42, "min": "Minimum 6", "d": "Thursday", "r": true, "c": "Fruit", "ok": false}, {"n": "12 oz cups", "q": "9 sleeves", "pct": 38, "min": "Minimum 12", "d": "Friday", "r": true, "c": "Packaging", "ok": false}, {"n": "Bananas", "q": "5 bunches", "pct": 62, "min": "Minimum 4", "d": "Saturday", "r": false, "c": "Fruit", "ok": true}, {"n": "Açaí", "q": "18 kg", "pct": 90, "min": "Minimum 10", "d": "23 Dec", "r": false, "c": "Frozen", "ok": true}, {"n": "Coffee beans", "q": "14 kg", "pct": 100, "min": "Minimum 6", "d": "28 Dec", "r": false, "c": "Drinks", "ok": true}];return {linhas:s.f?P.filter(p=>p.r):P,f0:!s.f,f1:s.f,o0:()=>this.setState({f:false}),o1:()=>this.setState({f:true}),rot:s.ok?'Marked as ordered':'Mark as ordered',ped:()=>this.setState({ok:!s.ok})};
+}
+}
+</script>
+</body>
+</html>

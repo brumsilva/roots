@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<title>Painel · Produtos</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="roots.css">
+<link rel="stylesheet" href="ds/bramble/components/bundle.css">
+<script src="ds/bramble/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&amp;family=DM+Serif+Display&amp;family=DM+Sans:wght@400;700&amp;family=Patrick+Hand&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="pag" style="min-height: 1020px"><div class="menu"><dc-import name="MenuPainel" ativo="produtos" hint-size="100%,800px"></dc-import></div><main class="cont"><header class="cabp claro" style="background: var(--peach)"><div style="flex: 1 1 360px"><h1 class="dm">Products</h1><p class="p" style="margin-top: 10px">What’s on the menu in the app, what it costs and what it uses from stock.</p></div><div class="ch"><a href="PainelProduto.dc.html" class="brm-btn brm-btn-primary brm-btn-md lk" style="">New product</a></div><div class="bi anda"><span class="bicho"><span class="mk m-garcom" aria-hidden="true" style="width: 216px; height: 176px; color: var(--berry-print)"></span></span></div><svg class="onda" viewBox="0 0 390 30" preserveAspectRatio="none" aria-hidden="true" style="bottom: -1px; height: 32px"><path d="M0 16C50 -2 96 -2 150 12s104 14 152 2 66-12 88-6v24H0z" fill="var(--surface)"></path></svg></header><div class="topo"><div class="ch" role="group" aria-label="Category"><x-import component-from-global-scope="Bramble.Chip" tone="neutral" selected="{{ f0 }}" on-toggle="{{ o0 }}">All</x-import><x-import component-from-global-scope="Bramble.Chip" tone="neutral" selected="{{ f1 }}" on-toggle="{{ o1 }}">Bowls</x-import><x-import component-from-global-scope="Bramble.Chip" tone="neutral" selected="{{ f2 }}" on-toggle="{{ o2 }}">Coffee</x-import><x-import component-from-global-scope="Bramble.Chip" tone="neutral" selected="{{ f3 }}" on-toggle="{{ o3 }}">Sandwiches</x-import></div><label style="flex: 0 1 280px; position: relative; display: block"><span style="position: absolute; left: 14px; top: 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l4 4"></path></svg></span><input class="inp" type="search" aria-label="Find a product" placeholder="Find a product" value="{{ q }}" onChange="{{ sq }}" style="padding-left: 44px"></label></div>
+<div class="tw"><table class="tb" style="min-width: 900px"><thead><tr><th scope="col" style="width: 27%">Product</th><th scope="col" style="width: 10%">Price</th><th scope="col" style="width: 16%">Earns on</th><th scope="col" style="width: 30%">Uses from stock</th><th scope="col" style="width: 17%">In the app</th></tr></thead><tbody><sc-for list="{{ linhas }}" as="p" hint-placeholder-count="5"><tr><th scope="row"><div style="display: flex; align-items: center; gap: 14px"><img class="foto" src="{{ p.img }}" alt="" style="width: 64px; height: 64px"><div><a class="foco" href="PainelProduto.dc.html" style="color: inherit; display: block">{{ p.n }}</a><span class="sm mu" style="display: block; font-weight: 400">{{ p.c }}</span></div></div></th><td class="num">{{ p.p }}</td><td>{{ p.f }}</td><td class="mu">{{ p.e }}</td><td><label style="display: flex; align-items: center; gap: 10px"><input class="sw" type="checkbox" role="switch" aria-label="{{ p.rot }}" checked="{{ p.on }}" onChange="{{ p.t }}"><span class="sm">{{ p.ver }}</span></label></td></tr></sc-for></tbody></table></div>
+<sc-if value="{{ nada }}" hint-placeholder-val="{{ false }}"><p class="p">No product with that name. Try another word or go back to “All”.</p></sc-if><p class="sm mu" style="max-width: 720px">When an ingredient runs out, the product leaves the menu by itself. Changing a price here doesn’t change the till.</p></main></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 1020}}'>
+class Component extends DCLogic {
+state={f:'All',q:'',on:[true,true,true,true,false]};
+renderVals() {
+const s=this.state,P=[{"img": "/_blob/78f16fe1eba486e9b9a662af3884a7dc", "n": "House açaí", "c": "Bowls", "p": "€9.90", "f": "Bowl club", "e": "Açaí 250 g, granola 40 g, kiwi, strawberry"}, {"img": "/_blob/9429173e1cb5bcc9900b0834a6f7092a", "n": "Latte", "c": "Coffee", "p": "€4.50", "f": "Coffee club", "e": "Coffee 18 g, milk 220 ml, 12 oz cup"}, {"img": "/_blob/284b1e282768655ade776f9d7a0bf87e", "n": "Granola bowl", "c": "Bowls", "p": "€9.90", "f": "Bowl club", "e": "Granola 90 g, yogurt, banana, blackberry"}, {"img": "/_blob/65f327405f90eda5267b023fe2913c62", "n": "Banana açaí", "c": "Bowls", "p": "€9.90", "f": "Bowl club", "e": "Açaí 250 g, banana, goji, almond"}, {"img": "/_blob/e6e2008fbe24b573dd7b032db545b761", "n": "Hot sandwich", "c": "Sandwiches", "p": "€12.00", "f": "Sandwich club", "e": "Baguette, filling of the day, sleeve"}];const r={linhas:P.map((p,i)=>({...p,on:s.on[i],ver:s.on[i]?'On the menu':'Sold out',rot:'Show '+p.n+' in the app',t:()=>this.setState({on:s.on.map((v,j)=>j===i?!v:v)})})).filter(p=>(s.f==='All'||p.c===s.f)&&p.n.toLowerCase().includes(s.q.toLowerCase())),q:s.q,sq:e=>this.setState({q:e.target.value})}; r.nada=r.linhas.length===0; ['All','Bowls','Coffee','Sandwiches'].forEach((k,i)=>{r['f'+i]=s.f===k;r['o'+i]=()=>this.setState({f:k})}); return r;
+}
+}
+</script>
+</body>
+</html>
