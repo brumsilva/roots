@@ -1,0 +1,182 @@
+// Response types shared by the API and the web client (spec §4.5).
+// Field names follow the HTTP contract, which the iOS app also decodes (AG-06).
+
+export type StaffRole = "owner" | "manager" | "barista";
+export const STAFF_ROLES = ["owner", "manager", "barista"] as const satisfies readonly StaffRole[];
+export const MANAGERS = ["owner", "manager"] as const satisfies readonly StaffRole[];
+
+export type LoyaltyEventType = "purchase" | "redemption" | "adjustment";
+
+export const GENDERS = [
+  "female",
+  "male",
+  "non_binary",
+  "prefer_not_to_say",
+  "self_described",
+] as const;
+export type Gender = (typeof GENDERS)[number];
+
+export type Program = {
+  id: string;
+  name: string;
+  itemName: string;
+  reward: string;
+  stampsRequired: number;
+};
+
+export type ProgramBalance = Program & {
+  balance: number;
+  /** Rewards ready to claim: floor(max(0, balance) / stampsRequired). */
+  ready: number;
+  /** Stamps on the card being filled: max(0, balance) % stampsRequired. */
+  progress: number;
+  redeemed: number;
+};
+
+export type ProgramChange = ProgramBalance & { previousBalance: number; added: number };
+
+export type Member = {
+  id: string;
+  member_code: string;
+  created_at: string;
+  location_opt_in: boolean;
+  marketing_opt_in: boolean;
+  /** Coffee balance, for legacy clients. */
+  balance: number;
+  /** Coffee stamps per reward, for legacy clients. */
+  rewardStamps: number;
+  programs: ProgramBalance[];
+};
+
+export type CustomerProfile = {
+  id: string;
+  first_name: string;
+  last_name: string;
+  gender: Gender | null;
+  email: string;
+  phone: string;
+  created_at: string;
+  member: Member;
+};
+
+/** What the counter sees (INV-13): first name and last initial, never the email. */
+export type StaffMemberView = Member & {
+  first_name: string | null;
+  last_initial: string | null;
+};
+
+export type CustomerEvent = {
+  id: string;
+  event_type: LoyaltyEventType;
+  stamps_delta: number;
+  note: string | null;
+  created_at: string;
+  program_id: string;
+  /** First name of the team member who served, if known (INV-13). */
+  staff_name: string | null;
+};
+
+export type Promotion = {
+  id: string;
+  title: string;
+  message: string;
+  starts_at: string | null;
+  ends_at: string | null;
+  active: boolean;
+  created_at: string;
+};
+
+export type PurchaseResult = {
+  programs: ProgramChange[];
+  filled: string[];
+  // The fields below describe coffee, for legacy clients.
+  balance: number;
+  rewardStamps: number;
+  awarded: number;
+  rewardReady: boolean;
+  rewardUnlocked: boolean;
+};
+
+export type RedeemResult = {
+  programs: ProgramBalance[];
+  program: ProgramBalance;
+  balance: number;
+  rewardStamps: number;
+  message: string;
+};
+
+export type AdjustResult = {
+  programs: ProgramBalance[];
+  balance: number;
+  rewardStamps: number;
+};
+
+export type DashboardEvent = {
+  id: string;
+  member_id: string;
+  first_name: string | null;
+  last_initial: string | null;
+  staff_name: string | null;
+  event_type: LoyaltyEventType;
+  program_id: string;
+  stamps_delta: number;
+  created_at: string;
+};
+
+export type Dashboard = {
+  summary: {
+    customers: number;
+    newThisWeek: number;
+    stampsToday: number;
+    visitsToday: number;
+    rewardsToday: number;
+    rewardsReady: number;
+    rewardsLast30Days: number;
+    /** null when REWARD_UNIT_COST_EUR isn't set. */
+    rewardCostLast30DaysEur: number | null;
+  };
+  recent: DashboardEvent[];
+  stampsPerDay: { date: string; stamps: number }[];
+  programs: Program[];
+};
+
+export const CUSTOMER_FILTERS = ["all", "regulars", "new", "close", "away"] as const;
+export type CustomerFilter = (typeof CUSTOMER_FILTERS)[number];
+
+export type CustomerListItem = {
+  id: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  visits: number;
+  last_visit: string | null;
+  created_at: string;
+  programs: ProgramBalance[];
+};
+
+export type CustomerDetail = {
+  member: Member;
+  account: { first_name: string; last_name: string; email: string; phone: string };
+  history: CustomerEvent[];
+  wallet: "Apple" | null;
+};
+
+export type CustomerDataExport = {
+  exportedAt: string;
+  account: {
+    first_name: string;
+    last_name: string;
+    gender: Gender | null;
+    email: string;
+    phone: string;
+    created_at: string;
+    member_code: string;
+  };
+  choices: { marketingOptIn: boolean; locationOptIn: boolean };
+  cards: ProgramBalance[];
+  history: CustomerEvent[];
+};
+
+export type WalletStatus = { apple: boolean; appleHosted: boolean; google: boolean };
+
+export type ApiErrorBody = { error: string; field?: string; code?: string };

@@ -1,0 +1,535 @@
+import assert from "node:assert/strict";
+import { after, before, describe, it } from "node:test";
+import { type TestDatabase, useTestDatabase } from "./support";
+
+let database: TestDatabase;
+let db: typeof import("../src/server/db");
+let loyalty: typeof import("../src/server/loyalty");
+let rateLimit: typeof import("../src/server/rate-limit");
+let passwords: typeof import("../src/server/passwords");
+let errors: typeof import("../src/server/api-errors");
+
+before(async () => {
+  database = await useTestDatabase();
+  db = await import("../src/server/db");
+  loyalty = await import("../src/server/loyalty");
+  rateLimit = await import("../src/server/rate-limit");
+  passwords = await import("../src/server/passwords");
+  errors = await import("../src/server/api-errors");
+});
+
+after(async () => {
+  await db.closePool();
+  await database.drop();
+});
+
+let counter = 0;
+const unique = () => `${Date.now().toString(36)}${(counter++).toString(36)}`;
+
+async function createStaff(role: "owner" | "manager" | "barista" = "barista", name = "Aoife Byrne") {
+  const row = await db.queryOne<{ id: string }>(
+    `INSERT INTO staff (email, password_hash, role, name) VALUES ($1, $2, $3, $4) RETURNING id`,
+    [`staff-${unique()}@roots.ie`, await passwords.hashPassword("staff-password"), role, name],
+  );
+  assert.ok(row);
+  return row.id;
+}
+
+async function createCustomer(overrides: Partial<import("../src/server/loyalty").RegisterInput> = {}) {
+  const id = unique();
+  const digits = String(800_000_000 + counter * 7919).slice(-8);
+  return loyalty.registerCustomer({
+    firstName: "Marina",
+    lastName: "Souza",
+    email: `marina-${id}@example.ie`,
+    phone: `+3538${digits}`,
+    password: "correct horse battery",
+    locationOptIn: false,
+    marketingOptIn: false,
+    ...overrides,
+  });
+}
+
+const balanceOf = (programs: { id: string; balance: number }[], id: string) =>
+  programs.find((program) => program.id === id)?.balance;
+
+async function expectDomainError(promise: Promise<unknown>, code: string) {
+  await assert.rejects(promise, (error: unknown) => {
+    assert.ok(errors.isDomainError(error), `expected DomainError ${code}, got ${String(error)}`);
+    assert.equal(error.code, code);
+    return true;
+  });
+}
+
+describe("programs (§1.2)", () => {
+  it("seeds coffee, bowl and sandwich in order", async () => {
+    const programs = await loyalty.listActivePrograms();
+    assert.deepEqual(
+      programs.map((p) => [p.id, p.stampsRequired]),
+      [
+        ["coffee", 10],
+        ["bowl", 7],
+        ["sandwich", 6],
+      ],
+    );
+  });
+});
+
+describe("INV-01 the ledger only grows", () => {
+  it("rejects UPDATE and DELETE on loyalty_events", async () => {
+    const staffId = await createStaff();
+    const { memberCode } = await createCustomer();
+    await loyalty.recordPurchase({ code: memberCode, items: { coffee: 1 }, staffId });
+    await assert.rejects(db.query(`UPDATE loyalty_events SET stamps_delta = 5`), /append-only/);
+    await assert.rejects(db.query(`DELETE FROM loyalty_events`), /append-only/);
+  });
+
+  it("records a correction as a new adjustment event with its reason", async () => {
+    const staffId = await createStaff("manager");
+    const { memberCode, memberId } = await createCustomer();
+    await loyalty.recordPurchase({ code: memberCode, items: { coffee: 3 }, staffId });
+    const { result } = await loyalty.recordAdjustment({
+      code: memberCode,
+      program: "coffee",
+      delta: -1,
+      note: "Scanner failed, receipt checked",
+      staffId,
+    });
+    assert.equal(result.balance, 2);
+    const events = await loyalty.memberHistory(memberId, 10);
+    assert.equal(events.length, 2);
+    assert.equal(events[0]?.event_type, "adjustment");
+    assert.equal(events[0]?.note, "Scanner failed, receipt checked");
+  });
+});
+
+describe("INV-02 and INV-03 derived balances", () => {
+  it("rolls extra stamps over to the next card", async () => {
+    const staffId = await createStaff();
+    const { memberCode } = await createCustomer();
+    await loyalty.recordPurchase({ code: memberCode, items: { coffee: 12 }, staffId });
+    const { programs } = await loyalty.recordPurchase({ code: memberCode, items: { bowl: 3 }, staffId });
+    const coffee = programs.find((p) => p.id === "coffee");
+    assert.deepEqual(
+      { balance: coffee?.balance, ready: coffee?.ready, progress: coffee?.progress },
+      { balance: 12, ready: 1, progress: 2 },
+    );
+    assert.equal(balanceOf(programs, "bowl"), 3);
+    assert.equal(balanceOf(programs, "sandwich"), 0);
+  });
+});
+
+describe("INV-04 and INV-05 redemptions", () => {
+  it("needs a full card and takes exactly one card's worth", async () => {
+    const staffId = await createStaff();
+    const { memberCode, memberId } = await createCustomer();
+    await loyalty.recordPurchase({ code: memberCode, items: { sandwich: 5 }, staffId });
+    await expectDomainError(
+      loyalty.recordRedemption({ code: memberCode, program: "sandwich", staffId }),
+      "REWARD_NOT_AVAILABLE",
+    );
+    await loyalty.recordPurchase({ code: memberCode, items: { sandwich: 2 }, staffId });
+    const { result } = await loyalty.recordRedemption({ code: memberCode, program: "sandwich", staffId });
+    assert.equal(result.program.balance, 1);
+    assert.equal(result.program.redeemed, 1);
+    const [latest] = await loyalty.memberHistory(memberId, 1);
+    assert.equal(latest?.stamps_delta, -6);
+    assert.equal(latest?.note, "Redeemed: 1 small açaí, free");
+  });
+
+  it("redeeming one card leaves the others alone", async () => {
+    const staffId = await createStaff();
+    const { memberCode } = await createCustomer();
+    await loyalty.recordPurchase({ code: memberCode, items: { coffee: 10, bowl: 4 }, staffId });
+    const { result } = await loyalty.recordRedemption({ code: memberCode, staffId });
+    assert.equal(balanceOf(result.programs, "coffee"), 0);
+    assert.equal(balanceOf(result.programs, "bowl"), 4);
+  });
+
+  it("never lets an adjustment take a balance below zero", async () => {
+    const staffId = await createStaff("owner");
+    const { memberCode } = await createCustomer();
+    await loyalty.recordPurchase({ code: memberCode, items: { bowl: 1 }, staffId });
+    await expectDomainError(
+      loyalty.recordAdjustment({ code: memberCode, program: "bowl", delta: -2, note: "Too many", staffId }),
+      "NEGATIVE_BALANCE",
+    );
+  });
+});
+
+describe("INV-06 purchases", () => {
+  it("writes one event per program with the counter note", async () => {
+    const staffId = await createStaff();
+    const { memberCode, memberId } = await createCustomer();
+    const { result } = await loyalty.recordPurchase({ code: memberCode, items: { coffee: 6, bowl: 3 }, staffId });
+    const events = await loyalty.memberHistory(memberId, 10);
+    assert.deepEqual(events.map((event) => event.note).sort(), [
+      "3 × açaí bowl from the counter",
+      "6 × coffee from the counter",
+    ]);
+    assert.equal(result.awarded, 6);
+    assert.equal(result.balance, 6);
+    assert.equal(result.rewardStamps, 10);
+    assert.deepEqual(result.filled, []);
+  });
+
+  it("reports filled cards and keeps the legacy coffee fields", async () => {
+    const staffId = await createStaff();
+    const { memberCode } = await createCustomer();
+    await loyalty.recordPurchase({ code: memberCode, items: { coffee: 9 }, staffId });
+    const { result } = await loyalty.recordPurchase({ code: memberCode, quantity: 1, staffId });
+    assert.deepEqual(result.filled, ["coffee"]);
+    assert.equal(result.rewardUnlocked, true);
+    assert.equal(result.rewardReady, true);
+    const coffee = result.programs.find((p) => p.id === "coffee");
+    assert.deepEqual([coffee?.previousBalance, coffee?.added, coffee?.balance], [9, 1, 10]);
+  });
+
+  it("accepts 1 to 20 items and known programs only", async () => {
+    const staffId = await createStaff();
+    const { memberCode } = await createCustomer();
+    await expectDomainError(loyalty.recordPurchase({ code: memberCode, items: { coffee: 0 }, staffId }), "NOTHING_TO_ADD");
+    await expectDomainError(
+      loyalty.recordPurchase({ code: memberCode, items: { coffee: 15, bowl: 6 }, staffId }),
+      "TOO_MANY_ITEMS",
+    );
+    await expectDomainError(loyalty.recordPurchase({ code: memberCode, items: { tea: 1 }, staffId }), "UNKNOWN_PROGRAM");
+    await expectDomainError(loyalty.recordPurchase({ code: "nope", items: { coffee: 1 }, staffId }), "MEMBER_NOT_FOUND");
+  });
+});
+
+describe("INV-07 idempotency", () => {
+  it("replays the same key without writing twice", async () => {
+    const staffId = await createStaff();
+    const { memberCode, memberId } = await createCustomer();
+    const idempotencyKey = `sale-${unique()}`;
+    const first = await loyalty.recordPurchase({ code: memberCode, items: { coffee: 6, bowl: 3 }, staffId, idempotencyKey });
+    const second = await loyalty.recordPurchase({ code: memberCode, items: { coffee: 6, bowl: 3 }, staffId, idempotencyKey });
+    assert.equal(first.replayed, false);
+    assert.equal(second.replayed, true);
+    assert.equal(second.result.balance, 6);
+    assert.equal(balanceOf(second.result.programs, "bowl"), 3);
+    assert.equal((await loyalty.memberHistory(memberId, 10)).length, 2);
+  });
+
+  it("answers a replayed redemption with the current balance", async () => {
+    const staffId = await createStaff();
+    const { memberCode } = await createCustomer();
+    await loyalty.recordPurchase({ code: memberCode, items: { coffee: 10 }, staffId });
+    const idempotencyKey = `redeem-${unique()}`;
+    await loyalty.recordRedemption({ code: memberCode, staffId, idempotencyKey });
+    const again = await loyalty.recordRedemption({ code: memberCode, staffId, idempotencyKey });
+    assert.equal(again.replayed, true);
+    assert.equal(again.result.balance, 0);
+  });
+
+  it("rejects the same key with different data", async () => {
+    const staffId = await createStaff();
+    const a = await createCustomer();
+    const b = await createCustomer();
+    const idempotencyKey = `sale-${unique()}`;
+    await loyalty.recordPurchase({ code: a.memberCode, items: { coffee: 1 }, staffId, idempotencyKey });
+    await expectDomainError(
+      loyalty.recordPurchase({ code: a.memberCode, items: { coffee: 2 }, staffId, idempotencyKey }),
+      "IDEMPOTENCY_CONFLICT",
+    );
+    await expectDomainError(
+      loyalty.recordPurchase({ code: a.memberCode, items: { coffee: 1, bowl: 1 }, staffId, idempotencyKey }),
+      "IDEMPOTENCY_CONFLICT",
+    );
+    await expectDomainError(
+      loyalty.recordPurchase({ code: b.memberCode, items: { coffee: 1 }, staffId, idempotencyKey }),
+      "IDEMPOTENCY_CONFLICT",
+    );
+  });
+
+  it("gives every row a random key when there is no header", async () => {
+    const staffId = await createStaff();
+    const { memberCode, memberId } = await createCustomer();
+    await loyalty.recordPurchase({ code: memberCode, items: { coffee: 1 }, staffId });
+    await loyalty.recordPurchase({ code: memberCode, items: { coffee: 1 }, staffId });
+    const keys = await db.query<{ idempotency_key: string }>(
+      `SELECT idempotency_key FROM loyalty_events WHERE member_id = $1`,
+      [memberId],
+    );
+    assert.equal(new Set(keys.map((row) => row.idempotency_key)).size, 2);
+  });
+});
+
+describe("INV-08 concurrency", () => {
+  it("counts every concurrent purchase", async () => {
+    const staffId = await createStaff();
+    const { memberCode } = await createCustomer();
+    await Promise.all(
+      Array.from({ length: 10 }, () => loyalty.recordPurchase({ code: memberCode, items: { coffee: 1 }, staffId })),
+    );
+    const { result } = await loyalty.recordPurchase({ code: memberCode, items: { bowl: 1 }, staffId });
+    assert.equal(result.balance, 10);
+  });
+
+  it("lets only one of two concurrent redemptions through", async () => {
+    const staffId = await createStaff();
+    const { memberCode } = await createCustomer();
+    await loyalty.recordPurchase({ code: memberCode, items: { coffee: 10 }, staffId });
+    const results = await Promise.allSettled([
+      loyalty.recordRedemption({ code: memberCode, staffId }),
+      loyalty.recordRedemption({ code: memberCode, staffId }),
+    ]);
+    assert.equal(results.filter((r) => r.status === "fulfilled").length, 1);
+    const rejected = results.find((r) => r.status === "rejected");
+    assert.ok(rejected && errors.isDomainError(rejected.reason, "REWARD_NOT_AVAILABLE"));
+  });
+});
+
+describe("INV-09 the Wallet queue", () => {
+  it("enqueues in the stamp transaction and collapses repeated sales", async () => {
+    const staffId = await createStaff();
+    const { memberCode, memberId } = await createCustomer();
+    await loyalty.recordPurchase({ code: memberCode, items: { coffee: 1 }, staffId });
+    await loyalty.recordPurchase({ code: memberCode, items: { coffee: 1 }, staffId });
+    const rows = await db.query<{ version: number }>(`SELECT version FROM wallet_sync_queue WHERE member_id = $1`, [
+      memberId,
+    ]);
+    assert.deepEqual(rows, [{ version: 2 }]);
+  });
+
+  it("enqueues nothing when the write fails", async () => {
+    const staffId = await createStaff();
+    const { memberCode, memberId } = await createCustomer();
+    await assert.rejects(loyalty.recordRedemption({ code: memberCode, staffId }));
+    const rows = await db.query(`SELECT 1 FROM wallet_sync_queue WHERE member_id = $1`, [memberId]);
+    assert.equal(rows.length, 0);
+  });
+});
+
+describe("INV-10 opt-ins", () => {
+  it("start off and can be changed separately", async () => {
+    const { accountId } = await createCustomer();
+    const profile = await loyalty.getCustomerProfile(accountId);
+    assert.equal(profile?.member.marketing_opt_in, false);
+    assert.equal(profile?.member.location_opt_in, false);
+    const updated = await loyalty.updateCustomerProfile(accountId, {
+      firstName: "Marina",
+      lastName: "Souza",
+      gender: null,
+      phone: profile!.phone,
+      marketingOptIn: true,
+      locationOptIn: false,
+    });
+    assert.equal(updated.member.marketing_opt_in, true);
+    assert.equal(updated.member.location_opt_in, false);
+  });
+
+  it("queues a Wallet update when the location choice changes", async () => {
+    const { accountId, memberId } = await createCustomer();
+    const profile = await loyalty.getCustomerProfile(accountId);
+    await loyalty.updateCustomerProfile(accountId, {
+      firstName: "Marina",
+      lastName: "Souza",
+      gender: "female",
+      phone: profile!.phone,
+      marketingOptIn: false,
+      locationOptIn: true,
+    });
+    const rows = await db.query(`SELECT 1 FROM wallet_sync_queue WHERE member_id = $1`, [memberId]);
+    assert.equal(rows.length, 1);
+  });
+});
+
+describe("accounts", () => {
+  it("rejects a duplicate email or phone with the field", async () => {
+    const first = await createCustomer();
+    const profile = await loyalty.getCustomerProfile(first.accountId);
+    await expectDomainError(createCustomer({ email: first.email }), "EMAIL_TAKEN");
+    await expectDomainError(createCustomer({ phone: profile!.phone }), "PHONE_TAKEN");
+  });
+
+  it("claims a legacy anonymous card once", async () => {
+    const card = await db.queryOne<{ member_code: string }>(
+      `INSERT INTO members (member_code) VALUES ($1) RETURNING member_code`,
+      [loyalty.newMemberCode()],
+    );
+    const claimed = await createCustomer({ claimMemberCode: card!.member_code });
+    assert.equal(claimed.memberCode, card!.member_code);
+    await expectDomainError(createCustomer({ claimMemberCode: card!.member_code }), "CARD_CLAIM_FAILED");
+  });
+
+  it("changes the password only with the current one", async () => {
+    const { accountId, email } = await createCustomer();
+    await expectDomainError(loyalty.changeCustomerPassword(accountId, "wrong one", "new password 1"), "WRONG_CURRENT_PASSWORD");
+    await loyalty.changeCustomerPassword(accountId, "correct horse battery", "new password 1");
+    assert.ok(await loyalty.authenticateCustomer(email, "new password 1"));
+    assert.equal(await loyalty.authenticateCustomer(email, "correct horse battery"), null);
+  });
+});
+
+describe("INV-11 account deletion", () => {
+  it("needs the password, closes the card and keeps anonymous events", async () => {
+    const staffId = await createStaff();
+    const { accountId, memberCode, memberId } = await createCustomer({ marketingOptIn: true });
+    await loyalty.recordPurchase({ code: memberCode, items: { coffee: 2 }, staffId });
+    await loyalty.registerPushToken(accountId, "A".repeat(64));
+
+    await expectDomainError(loyalty.deleteCustomerAccount(accountId, "nope"), "WRONG_PASSWORD");
+    await loyalty.deleteCustomerAccount(accountId, "correct horse battery");
+
+    const member = await db.queryOne<{
+      member_code: string;
+      account_id: string | null;
+      marketing_opt_in: boolean;
+      closed_at: string | null;
+    }>(`SELECT member_code, account_id, marketing_opt_in, closed_at FROM members WHERE id = $1`, [memberId]);
+    assert.match(member!.member_code, /^closed-/);
+    assert.equal(member!.account_id, null);
+    assert.equal(member!.marketing_opt_in, false);
+    assert.ok(member!.closed_at);
+    assert.equal((await loyalty.memberHistory(memberId, 10)).length, 1);
+    assert.equal((await db.query(`SELECT 1 FROM customer_push_devices WHERE member_id = $1`, [memberId])).length, 0);
+    assert.equal(await loyalty.findOpenMemberByCode(memberCode), undefined);
+    await expectDomainError(loyalty.recordPurchase({ code: memberCode, items: { coffee: 1 }, staffId }), "MEMBER_NOT_FOUND");
+  });
+});
+
+describe("INV-12 data export", () => {
+  it("returns the account, choices, cards and history", async () => {
+    const staffId = await createStaff();
+    const { accountId, memberCode } = await createCustomer();
+    await loyalty.recordPurchase({ code: memberCode, items: { bowl: 2 }, staffId });
+    const data = await loyalty.exportCustomerData(accountId);
+    assert.deepEqual(Object.keys(data).sort(), ["account", "cards", "choices", "exportedAt", "history"]);
+    assert.equal(data.cards.length, 3);
+    assert.equal(data.history.length, 1);
+    assert.equal(data.account.member_code, memberCode);
+  });
+});
+
+describe("INV-13 privacy at the counter", () => {
+  it("shows first name and last initial, never the email", async () => {
+    const { memberCode } = await createCustomer({ firstName: "Ana", lastName: "teixeira" });
+    const view = await loyalty.staffMemberView(memberCode);
+    assert.equal(view.first_name, "Ana");
+    assert.equal(view.last_initial, "T.");
+    assert.equal("email" in view, false);
+    assert.equal("last_name" in view, false);
+  });
+
+  it("shows only the first name of whoever served", async () => {
+    const staffId = await createStaff("barista", "Ciarán Ó Murchú");
+    const { memberCode, memberId } = await createCustomer();
+    await loyalty.recordPurchase({ code: memberCode, items: { coffee: 1 }, staffId });
+    const [event] = await loyalty.memberHistory(memberId, 1);
+    assert.equal(event?.staff_name, "Ciarán");
+  });
+});
+
+describe("INV-14 staff read from the database", () => {
+  it("stops returning a staff member as soon as they are turned off", async () => {
+    const staffId = await createStaff("manager");
+    assert.equal((await loyalty.getActiveStaff(staffId))?.role, "manager");
+    await db.query(`UPDATE staff SET role = 'barista' WHERE id = $1`, [staffId]);
+    assert.equal((await loyalty.getActiveStaff(staffId))?.role, "barista");
+    await db.query(`UPDATE staff SET active = false WHERE id = $1`, [staffId]);
+    assert.equal(await loyalty.getActiveStaff(staffId), null);
+  });
+
+  it("creates the first owner from STAFF_EMAIL on first sign-in", async () => {
+    process.env.STAFF_EMAIL = "Owner@Roots.ie";
+    process.env.STAFF_PASSWORD = "owner-password";
+    const result = await loyalty.authenticateStaff("owner@roots.ie", "owner-password");
+    assert.ok(result.ok);
+    assert.equal(result.ok && result.staff.role, "owner");
+    const wrong = await loyalty.authenticateStaff("owner@roots.ie", "nope");
+    assert.deepEqual(wrong, { ok: false, reason: "wrong-password" });
+  });
+});
+
+describe("SEC-03 rate limit", () => {
+  it("counts attempts, blocks over the limit and clears on success", async () => {
+    const limit = { key: `login:customer:${unique()}@x.ie:1.2.3.4`, max: 3, windowSeconds: 900 };
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      assert.equal((await rateLimit.consume(limit)).allowed, true);
+    }
+    const blocked = await rateLimit.consume(limit);
+    assert.equal(blocked.allowed, false);
+    assert.ok(blocked.retryAfterSeconds > 0 && blocked.retryAfterSeconds <= 900);
+    await assert.rejects(rateLimit.enforce([limit]), (error: Error & { status?: number }) => {
+      assert.equal(error.status, 429);
+      assert.match(error.message, /^Too many tries\. Wait 15 minutes and try again\.$/);
+      return true;
+    });
+    await rateLimit.clear([limit.key]);
+    assert.equal((await rateLimit.consume(limit)).allowed, true);
+  });
+
+  it("starts a new window once the old one has passed", async () => {
+    const limit = { key: `register:address:${unique()}`, max: 1, windowSeconds: 1 };
+    await rateLimit.consume(limit);
+    assert.equal((await rateLimit.consume(limit)).allowed, false);
+    await db.query(`UPDATE login_attempts SET window_started_at = now() - interval '2 seconds'`);
+    assert.equal((await rateLimit.consume(limit)).allowed, true);
+  });
+
+  it("never stores the raw key", async () => {
+    const key = `login:staff:secret-${unique()}@roots.ie:9.9.9.9`;
+    await rateLimit.consume({ key, max: 10, windowSeconds: 900 });
+    const rows = await db.query(`SELECT 1 FROM login_attempts WHERE key = $1`, [key]);
+    assert.equal(rows.length, 0);
+  });
+});
+
+describe("promotions", () => {
+  it("shows customers only active offers inside their window", async () => {
+    const staffId = await createStaff("manager");
+    const now = Date.now();
+    const live = await loyalty.createPromotion({ title: `Live ${unique()}`, message: "Now on", active: true }, staffId);
+    await loyalty.createPromotion(
+      { title: "Later", message: "Soon", active: true, startsAt: new Date(now + 86_400_000).toISOString() },
+      staffId,
+    );
+    await loyalty.createPromotion(
+      { title: "Over", message: "Gone", active: true, endsAt: new Date(now - 1000).toISOString(), startsAt: new Date(now - 86_400_000).toISOString() },
+      staffId,
+    );
+    const paused = await loyalty.createPromotion({ title: "Paused", message: "Off", active: true }, staffId);
+    await loyalty.setPromotionActive(paused.id, false);
+    const titles = (await loyalty.activePromotions()).map((p) => p.title);
+    assert.ok(titles.includes(live.title));
+    assert.ok(!titles.includes("Later") && !titles.includes("Over") && !titles.includes("Paused"));
+    await expectDomainError(loyalty.setPromotionActive("00000000-0000-0000-0000-000000000000", true), "PROMOTION_NOT_FOUND");
+  });
+});
+
+describe("dashboard and customers", () => {
+  it("returns 14 days of stamps ending today", async () => {
+    const staffId = await createStaff();
+    const { memberCode } = await createCustomer();
+    await loyalty.recordPurchase({ code: memberCode, items: { coffee: 2, sandwich: 1 }, staffId });
+    const dashboard = await loyalty.staffDashboard();
+    assert.equal(dashboard.stampsPerDay.length, 14);
+    assert.ok((dashboard.stampsPerDay.at(-1)?.stamps ?? 0) >= 3);
+    assert.ok(dashboard.summary.visitsToday >= 1);
+    assert.equal(dashboard.summary.rewardCostLast30DaysEur, null);
+    assert.equal(dashboard.programs.length, 3);
+  });
+
+  it("filters customers who are one stamp away and searches by name", async () => {
+    const staffId = await createStaff();
+    const close = await createCustomer({ firstName: "Close", lastName: `Call${unique()}` });
+    await loyalty.recordPurchase({ code: close.memberCode, items: { bowl: 6 }, staffId });
+    const far = await createCustomer({ firstName: "Far", lastName: `Away${unique()}` });
+    await loyalty.recordPurchase({ code: far.memberCode, items: { bowl: 2 }, staffId });
+
+    const closeIds = (await loyalty.listCustomers("close", undefined)).map((c) => c.id);
+    assert.ok(closeIds.includes(close.memberId));
+    assert.ok(!closeIds.includes(far.memberId));
+
+    const found = await loyalty.listCustomers("all", "close call");
+    assert.deepEqual(found.map((c) => c.id), [close.memberId]);
+    assert.equal(found[0]?.visits, 1);
+
+    const detail = await loyalty.customerDetail(close.memberId);
+    assert.equal(detail.account.email, close.email);
+    assert.equal(detail.history.length, 1);
+    assert.equal(detail.wallet, null);
+  });
+});
