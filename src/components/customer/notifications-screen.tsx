@@ -22,7 +22,10 @@ export function NotificationsScreen() {
   useEffect(() => {
     let live = true;
     api<{ events: CustomerEvent[] }>("/api/customer/activity")
-      .then(({ events: list }) => live && setEvents(list.filter((event) => event.event_type !== "adjustment" || event.stamps_delta > 0)))
+      .then(
+        ({ events: list }) =>
+          live && setEvents(list.filter((event) => event.event_type !== "adjustment" || event.stamps_delta > 0)),
+      )
       .catch(() => live && setEvents([]));
     return () => {
       live = false;
@@ -43,7 +46,16 @@ export function NotificationsScreen() {
         />
         {empty ? (
           <div style={{ display: "grid", placeItems: "center", padding: "24px 0" }}>
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px", textAlign: "center", padding: "24px 0" }}>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "12px",
+                textAlign: "center",
+                padding: "24px 0",
+              }}
+            >
               <span className="bicho flutua">
                 <Mark name="zen" width={161} height={130} color="var(--berry-print)" />
               </span>
@@ -59,8 +71,13 @@ export function NotificationsScreen() {
               <article
                 key={promotion.id}
                 style={{
-                  background: "var(--peach)", color: "var(--on-accent)", borderRadius: "28px", padding: "18px 20px",
-                  display: "flex", flexDirection: "column", gap: "6px",
+                  background: "var(--peach)",
+                  color: "var(--on-accent)",
+                  borderRadius: "28px",
+                  padding: "18px 20px",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "6px",
                 }}
               >
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "12px" }}>
@@ -100,7 +117,10 @@ export function NotificationsScreen() {
             </ul>
           </div>
         )}
-        <div className="card" style={{ display: "flex", flexDirection: "column", gap: "12px", alignItems: "flex-start" }}>
+        <div
+          className="card"
+          style={{ display: "flex", flexDirection: "column", gap: "12px", alignItems: "flex-start" }}
+        >
           <p className="p">You choose what reaches your phone.</p>
           <Link href="/app/you" className="brm-btn brm-btn-secondary brm-btn-md lk">
             Choose notifications

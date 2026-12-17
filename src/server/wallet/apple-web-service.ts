@@ -41,10 +41,10 @@ export async function registerDevice(device: string, passType: string, serial: s
 }
 
 export async function unregisterDevice(device: string, serial: string) {
-  await query(
-    `DELETE FROM apple_wallet_devices WHERE device_library_identifier = $1 AND pass_serial = $2`,
-    [device, serial],
-  );
+  await query(`DELETE FROM apple_wallet_devices WHERE device_library_identifier = $1 AND pass_serial = $2`, [
+    device,
+    serial,
+  ]);
 }
 
 /** API-W5. The tag is the Unix time of the newest change, in seconds. */

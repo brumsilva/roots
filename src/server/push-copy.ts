@@ -5,7 +5,10 @@ import type { ProgramChange } from "@/lib/types";
 
 /** "1 regular coffee, free" → "coffee"; "1 small açaí, free" → "açaí". */
 export function rewardWord(reward: string): string {
-  const words = reward.replace(/,\s*free$/i, "").trim().split(/\s+/);
+  const words = reward
+    .replace(/,\s*free$/i, "")
+    .trim()
+    .split(/\s+/);
   return words.at(-1) ?? reward;
 }
 
@@ -21,8 +24,7 @@ export function stampPushCopy(changes: ProgramChange[]): { title: string; body: 
   }
   const [first, ...rest] = changes;
   if (!first) return { title: "New Roots stamp!", body: "Tap to see your progress." };
-  const describe = (change: ProgramChange) =>
-    `${change.progress} ${stampWord(change.progress)}`;
+  const describe = (change: ProgramChange) => `${change.progress} ${stampWord(change.progress)}`;
   const lead =
     first.id === "coffee" && rest.length === 0
       ? `Your card now has ${describe(first)}.`

@@ -46,10 +46,10 @@ export async function createPromotion(input: NewPromotion, staffId: string): Pro
 
 /** API-S12: pause or resume. */
 export async function setPromotionActive(id: string, active: boolean): Promise<Promotion> {
-  const row = await queryOne<Promotion>(
-    `UPDATE promotions SET active = $2 WHERE id = $1 RETURNING ${COLUMNS}`,
-    [id, active],
-  );
+  const row = await queryOne<Promotion>(`UPDATE promotions SET active = $2 WHERE id = $1 RETURNING ${COLUMNS}`, [
+    id,
+    active,
+  ]);
   if (!row) throw new DomainError("PROMOTION_NOT_FOUND");
   return row;
 }

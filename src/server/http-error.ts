@@ -6,11 +6,7 @@ export class HttpError extends Error {
   readonly field: string | undefined;
   readonly headers: Record<string, string> | undefined;
 
-  constructor(
-    status: number,
-    message: string,
-    options: { field?: string; headers?: Record<string, string> } = {},
-  ) {
+  constructor(status: number, message: string, options: { field?: string; headers?: Record<string, string> } = {}) {
     super(message);
     this.name = "HttpError";
     this.status = status;

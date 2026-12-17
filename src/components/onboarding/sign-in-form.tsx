@@ -63,21 +63,55 @@ export function SignInForm({ next, social }: { next: string; social: { apple: bo
             </p>
           </>
         ) : null}
-        <Field label="Email" type="email" placeholder="you@email.com" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
-        <Field label="Password" type="password" placeholder="Your password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} />
-        <Link href="/app/forgot" className="brm-btn brm-btn-ghost brm-btn-sm lk" style={{ minHeight: "44px", alignSelf: "flex-start", marginLeft: "-16px" }}>
+        <Field
+          label="Email"
+          type="email"
+          placeholder="you@email.com"
+          autoComplete="email"
+          inputMode="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          error={errors.email}
+        />
+        <Field
+          label="Password"
+          type="password"
+          placeholder="Your password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          error={errors.password}
+        />
+        <Link
+          href="/app/forgot"
+          className="brm-btn brm-btn-ghost brm-btn-sm lk"
+          style={{ minHeight: "44px", alignSelf: "flex-start", marginLeft: "-16px" }}
+        >
           Forgot password?
         </Link>
         <div className="cheio">
-          <button type="submit" className="brm-btn brm-btn-primary brm-btn-md" disabled={busy || locked} aria-busy={busy}>
+          <button
+            type="submit"
+            className="brm-btn brm-btn-primary brm-btn-md"
+            disabled={busy || locked}
+            aria-busy={busy}
+          >
             Sign in
           </button>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between" }}>
-          <Link href="/app/start" className="brm-btn brm-btn-ghost brm-btn-sm lk" style={{ minHeight: "44px", marginLeft: "-16px" }}>
+          <Link
+            href="/app/start"
+            className="brm-btn brm-btn-ghost brm-btn-sm lk"
+            style={{ minHeight: "44px", marginLeft: "-16px" }}
+          >
             Create account
           </Link>
-          <Link href={"/staff/login" as Route} className="brm-btn brm-btn-ghost brm-btn-sm lk" style={{ minHeight: "44px", marginRight: "-16px" }}>
+          <Link
+            href={"/staff/login" as Route}
+            className="brm-btn brm-btn-ghost brm-btn-sm lk"
+            style={{ minHeight: "44px", marginRight: "-16px" }}
+          >
             I work here
           </Link>
         </div>

@@ -15,11 +15,7 @@ export type StaffUser = {
 
 /** INV-14: roles are read from the database on every request. */
 export async function getActiveStaff(id: string, db: Db = pool()): Promise<StaffUser | null> {
-  const row = await queryOne<StaffUser>(
-    `SELECT id, email, role, name FROM staff WHERE id = $1 AND active`,
-    [id],
-    db,
-  );
+  const row = await queryOne<StaffUser>(`SELECT id, email, role, name FROM staff WHERE id = $1 AND active`, [id], db);
   return row ?? null;
 }
 
@@ -36,9 +32,7 @@ export async function ensureFirstOwner(email: string): Promise<void> {
   );
 }
 
-export type StaffSignIn =
-  | { ok: true; staff: StaffUser }
-  | { ok: false; reason: "wrong-password" | "inactive" };
+export type StaffSignIn = { ok: true; staff: StaffUser } | { ok: false; reason: "wrong-password" | "inactive" };
 
 export async function authenticateStaff(email: string, password: string): Promise<StaffSignIn> {
   await ensureFirstOwner(email);

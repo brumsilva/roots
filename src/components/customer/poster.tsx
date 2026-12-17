@@ -35,7 +35,10 @@ export function Poster({ program, hidden }: { program: ProgramBalance; hidden: b
       ) : (
         <BigNumber value={toGo} color={text} style={{ position: "absolute", left: "20px", top: "160px" }} />
       )}
-      <div className="anda" style={{ position: "absolute", right: `${place.right}px`, top: `${place.top}px`, width: `${place.width}px` }}>
+      <div
+        className="anda"
+        style={{ position: "absolute", right: `${place.right}px`, top: `${place.top}px`, width: `${place.width}px` }}
+      >
         <span className={`bicho ${motion}`}>
           <Mark name={mascot} width={place.width} height={place.height} color={ready ? "#fcf4e2" : look.mascotColor} />
         </span>

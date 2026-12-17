@@ -43,8 +43,16 @@ export function CardScreen({ initialProgram }: { initialProgram?: string }) {
           className="fixo"
           aria-label="Your code"
           style={{
-            position: "relative", marginTop: "22px", background: "#ffffff", color: "var(--on-accent)", borderRadius: "28px",
-            padding: "24px 20px 14px", display: "flex", flexDirection: "column", alignItems: "center", gap: "10px",
+            position: "relative",
+            marginTop: "22px",
+            background: "#ffffff",
+            color: "var(--on-accent)",
+            borderRadius: "28px",
+            padding: "24px 20px 14px",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: "10px",
           }}
         >
           <div className="anda" style={{ position: "absolute", left: "128px", top: "-87px", lineHeight: "0" }}>
@@ -76,11 +84,20 @@ export function CardScreen({ initialProgram }: { initialProgram?: string }) {
             <div
               role="img"
               aria-label={`${shown} of ${program.stampsRequired} stamps`}
-              style={{ display: "grid", gridTemplateColumns: "repeat(5, minmax(0, 1fr))", gap: "10px", justifyItems: "center" }}
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(5, minmax(0, 1fr))",
+                gap: "10px",
+                justifyItems: "center",
+              }}
             >
               {Array.from({ length: program.stampsRequired }, (_, index) =>
                 index < shown ? (
-                  <span key={`${selected}-${index}`} className="cola" style={{ display: "grid", animationDelay: `${index * 30}ms` }}>
+                  <span
+                    key={`${selected}-${index}`}
+                    className="cola"
+                    style={{ display: "grid", animationDelay: `${index * 30}ms` }}
+                  >
                     <StampSticker size={42} tilt={STAMP_TILT[index % 5]} />
                   </span>
                 ) : (
@@ -88,8 +105,16 @@ export function CardScreen({ initialProgram }: { initialProgram?: string }) {
                     key={`${selected}-${index}`}
                     className="num"
                     style={{
-                      width: "42px", height: "42px", boxSizing: "border-box", border: "2px dashed #d3bfd8", color: "#d3bfd8",
-                      borderRadius: "999px", display: "grid", placeItems: "center", fontSize: "14px", fontWeight: "700",
+                      width: "42px",
+                      height: "42px",
+                      boxSizing: "border-box",
+                      border: "2px dashed #d3bfd8",
+                      color: "#d3bfd8",
+                      borderRadius: "999px",
+                      display: "grid",
+                      placeItems: "center",
+                      fontSize: "14px",
+                      fontWeight: "700",
                     }}
                   >
                     {index + 1}

@@ -72,7 +72,10 @@ export function toMember(row: MemberRow, programs: ProgramBalance[]): Member {
 export async function buildMembers(rows: MemberRow[], db: Db = pool()): Promise<Member[]> {
   const [programs, raw] = await Promise.all([
     listActivePrograms(db),
-    rawBalances(rows.map((row) => row.id), db),
+    rawBalances(
+      rows.map((row) => row.id),
+      db,
+    ),
   ]);
   return rows.map((row) => toMember(row, programBalances(programs, raw.get(row.id))));
 }

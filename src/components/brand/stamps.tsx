@@ -9,7 +9,13 @@ export const STAMP_TILT = [-9, 6, -4, 10, -7, 4, -11];
 /** The açaí sticker: berry fruit with a cream outline, like a printed sticker. */
 export function StampSticker({ size = 34, tilt = 0, style }: { size?: number; tilt?: number; style?: CSSProperties }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" style={{ flex: "none", overflow: "visible", transform: `rotate(${tilt}deg)`, ...style }}>
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 48 48"
+      aria-hidden="true"
+      style={{ flex: "none", overflow: "visible", transform: `rotate(${tilt}deg)`, ...style }}
+    >
       <g fill="#fffaf0" stroke="#fffaf0" strokeWidth="9" strokeLinejoin="round">
         <path d={LEAVES} />
         <ellipse cx="24" cy="29" rx="17.5" ry="16.5" />
@@ -25,8 +31,14 @@ export function EmptyStamp({ size, color, last }: { size: number; color: string;
   return (
     <span
       style={{
-        width: `${size}px`, height: `${size}px`, boxSizing: "border-box", border: `2px dashed ${color}`,
-        borderRadius: "50%", display: "grid", placeItems: "center", color,
+        width: `${size}px`,
+        height: `${size}px`,
+        boxSizing: "border-box",
+        border: `2px dashed ${color}`,
+        borderRadius: "50%",
+        display: "grid",
+        placeItems: "center",
+        color,
       }}
     >
       {last ? <Icon name="gift" size={size > 40 ? 22 : 18} /> : null}

@@ -23,7 +23,9 @@ function useCarousel(count: number, index: number, onSettle: (index: number) => 
   const track = useRef<HTMLDivElement>(null);
   const x = useRef(0);
   const raf = useRef(0);
-  const gesture = useRef<{ x0: number; y0: number; base: number; on: boolean; history: [number, number][] } | null>(null);
+  const gesture = useRef<{ x0: number; y0: number; base: number; on: boolean; history: [number, number][] } | null>(
+    null,
+  );
   const width = () => track.current?.parentElement?.clientWidth ?? 390;
 
   const place = useCallback((value: number) => {
@@ -76,7 +78,10 @@ function useCarousel(count: number, index: number, onSettle: (index: number) => 
     onPointerDown: (event: React.PointerEvent<HTMLDivElement>) => {
       cancelAnimationFrame(raf.current);
       gesture.current = {
-        x0: event.clientX, y0: event.clientY, base: x.current, on: false,
+        x0: event.clientX,
+        y0: event.clientY,
+        base: x.current,
+        on: false,
         history: [[event.timeStamp, event.clientX]],
       };
     },
@@ -125,7 +130,10 @@ export function HomeScreen({ initialProgram }: { initialProgram?: string }) {
   const { profile, promotions, offline, updatedAt } = useCustomer();
   const programs = profile.member.programs;
   const [index, setIndex] = useState(() =>
-    Math.max(0, programs.findIndex((program) => program.id === initialProgram)),
+    Math.max(
+      0,
+      programs.findIndex((program) => program.id === initialProgram),
+    ),
   );
   const { track, handlers, goTo } = useCarousel(programs.length, index, setIndex);
   const current: ProgramBalance | undefined = programs[index];
@@ -133,36 +141,79 @@ export function HomeScreen({ initialProgram }: { initialProgram?: string }) {
   const ready = (current?.ready ?? 0) > 0;
   const tone = ready ? "claro" : (look?.tone ?? "claro");
   const field = ready ? "var(--terracotta)" : (look?.field ?? "var(--blush)");
-  const cta = ready && current?.id === "coffee" ? "Get my free coffee" : ready ? `Get my free ${rewardWord(current!.reward)}` : "Show my code";
+  const cta =
+    ready && current?.id === "coffee"
+      ? "Get my free coffee"
+      : ready
+        ? `Get my free ${rewardWord(current!.reward)}`
+        : "Show my code";
 
   return (
     <div className="tela cli">
       <div className="rola" style={{ padding: "0 0 108px", gap: "0" }}>
-        <section className={tone} aria-label="Your loyalty cards" style={{ position: "relative", height: "636px", overflow: "hidden", background: field }}>
+        <section
+          className={tone}
+          aria-label="Your loyalty cards"
+          style={{ position: "relative", height: "636px", overflow: "hidden", background: field }}
+        >
           <div className="trk" ref={track} {...handlers} onPointerCancel={handlers.onPointerUp}>
             {programs.map((program, i) => (
               <Poster key={program.id} program={program} hidden={i !== index} />
             ))}
           </div>
-          <header style={{ position: "absolute", left: "20px", right: "20px", top: "48px", display: "flex", justifyContent: "space-between", alignItems: "center", pointerEvents: "none" }}>
+          <header
+            style={{
+              position: "absolute",
+              left: "20px",
+              right: "20px",
+              top: "48px",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              pointerEvents: "none",
+            }}
+          >
             <Wordmark />
             <Link
               className="foco"
               href="/app/notifications"
               aria-label="Notifications"
-              style={{ pointerEvents: "auto", position: "relative", width: "44px", height: "44px", marginRight: "-10px", display: "grid", placeItems: "center", color: "inherit" }}
+              style={{
+                pointerEvents: "auto",
+                position: "relative",
+                width: "44px",
+                height: "44px",
+                marginRight: "-10px",
+                display: "grid",
+                placeItems: "center",
+                color: "inherit",
+              }}
             >
               <Icon name="bell" size={26} />
             </Link>
           </header>
-          <div role="group" aria-label="Choose a card" style={{ position: "absolute", left: "12px", top: "98px", display: "flex", gap: "2px" }}>
+          <div
+            role="group"
+            aria-label="Choose a card"
+            style={{ position: "absolute", left: "12px", top: "98px", display: "flex", gap: "2px" }}
+          >
             {programs.map((program, i) => (
-              <button key={program.id} type="button" className={i === index ? "seg on" : "seg"} aria-pressed={i === index} onClick={() => goTo(i)}>
+              <button
+                key={program.id}
+                type="button"
+                className={i === index ? "seg on" : "seg"}
+                aria-pressed={i === index}
+                onClick={() => goTo(i)}
+              >
                 {program.name}
               </button>
             ))}
           </div>
-          <Link className="cta" href="/app/card" style={{ position: "absolute", left: "20px", right: "20px", top: "546px" }}>
+          <Link
+            className="cta"
+            href="/app/card"
+            style={{ position: "absolute", left: "20px", right: "20px", top: "546px" }}
+          >
             <Icon name="qr" />
             {cta}
           </Link>
@@ -170,9 +221,23 @@ export function HomeScreen({ initialProgram }: { initialProgram?: string }) {
         </section>
 
         {offline ? (
-          <p className="sm" role="status" style={{ display: "flex", gap: "10px", alignItems: "center", padding: "12px 20px 0", margin: "0", fontWeight: "700" }}>
+          <p
+            className="sm"
+            role="status"
+            style={{
+              display: "flex",
+              gap: "10px",
+              alignItems: "center",
+              padding: "12px 20px 0",
+              margin: "0",
+              fontWeight: "700",
+            }}
+          >
             <Icon name="wifi" size={20} />
-            <span>You’re offline. {updatedAt ? `This is your card as of ${time24(updatedAt)}.` : "This is your card as last seen."}</span>
+            <span>
+              You’re offline.{" "}
+              {updatedAt ? `This is your card as of ${time24(updatedAt)}.` : "This is your card as last seen."}
+            </span>
           </p>
         ) : null}
 
@@ -183,11 +248,38 @@ export function HomeScreen({ initialProgram }: { initialProgram?: string }) {
           </section>
         ) : null}
 
-        <Link className="foco" href="/app/menu" style={{ display: "block", position: "relative", marginTop: "12px", color: "var(--on-accent)", textDecoration: "none" }}>
+        <Link
+          className="foco"
+          href="/app/menu"
+          style={{
+            display: "block",
+            position: "relative",
+            marginTop: "12px",
+            color: "var(--on-accent)",
+            textDecoration: "none",
+          }}
+        >
           {/* eslint-disable-next-line @next/next/no-img-element -- a fixed-size cropped still */}
-          <img src="/photos/banana-acai.jpg" alt="Banana açaí with almond, goji and blueberry" style={{ display: "block", width: "100%", height: "300px", objectFit: "cover" }} />
-          <span style={{ position: "absolute", left: "20px", bottom: "20px", background: "#fffaf0", borderRadius: "16px", padding: "12px 16px", transform: "rotate(-2deg)", boxShadow: "0 2px 6px rgba(40,38,39,.18)" }}>
-            <span className="st" style={{ display: "block" }}>Banana açaí, €9.90</span>
+          <img
+            src="/photos/banana-acai.jpg"
+            alt="Banana açaí with almond, goji and blueberry"
+            style={{ display: "block", width: "100%", height: "300px", objectFit: "cover" }}
+          />
+          <span
+            style={{
+              position: "absolute",
+              left: "20px",
+              bottom: "20px",
+              background: "#fffaf0",
+              borderRadius: "16px",
+              padding: "12px 16px",
+              transform: "rotate(-2deg)",
+              boxShadow: "0 2px 6px rgba(40,38,39,.18)",
+            }}
+          >
+            <span className="st" style={{ display: "block" }}>
+              Banana açaí, €9.90
+            </span>
             <span className="sm">See the whole menu</span>
           </span>
         </Link>
@@ -204,8 +296,15 @@ export function HomeLoading() {
   return (
     <div className="tela cli">
       <div className="rola" style={{ padding: "0 0 108px", gap: "0" }}>
-        <section className="claro" style={{ position: "relative", height: "636px", overflow: "hidden", background: "var(--blush)" }}>
-          <section className="pst" role="status" style={{ position: "absolute", inset: 0, background: "var(--blush)", color: "var(--on-accent)" }}>
+        <section
+          className="claro"
+          style={{ position: "relative", height: "636px", overflow: "hidden", background: "var(--blush)" }}
+        >
+          <section
+            className="pst"
+            role="status"
+            style={{ position: "absolute", inset: 0, background: "var(--blush)", color: "var(--on-accent)" }}
+          >
             <div className="anda" style={{ position: "absolute", left: "52px", top: "164px" }}>
               <span className="bicho corre sempre">
                 <Mark name="corre" width={281} height={232} color="var(--terracotta)" />

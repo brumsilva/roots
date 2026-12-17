@@ -127,11 +127,14 @@ export function CustomerProvider({
     const fast = fastUntil > Date.now();
     let timer: ReturnType<typeof setTimeout>;
     const tick = () => {
-      timer = setTimeout(async () => {
-        if (document.visibilityState === "visible") await refresh();
-        if (fastUntil && Date.now() > fastUntil) setFastUntil(0);
-        else tick();
-      }, fast ? FAST_POLL : SLOW_POLL);
+      timer = setTimeout(
+        async () => {
+          if (document.visibilityState === "visible") await refresh();
+          if (fastUntil && Date.now() > fastUntil) setFastUntil(0);
+          else tick();
+        },
+        fast ? FAST_POLL : SLOW_POLL,
+      );
     };
     tick();
     const onVisible = () => {

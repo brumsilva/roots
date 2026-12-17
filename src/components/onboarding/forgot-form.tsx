@@ -33,7 +33,12 @@ export function ForgotForm() {
       <div className="rola">
         {sent ? (
           <>
-            <PageHeader field="var(--blush)" back={back} mascot={{ name: "corre", width: 141, height: 116, color: "var(--berry-print)", motion: "corre" }} title="Check your email" />
+            <PageHeader
+              field="var(--blush)"
+              back={back}
+              mascot={{ name: "corre", width: 141, height: 116, color: "var(--berry-print)", motion: "corre" }}
+              title="Check your email"
+            />
             <div style={{ display: "flex", flexDirection: "column", gap: "20px" }} role="status">
               <p className="p">If that email has an account, the link is on its way. It works once, for 30 minutes.</p>
               <p className="sm mu">Nothing yet? Look in spam, or send it again in a minute.</p>
@@ -54,7 +59,16 @@ export function ForgotForm() {
               line="Tell us your email and we’ll send a link to set a new password."
             />
             <form onSubmit={send} noValidate style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-              <Field label="Email" type="email" placeholder="you@email.com" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} error={error} />
+              <Field
+                label="Email"
+                type="email"
+                placeholder="you@email.com"
+                autoComplete="email"
+                inputMode="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                error={error}
+              />
               <div className="cheio">
                 <button type="submit" className="brm-btn brm-btn-primary brm-btn-md" disabled={busy} aria-busy={busy}>
                   Send the link

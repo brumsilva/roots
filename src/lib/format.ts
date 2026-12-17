@@ -20,7 +20,10 @@ export const longDate = (iso: string | Date) =>
 /** "2pm", "10:30am" */
 export function clock(iso: string | Date): string {
   const parts = new Intl.DateTimeFormat("en-IE", {
-    hour: "numeric", minute: "2-digit", hour12: true, timeZone: TZ,
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: TZ,
   }).formatToParts(new Date(iso));
   const hour = parts.find((p) => p.type === "hour")?.value ?? "";
   const minute = parts.find((p) => p.type === "minute")?.value ?? "00";

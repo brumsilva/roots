@@ -41,20 +41,48 @@ type Stage = {
 
 const STAGES: Record<"coffee" | "bowl" | "sandwich" | "reward", Stage> = {
   coffee: {
-    confetti: ["bean", "leaf", "bean"], puddle: "var(--berry-print)", puddleLeft: 119, dropLeft: 237,
-    mascot: "danca", mascotColor: "var(--terracotta)", mascotLeft: 152, mascotTop: 134, mascotSize: [234, 238],
+    confetti: ["bean", "leaf", "bean"],
+    puddle: "var(--berry-print)",
+    puddleLeft: 119,
+    dropLeft: 237,
+    mascot: "danca",
+    mascotColor: "var(--terracotta)",
+    mascotLeft: 152,
+    mascotTop: 134,
+    mascotSize: [234, 238],
   },
   bowl: {
-    confetti: ["blueberry", "leaf", "seed-slice"], puddle: "var(--terracotta)", puddleLeft: 91, dropLeft: 209,
-    mascot: "garcom", mascotColor: "var(--peach)", mascotLeft: 97, mascotTop: 136, mascotSize: [289, 236],
+    confetti: ["blueberry", "leaf", "seed-slice"],
+    puddle: "var(--terracotta)",
+    puddleLeft: 91,
+    dropLeft: 209,
+    mascot: "garcom",
+    mascotColor: "var(--peach)",
+    mascotLeft: 97,
+    mascotTop: 136,
+    mascotSize: [289, 236],
   },
   sandwich: {
-    confetti: ["leaf", "seed-slice", "bean"], puddle: "var(--berry-print)", puddleLeft: 101, dropLeft: 219,
-    mascot: "walk", mascotColor: "#fcf4e2", mascotLeft: 117, mascotTop: 134, mascotSize: [269, 238],
+    confetti: ["leaf", "seed-slice", "bean"],
+    puddle: "var(--berry-print)",
+    puddleLeft: 101,
+    dropLeft: 219,
+    mascot: "walk",
+    mascotColor: "#fcf4e2",
+    mascotLeft: 117,
+    mascotTop: 134,
+    mascotSize: [269, 238],
   },
   reward: {
-    confetti: ["leaf", "blueberry", "seed-slice", "bean"], puddle: "var(--berry-print)", puddleLeft: 45, dropLeft: 163,
-    mascot: "danca", mascotColor: "#fcf4e2", mascotLeft: 84, mascotTop: 146, mascotSize: [222, 226],
+    confetti: ["leaf", "blueberry", "seed-slice", "bean"],
+    puddle: "var(--berry-print)",
+    puddleLeft: 45,
+    dropLeft: 163,
+    mascot: "danca",
+    mascotColor: "#fcf4e2",
+    mascotLeft: 84,
+    mascotTop: 146,
+    mascotSize: [222, 226],
   },
 };
 
@@ -100,8 +128,18 @@ export function StampIn({ celebration, onDone }: { celebration: Celebration; onD
   const firstNew = Math.max(0, shown - Math.min(added, shown));
 
   return (
-    <div className="tela" role="dialog" aria-modal="true" aria-label={announced} style={{ position: "fixed", inset: 0, zIndex: 50, background: field }}>
-      <div ref={root} className={`${look.tone === "escuro" && !filled ? "escuro" : "claro"} toca`} style={{ position: "absolute", inset: "0", background: field, color: text }}>
+    <div
+      className="tela"
+      role="dialog"
+      aria-modal="true"
+      aria-label={announced}
+      style={{ position: "fixed", inset: 0, zIndex: 50, background: field }}
+    >
+      <div
+        ref={root}
+        className={`${look.tone === "escuro" && !filled ? "escuro" : "claro"} toca`}
+        style={{ position: "absolute", inset: "0", background: field, color: text }}
+      >
         <div className="palco">
           {CONFETTI_SPOTS.map((spot, index) => (
             <span
@@ -109,13 +147,23 @@ export function StampIn({ celebration, onDone }: { celebration: Celebration; onD
               className="conf"
               aria-hidden="true"
               style={{
-                left: `${spot.left}px`, top: `${spot.top}px`, transform: `rotate(${spot.tilt}deg)`,
-                ["--dx" as string]: `${spot.dx}px`, ["--dy" as string]: `${spot.dy}px`,
-                ["--r" as string]: `${spot.r}deg`, ["--d" as string]: `${index * 22}ms`,
+                left: `${spot.left}px`,
+                top: `${spot.top}px`,
+                transform: `rotate(${spot.tilt}deg)`,
+                ["--dx" as string]: `${spot.dx}px`,
+                ["--dy" as string]: `${spot.dy}px`,
+                ["--r" as string]: `${spot.r}deg`,
+                ["--d" as string]: `${index * 22}ms`,
               }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- fixed-colour sticker art */}
-              <img src={`/brand/${stage.confetti[index % stage.confetti.length]}.svg`} width={spot.size} height={spot.size} alt="" style={{ display: "block" }} />
+              <img
+                src={`/brand/${stage.confetti[index % stage.confetti.length]}.svg`}
+                width={spot.size}
+                height={spot.size}
+                alt=""
+                style={{ display: "block" }}
+              />
             </span>
           ))}
           <span className="bate" style={{ position: "absolute", left: "20px", top: filled ? "100px" : "112px" }}>
@@ -126,7 +174,14 @@ export function StampIn({ celebration, onDone }: { celebration: Celebration; onD
             )}
           </span>
           <span style={{ position: "absolute", left: `${stage.puddleLeft}px`, top: "338px" }}>
-            <svg className="poca" width="300" height="96" viewBox="0 0 360 116" aria-hidden="true" style={{ color: stage.puddle }}>
+            <svg
+              className="poca"
+              width="300"
+              height="96"
+              viewBox="0 0 360 116"
+              aria-hidden="true"
+              style={{ color: stage.puddle }}
+            >
               <path fill="currentColor" d={SPLASH_PATH} />
             </svg>
           </span>
@@ -134,9 +189,20 @@ export function StampIn({ celebration, onDone }: { celebration: Celebration; onD
             {/* eslint-disable-next-line @next/next/no-img-element -- fixed-colour product art */}
             <img src={`/brand/${look.product}.svg`} width={64} height={64} alt="" />
           </span>
-          <button type="button" className="nasce" aria-label="Play it again" onClick={replay} style={{ position: "absolute", left: `${stage.mascotLeft}px`, top: `${stage.mascotTop}px` }}>
+          <button
+            type="button"
+            className="nasce"
+            aria-label="Play it again"
+            onClick={replay}
+            style={{ position: "absolute", left: `${stage.mascotLeft}px`, top: `${stage.mascotTop}px` }}
+          >
             <span className="bicho danca">
-              <Mark name={stage.mascot} width={stage.mascotSize[0]} height={stage.mascotSize[1]} color={stage.mascotColor} />
+              <Mark
+                name={stage.mascot}
+                width={stage.mascotSize[0]}
+                height={stage.mascotSize[1]}
+                color={stage.mascotColor}
+              />
             </span>
           </button>
           {filled ? null : (
@@ -146,13 +212,33 @@ export function StampIn({ celebration, onDone }: { celebration: Celebration; onD
             </span>
           )}
         </div>
-        <header style={{ position: "absolute", left: "20px", right: "20px", top: "48px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <header
+          style={{
+            position: "absolute",
+            left: "20px",
+            right: "20px",
+            top: "48px",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
           <Wordmark style={{ paddingTop: "2px" }} />
           <button type="button" className="ib foco" aria-label="Close" onClick={onDone} style={{ marginRight: "-4px" }}>
             <Icon name="close" size={20} />
           </button>
         </header>
-        <div style={{ position: "absolute", left: "20px", right: "20px", top: "448px", display: "flex", flexDirection: "column", gap: "18px" }}>
+        <div
+          style={{
+            position: "absolute",
+            left: "20px",
+            right: "20px",
+            top: "448px",
+            display: "flex",
+            flexDirection: "column",
+            gap: "18px",
+          }}
+        >
           <div className="fala" aria-live="polite">
             <span className="sr-only">{announced}</span>
             <h1 className="mov" aria-hidden="true">
@@ -176,13 +262,28 @@ export function StampIn({ celebration, onDone }: { celebration: Celebration; onD
                 : `That makes ${program.progress} of ${program.stampsRequired} on your ${look.word} card.`}
             </p>
           </div>
-          <div aria-hidden="true" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", height: "50px", margin: "0 -2px" }}>
+          <div
+            aria-hidden="true"
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              height: "50px",
+              margin: "0 -2px",
+            }}
+          >
             {Array.from({ length: program.stampsRequired }, (_, index) => {
               if (index < shown) {
                 const isNew = index >= firstNew;
                 return (
                   <span key={index} className={isNew && index === shown - 1 ? "ult" : undefined}>
-                    <span className={isNew ? "carimbo" : undefined} style={{ display: "grid", animationDelay: isNew ? `${1.25 + (index - firstNew) * 0.12}s` : undefined }}>
+                    <span
+                      className={isNew ? "carimbo" : undefined}
+                      style={{
+                        display: "grid",
+                        animationDelay: isNew ? `${1.25 + (index - firstNew) * 0.12}s` : undefined,
+                      }}
+                    >
                       <StampSticker size={big ? 46 : 34} tilt={STAMP_TILT[index % STAMP_TILT.length]} />
                     </span>
                   </span>
@@ -190,7 +291,18 @@ export function StampIn({ celebration, onDone }: { celebration: Celebration; onD
               }
               const size = big ? 44 : 32;
               return (
-                <span key={index} style={{ width: `${size}px`, height: `${size}px`, boxSizing: "border-box", border: "2px dashed currentColor", borderRadius: "50%", display: "grid", placeItems: "center" }}>
+                <span
+                  key={index}
+                  style={{
+                    width: `${size}px`,
+                    height: `${size}px`,
+                    boxSizing: "border-box",
+                    border: "2px dashed currentColor",
+                    borderRadius: "50%",
+                    display: "grid",
+                    placeItems: "center",
+                  }}
+                >
                   {index === program.stampsRequired - 1 ? <Icon name="gift" size={big ? 22 : 18} /> : null}
                 </span>
               );
@@ -199,7 +311,12 @@ export function StampIn({ celebration, onDone }: { celebration: Celebration; onD
           <Link className="cta" href="/app/card" style={{ marginTop: "6px" }} onClick={onDone} data-autofocus>
             {filled ? `Get my free ${rewardWord(program.reward)}` : "See my card"}
           </Link>
-          <button type="button" className="brm-btn brm-btn-ghost brm-btn-md" onClick={onDone} style={{ color: "inherit" }}>
+          <button
+            type="button"
+            className="brm-btn brm-btn-ghost brm-btn-md"
+            onClick={onDone}
+            style={{ color: "inherit" }}
+          >
             Done
           </button>
         </div>
@@ -213,5 +330,11 @@ export function StampCelebrations() {
   const { celebrations, dismissCelebration } = useCustomer();
   const current = celebrations[0];
   if (!current) return null;
-  return <StampIn key={`${current.program.id}-${current.program.balance}`} celebration={current} onDone={dismissCelebration} />;
+  return (
+    <StampIn
+      key={`${current.program.id}-${current.program.balance}`}
+      celebration={current}
+      onDone={dismissCelebration}
+    />
+  );
 }

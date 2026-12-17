@@ -176,8 +176,15 @@ const productFields = {
   name: z.string({ message: "Add a name." }).trim().min(1, "Add a name.").max(80, "Keep it under 80 characters."),
   summary: z.string().trim().max(120, "Keep it under 120 characters.").nullable(),
   description: z.string().trim().max(500, "Keep it under 500 characters."),
-  priceCents: z.number({ message: "Enter a price, like 9.90." }).int().positive("Enter a price, like 9.90.").max(100_000),
-  programId: z.string().regex(/^[a-z][a-z0-9_]{1,30}$/).nullable(),
+  priceCents: z
+    .number({ message: "Enter a price, like 9.90." })
+    .int()
+    .positive("Enter a price, like 9.90.")
+    .max(100_000),
+  programId: z
+    .string()
+    .regex(/^[a-z][a-z0-9_]{1,30}$/)
+    .nullable(),
   onMenu: z.boolean(),
   soldOut: z.boolean(),
   allergens: z.array(z.enum(ALLERGENS)).max(14),

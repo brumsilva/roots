@@ -3,11 +3,7 @@ import { randomBytes, scrypt as scryptCallback, timingSafeEqual } from "node:cry
 import { promisify } from "node:util";
 
 // SEC-01: scrypt, random 16-byte salt, 64-byte key, stored as "{saltHex}:{hashHex}".
-const scrypt = promisify(scryptCallback) as (
-  password: string,
-  salt: Buffer,
-  keylen: number,
-) => Promise<Buffer>;
+const scrypt = promisify(scryptCallback) as (password: string, salt: Buffer, keylen: number) => Promise<Buffer>;
 
 const KEY_LENGTH = 64;
 

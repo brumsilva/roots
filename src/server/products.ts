@@ -8,9 +8,20 @@ import { type Db, pool, query, queryOne, withTransaction } from "./db";
 // Menu products (design handoff phase 6). Customers read; managers and owners edit (04-regras-e-api.md).
 
 type Row = {
-  id: string; slug: string; name: string; summary: string | null; description: string; price_cents: number;
-  program_id: string | null; image_url: string | null; photo_alt: string | null; on_menu: boolean; sold_out: boolean;
-  allergens: Allergen[]; updated_at: string; updated_by: string | null;
+  id: string;
+  slug: string;
+  name: string;
+  summary: string | null;
+  description: string;
+  price_cents: number;
+  program_id: string | null;
+  image_url: string | null;
+  photo_alt: string | null;
+  on_menu: boolean;
+  sold_out: boolean;
+  allergens: Allergen[];
+  updated_at: string;
+  updated_by: string | null;
 };
 
 const SELECT = `
@@ -22,9 +33,20 @@ const SELECT = `
     LEFT JOIN staff s ON s.id = p.updated_by`;
 
 const toProduct = (row: Row): Product => ({
-  id: row.id, slug: row.slug, name: row.name, summary: row.summary, description: row.description,
-  priceCents: row.price_cents, programId: row.program_id, imageUrl: row.image_url, photoAlt: row.photo_alt,
-  onMenu: row.on_menu, soldOut: row.sold_out, allergens: row.allergens, updatedAt: row.updated_at, updatedBy: row.updated_by,
+  id: row.id,
+  slug: row.slug,
+  name: row.name,
+  summary: row.summary,
+  description: row.description,
+  priceCents: row.price_cents,
+  programId: row.program_id,
+  imageUrl: row.image_url,
+  photoAlt: row.photo_alt,
+  onMenu: row.on_menu,
+  soldOut: row.sold_out,
+  allergens: row.allergens,
+  updatedAt: row.updated_at,
+  updatedBy: row.updated_by,
 });
 
 /** What customers see: on the menu, in the café's order. Sold-out items stay, marked. */
@@ -82,7 +104,17 @@ export async function createProduct(input: ProductBody, staffId: string): Promis
       `INSERT INTO products (slug, name, summary, description, price_cents, program_id, on_menu, sold_out, updated_by, position)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, (SELECT COALESCE(max(position), 0) + 1 FROM products))
        RETURNING id`,
-      [slug, input.name, input.summary, input.description, input.priceCents, input.programId, input.onMenu, input.soldOut, staffId],
+      [
+        slug,
+        input.name,
+        input.summary,
+        input.description,
+        input.priceCents,
+        input.programId,
+        input.onMenu,
+        input.soldOut,
+        staffId,
+      ],
       tx,
     );
     await setAllergens(tx, row!.id, input.allergens);
@@ -97,8 +129,12 @@ export async function updateProduct(id: string, patch: ProductPatch, staffId: st
     if (!current) throw new DomainError("PRODUCT_NOT_FOUND");
     await checkProgram(tx, patch.programId);
     const columns: [string, unknown][] = [
-      ["name", patch.name], ["summary", patch.summary], ["description", patch.description],
-      ["price_cents", patch.priceCents], ["on_menu", patch.onMenu], ["sold_out", patch.soldOut],
+      ["name", patch.name],
+      ["summary", patch.summary],
+      ["description", patch.description],
+      ["price_cents", patch.priceCents],
+      ["on_menu", patch.onMenu],
+      ["sold_out", patch.soldOut],
     ];
     const sets = columns.filter(([, value]) => value !== undefined);
     // program_id can be set to null on purpose ("Nothing"), so it is checked with `in`.

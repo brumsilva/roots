@@ -11,7 +11,11 @@ export function PromotionList({ promotions }: { promotions: Promotion[] }) {
         ) : null;
         const left = index % 2 === 0;
         return (
-          <div key={promotion.id} className="oferta" style={index === promotions.length - 1 ? { borderBottom: "0" } : undefined}>
+          <div
+            key={promotion.id}
+            className="oferta"
+            style={index === promotions.length - 1 ? { borderBottom: "0" } : undefined}
+          >
             {left ? photo : null}
             <span style={{ flex: "1" }}>
               <span className="serif" style={{ display: "block" }}>

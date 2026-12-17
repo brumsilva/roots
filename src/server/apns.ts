@@ -49,10 +49,7 @@ const HOSTS = {
 } as const;
 
 /** Sends a batch over one HTTP/2 connection. Never throws for a single device's failure. */
-export async function sendApns(
-  requests: ApnsRequest[],
-  environment?: "sandbox" | "production",
-): Promise<ApnsResult[]> {
+export async function sendApns(requests: ApnsRequest[], environment?: "sandbox" | "production"): Promise<ApnsResult[]> {
   const config = apnsConfig();
   if (!config || requests.length === 0) return [];
   const token = await providerToken(config);
@@ -90,7 +87,9 @@ export async function sendApns(
               }
               resolve({ deviceToken: request.deviceToken, status, reason });
             });
-            stream.on("error", (error) => resolve({ deviceToken: request.deviceToken, status: 0, reason: error.message }));
+            stream.on("error", (error) =>
+              resolve({ deviceToken: request.deviceToken, status: 0, reason: error.message }),
+            );
             stream.end(JSON.stringify(request.payload));
           }),
       ),

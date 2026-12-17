@@ -63,10 +63,17 @@ function DeleteDialog({ onClose }: { onClose: () => void }) {
             Delete your account?
           </h2>
           <p className="p">
-            {lose ? `You’ll lose ${lose}. We can’t bring them back.` : "Your card stops working. We can’t bring it back."}
+            {lose
+              ? `You’ll lose ${lose}. We can’t bring them back.`
+              : "Your card stops working. We can’t bring it back."}
           </p>
           <label style={{ display: "flex", gap: "12px", alignItems: "flex-start" }}>
-            <input className="ck" type="checkbox" checked={understood} onChange={(e) => setUnderstood(e.target.checked)} />
+            <input
+              className="ck"
+              type="checkbox"
+              checked={understood}
+              onChange={(e) => setUnderstood(e.target.checked)}
+            />
             <span className="p">I understand my stamps will be lost.</span>
           </label>
           {understood ? (
@@ -114,7 +121,10 @@ export function YourDataScreen({ startDeleting = false }: { startDeleting?: bool
           height={92}
           title="Your data"
         />
-        <section className="card" style={{ display: "flex", flexDirection: "column", gap: "12px", alignItems: "flex-start" }}>
+        <section
+          className="card"
+          style={{ display: "flex", flexDirection: "column", gap: "12px", alignItems: "flex-start" }}
+        >
           <h2 className="st">Get a copy</h2>
           <p className="p mu">Your details, cards and full history in one file.</p>
           {/* A plain link: the server sends it as an attachment (Content-Disposition). */}
@@ -122,7 +132,10 @@ export function YourDataScreen({ startDeleting = false }: { startDeleting?: bool
             Download a copy
           </a>
         </section>
-        <section className="card" style={{ display: "flex", flexDirection: "column", gap: "12px", alignItems: "flex-start" }}>
+        <section
+          className="card"
+          style={{ display: "flex", flexDirection: "column", gap: "12px", alignItems: "flex-start" }}
+        >
           <h2 className="st">What we keep</h2>
           <p className="p mu">
             Your name, email and mobile, to protect your card. Your stamps, to run the club. We never see where you are.

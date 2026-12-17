@@ -8,11 +8,7 @@ import { sendStampPush } from "./push-notifications";
  * INV-09: Wallet and push run after the HTTP response. A failure in them never undoes stamps;
  * the Wallet update was already queued in the stamp transaction and is retried with backoff.
  */
-export function scheduleStampEffects(options: {
-  memberId: string;
-  replayed: boolean;
-  changes?: ProgramChange[];
-}) {
+export function scheduleStampEffects(options: { memberId: string; replayed: boolean; changes?: ProgramChange[] }) {
   if (options.replayed) return;
   after(async () => {
     const tasks: Promise<unknown>[] = [processWalletQueue()];

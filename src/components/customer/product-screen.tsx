@@ -13,9 +13,20 @@ import { useCustomer } from "./customer-context";
 import { NavCliente } from "./nav-cliente";
 
 const ALLERGEN_LABEL: Record<Allergen, string> = {
-  gluten: "Gluten", milk: "Milk", eggs: "Eggs", nuts: "Nuts", peanuts: "Peanuts", soya: "Soya", sesame: "Sesame",
-  fish: "Fish", crustaceans: "Crustaceans", molluscs: "Molluscs", celery: "Celery", mustard: "Mustard",
-  sulphites: "Sulphites", lupin: "Lupin",
+  gluten: "Gluten",
+  milk: "Milk",
+  eggs: "Eggs",
+  nuts: "Nuts",
+  peanuts: "Peanuts",
+  soya: "Soya",
+  sesame: "Sesame",
+  fish: "Fish",
+  crustaceans: "Crustaceans",
+  molluscs: "Molluscs",
+  celery: "Celery",
+  mustard: "Mustard",
+  sulphites: "Sulphites",
+  lupin: "Lupin",
 };
 export { ALLERGEN_LABEL };
 
@@ -43,7 +54,12 @@ export function ProductScreen({ product }: { product: Product }) {
             <div style={{ height: "220px", background: "var(--peach)" }} />
           )}
           <Wave />
-          <Link className="ib foco" href="/app/menu" aria-label="Back to menu" style={{ position: "absolute", left: "20px", top: "56px" }}>
+          <Link
+            className="ib foco"
+            href="/app/menu"
+            aria-label="Back to menu"
+            style={{ position: "absolute", left: "20px", top: "56px" }}
+          >
             <Icon name="back" size={24} />
           </Link>
         </div>
@@ -54,8 +70,13 @@ export function ProductScreen({ product }: { product: Product }) {
           <span
             className="tt num"
             style={{
-              flex: "none", background: "var(--terracotta)", color: "var(--on-accent)", padding: "8px 14px",
-              borderRadius: "12px", transform: "rotate(4deg)", boxShadow: "var(--shadow-sticker)",
+              flex: "none",
+              background: "var(--terracotta)",
+              color: "var(--on-accent)",
+              padding: "8px 14px",
+              borderRadius: "12px",
+              transform: "rotate(4deg)",
+              boxShadow: "var(--shadow-sticker)",
             }}
           >
             {euroCents(product.priceCents)}
@@ -70,13 +91,20 @@ export function ProductScreen({ product }: { product: Product }) {
         {program ? (
           <div
             style={{
-              background: "var(--berry-print)", color: "#fcf4e2", borderRadius: "28px", padding: "16px 18px",
-              display: "flex", flexDirection: "column", gap: "10px",
+              background: "var(--berry-print)",
+              color: "#fcf4e2",
+              borderRadius: "28px",
+              padding: "16px 18px",
+              display: "flex",
+              flexDirection: "column",
+              gap: "10px",
             }}
           >
             <p className="st">
               Earns 1 {lookFor(program).word} stamp.{" "}
-              {program.ready > 0 ? "Your free one is ready." : `You have ${program.progress} of ${program.stampsRequired}.`}
+              {program.ready > 0
+                ? "Your free one is ready."
+                : `You have ${program.progress} of ${program.stampsRequired}.`}
             </p>
             <div className="mini" role="img" aria-label={`${shown} of ${program.stampsRequired} stamps`}>
               {Array.from({ length: program.stampsRequired }, (_, index) =>

@@ -60,10 +60,7 @@ function fromIssues(issues: z.core.$ZodIssue[]): HttpError {
 }
 
 /** SEC-07: every body is validated with zod; invalid JSON is a 400 with an actionable message. */
-export async function parseBody<Schema extends z.ZodType>(
-  request: Request,
-  schema: Schema,
-): Promise<z.output<Schema>> {
+export async function parseBody<Schema extends z.ZodType>(request: Request, schema: Schema): Promise<z.output<Schema>> {
   let raw: unknown;
   try {
     const text = await request.text();
@@ -76,10 +73,7 @@ export async function parseBody<Schema extends z.ZodType>(
   return result.data;
 }
 
-export function parseQuery<Schema extends z.ZodType>(
-  searchParams: URLSearchParams,
-  schema: Schema,
-): z.output<Schema> {
+export function parseQuery<Schema extends z.ZodType>(searchParams: URLSearchParams, schema: Schema): z.output<Schema> {
   const result = schema.safeParse(Object.fromEntries(searchParams));
   if (!result.success) throw fromIssues(result.error.issues);
   return result.data;

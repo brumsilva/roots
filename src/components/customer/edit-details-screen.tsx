@@ -70,11 +70,30 @@ export function EditDetailsScreen() {
           title="Your details"
         />
         <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "12px" }}>
-          <Field label="First name" autoComplete="given-name" value={first} onChange={(e) => setFirst(e.target.value)} error={errors.firstName} />
-          <Field label="Last name" autoComplete="family-name" value={last} onChange={(e) => setLast(e.target.value)} error={errors.lastName} />
+          <Field
+            label="First name"
+            autoComplete="given-name"
+            value={first}
+            onChange={(e) => setFirst(e.target.value)}
+            error={errors.firstName}
+          />
+          <Field
+            label="Last name"
+            autoComplete="family-name"
+            value={last}
+            onChange={(e) => setLast(e.target.value)}
+            error={errors.lastName}
+          />
         </div>
         <Field label="Email" type="email" value={profile.email} readOnly aria-readonly="true" />
-        <Field label="Mobile" type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} error={errors.phone} />
+        <Field
+          label="Mobile"
+          type="tel"
+          autoComplete="tel"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          error={errors.phone}
+        />
         <label className="campo">
           Gender, optional
           <select className="inp" value={gender} onChange={(e) => setGender(e.target.value as Gender | "")}>
@@ -98,9 +117,23 @@ export function EditDetailsScreen() {
         <p className="sm mu" role="status">
           {saved ? "Your details are saved." : "To change your email, ask the team at the counter."}
         </p>
-        <div style={{ borderTop: "2px solid var(--line)", paddingTop: "16px", display: "flex", flexDirection: "column", gap: "10px", alignItems: "flex-start" }}>
+        <div
+          style={{
+            borderTop: "2px solid var(--line)",
+            paddingTop: "16px",
+            display: "flex",
+            flexDirection: "column",
+            gap: "10px",
+            alignItems: "flex-start",
+          }}
+        >
           <h2 className="st">Password</h2>
-          <button type="button" className="brm-btn brm-btn-secondary brm-btn-md" onClick={() => void sendLink()} disabled={linkSent}>
+          <button
+            type="button"
+            className="brm-btn brm-btn-secondary brm-btn-md"
+            onClick={() => void sendLink()}
+            disabled={linkSent}
+          >
             {linkSent ? "Link sent to your email" : "Email me a password link"}
           </button>
         </div>

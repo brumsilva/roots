@@ -105,7 +105,12 @@ export function YouScreen() {
             <Icon name="chevron" size={20} />
           </Link>
         </section>
-        <button type="button" className="brm-btn brm-btn-secondary brm-btn-md" style={{ width: "100%" }} onClick={() => void signOut()}>
+        <button
+          type="button"
+          className="brm-btn brm-btn-secondary brm-btn-md"
+          style={{ width: "100%" }}
+          onClick={() => void signOut()}
+        >
           Sign out
         </button>
       </div>

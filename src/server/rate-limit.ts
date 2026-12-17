@@ -59,11 +59,9 @@ export async function consume(limit: Limit, db: Db = pool()) {
 
 export function tooManyTries(retryAfterSeconds: number): HttpError {
   const minutes = Math.max(1, Math.ceil(retryAfterSeconds / 60));
-  return new HttpError(
-    429,
-    `Too many tries. Wait ${minutes} ${minutes === 1 ? "minute" : "minutes"} and try again.`,
-    { headers: { "Retry-After": String(retryAfterSeconds) } },
-  );
+  return new HttpError(429, `Too many tries. Wait ${minutes} ${minutes === 1 ? "minute" : "minutes"} and try again.`, {
+    headers: { "Retry-After": String(retryAfterSeconds) },
+  });
 }
 
 /** Consumes every limit and throws a 429 if any of them is over. */

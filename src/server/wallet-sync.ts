@@ -80,9 +80,7 @@ async function runJob(job: Job, providers: WalletProvider[], db: Db) {
 }
 
 /** Runs after each stamp write and on every dashboard load. Returns how many jobs it handled. */
-export async function processWalletQueue(
-  options: { providers?: WalletProvider[]; db?: Db } = {},
-): Promise<number> {
+export async function processWalletQueue(options: { providers?: WalletProvider[]; db?: Db } = {}): Promise<number> {
   const db = options.db ?? pool();
   const providers = options.providers ?? (await defaultProviders());
   const jobs = await claimJobs(db);

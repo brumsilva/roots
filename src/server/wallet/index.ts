@@ -24,7 +24,11 @@ export interface WalletProvider {
 export function appleConfigured(): boolean {
   const c = env();
   return Boolean(
-    c.APPLE_PASS_TYPE_ID && c.APPLE_TEAM_ID && c.APPLE_SIGNER_CERT_PATH && c.APPLE_SIGNER_KEY_PATH && c.APPLE_WWDR_CERT_PATH,
+    c.APPLE_PASS_TYPE_ID &&
+    c.APPLE_TEAM_ID &&
+    c.APPLE_SIGNER_CERT_PATH &&
+    c.APPLE_SIGNER_KEY_PATH &&
+    c.APPLE_WWDR_CERT_PATH,
   );
 }
 

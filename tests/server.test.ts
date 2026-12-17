@@ -188,13 +188,22 @@ describe("INV-06 purchases", () => {
   it("accepts 1 to 20 items and known programs only", async () => {
     const staffId = await createStaff();
     const { memberCode } = await createCustomer();
-    await expectDomainError(loyalty.recordPurchase({ code: memberCode, items: { coffee: 0 }, staffId }), "NOTHING_TO_ADD");
+    await expectDomainError(
+      loyalty.recordPurchase({ code: memberCode, items: { coffee: 0 }, staffId }),
+      "NOTHING_TO_ADD",
+    );
     await expectDomainError(
       loyalty.recordPurchase({ code: memberCode, items: { coffee: 15, bowl: 6 }, staffId }),
       "TOO_MANY_ITEMS",
     );
-    await expectDomainError(loyalty.recordPurchase({ code: memberCode, items: { tea: 1 }, staffId }), "UNKNOWN_PROGRAM");
-    await expectDomainError(loyalty.recordPurchase({ code: "nope", items: { coffee: 1 }, staffId }), "MEMBER_NOT_FOUND");
+    await expectDomainError(
+      loyalty.recordPurchase({ code: memberCode, items: { tea: 1 }, staffId }),
+      "UNKNOWN_PROGRAM",
+    );
+    await expectDomainError(
+      loyalty.recordPurchase({ code: "nope", items: { coffee: 1 }, staffId }),
+      "MEMBER_NOT_FOUND",
+    );
   });
 });
 
@@ -203,8 +212,18 @@ describe("INV-07 idempotency", () => {
     const staffId = await createStaff();
     const { memberCode, memberId } = await createCustomer();
     const idempotencyKey = `sale-${unique()}`;
-    const first = await loyalty.recordPurchase({ code: memberCode, items: { coffee: 6, bowl: 3 }, staffId, idempotencyKey });
-    const second = await loyalty.recordPurchase({ code: memberCode, items: { coffee: 6, bowl: 3 }, staffId, idempotencyKey });
+    const first = await loyalty.recordPurchase({
+      code: memberCode,
+      items: { coffee: 6, bowl: 3 },
+      staffId,
+      idempotencyKey,
+    });
+    const second = await loyalty.recordPurchase({
+      code: memberCode,
+      items: { coffee: 6, bowl: 3 },
+      staffId,
+      idempotencyKey,
+    });
     assert.equal(first.replayed, false);
     assert.equal(second.replayed, true);
     assert.equal(second.result.balance, 6);
@@ -339,7 +358,14 @@ describe("INV-10 opt-ins", () => {
     const { accountId } = await createCustomer();
     const profile = await loyalty.getCustomerProfile(accountId);
     assert.equal(profile?.member.card_push_opt_in, true);
-    const base = { firstName: "Marina", lastName: "Souza", gender: null, phone: profile!.phone, marketingOptIn: false, locationOptIn: false };
+    const base = {
+      firstName: "Marina",
+      lastName: "Souza",
+      gender: null,
+      phone: profile!.phone,
+      marketingOptIn: false,
+      locationOptIn: false,
+    };
     const off = await loyalty.updateCustomerProfile(accountId, { ...base, cardPushOptIn: false });
     assert.equal(off.member.card_push_opt_in, false);
     const legacy = await loyalty.updateCustomerProfile(accountId, base);
@@ -367,7 +393,10 @@ describe("accounts", () => {
 
   it("changes the password only with the current one", async () => {
     const { accountId, email } = await createCustomer();
-    await expectDomainError(loyalty.changeCustomerPassword(accountId, "wrong one", "new password 1"), "WRONG_CURRENT_PASSWORD");
+    await expectDomainError(
+      loyalty.changeCustomerPassword(accountId, "wrong one", "new password 1"),
+      "WRONG_CURRENT_PASSWORD",
+    );
     await loyalty.changeCustomerPassword(accountId, "correct horse battery", "new password 1");
     assert.ok(await loyalty.authenticateCustomer(email, "new password 1"));
     assert.equal(await loyalty.authenticateCustomer(email, "correct horse battery"), null);
@@ -397,7 +426,10 @@ describe("INV-11 account deletion", () => {
     assert.equal((await loyalty.memberHistory(memberId, 10)).length, 1);
     assert.equal((await db.query(`SELECT 1 FROM customer_push_devices WHERE member_id = $1`, [memberId])).length, 0);
     assert.equal(await loyalty.findOpenMemberByCode(memberCode), undefined);
-    await expectDomainError(loyalty.recordPurchase({ code: memberCode, items: { coffee: 1 }, staffId }), "MEMBER_NOT_FOUND");
+    await expectDomainError(
+      loyalty.recordPurchase({ code: memberCode, items: { coffee: 1 }, staffId }),
+      "MEMBER_NOT_FOUND",
+    );
   });
 });
 
@@ -498,7 +530,13 @@ describe("promotions", () => {
       staffId,
     );
     await loyalty.createPromotion(
-      { title: "Over", message: "Gone", active: true, endsAt: new Date(now - 1000).toISOString(), startsAt: new Date(now - 86_400_000).toISOString() },
+      {
+        title: "Over",
+        message: "Gone",
+        active: true,
+        endsAt: new Date(now - 1000).toISOString(),
+        startsAt: new Date(now - 86_400_000).toISOString(),
+      },
       staffId,
     );
     const paused = await loyalty.createPromotion({ title: "Paused", message: "Off", active: true }, staffId);
@@ -506,7 +544,10 @@ describe("promotions", () => {
     const titles = (await loyalty.activePromotions()).map((p) => p.title);
     assert.ok(titles.includes(live.title));
     assert.ok(!titles.includes("Later") && !titles.includes("Over") && !titles.includes("Paused"));
-    await expectDomainError(loyalty.setPromotionActive("00000000-0000-0000-0000-000000000000", true), "PROMOTION_NOT_FOUND");
+    await expectDomainError(
+      loyalty.setPromotionActive("00000000-0000-0000-0000-000000000000", true),
+      "PROMOTION_NOT_FOUND",
+    );
   });
 });
 
@@ -535,7 +576,10 @@ describe("dashboard and customers", () => {
     assert.ok(!closeIds.includes(far.memberId));
 
     const found = await loyalty.listCustomers("all", "close call");
-    assert.deepEqual(found.map((c) => c.id), [close.memberId]);
+    assert.deepEqual(
+      found.map((c) => c.id),
+      [close.memberId],
+    );
     assert.equal(found[0]?.visits, 1);
 
     const detail = await loyalty.customerDetail(close.memberId);
@@ -593,7 +637,9 @@ describe("password reset (Forgot, NewPassword)", () => {
     assert.notEqual(first, second);
     await expectDomainError(reset.resetPassword(first!, "a brand new password"), "RESET_LINK_EXPIRED");
 
-    await db.query(`UPDATE password_resets SET expires_at = now() - interval '1 second' WHERE account_id = $1`, [customer.accountId]);
+    await db.query(`UPDATE password_resets SET expires_at = now() - interval '1 second' WHERE account_id = $1`, [
+      customer.accountId,
+    ]);
     await expectDomainError(reset.resetPassword(second!, "a brand new password"), "RESET_LINK_EXPIRED");
   });
 });
@@ -606,7 +652,10 @@ describe("products (Cardapio, PainelProduto)", () => {
 
   it("serves the seeded menu in order, sold out included, allergens empty until confirmed", async () => {
     const list = await products.menu();
-    assert.deepEqual(list.map((p) => p.slug), ["house-acai", "latte", "granola-bowl", "hot-sandwich", "banana-acai"]);
+    assert.deepEqual(
+      list.map((p) => p.slug),
+      ["house-acai", "latte", "granola-bowl", "hot-sandwich", "banana-acai"],
+    );
     assert.equal(list.find((p) => p.slug === "hot-sandwich")?.soldOut, true);
     assert.equal(list[0]?.priceCents, 990);
     assert.equal(list[0]?.programId, "bowl");
@@ -616,12 +665,25 @@ describe("products (Cardapio, PainelProduto)", () => {
   it("creates, edits and takes a product off the menu, recording who changed it", async () => {
     const staffId = await createStaff("manager", "Júlia Costa");
     const created = await products.createProduct(
-      { name: "Açaí smoothie", summary: null, description: "", priceCents: 650, programId: null, onMenu: true, soldOut: false, allergens: ["milk"] },
+      {
+        name: "Açaí smoothie",
+        summary: null,
+        description: "",
+        priceCents: 650,
+        programId: null,
+        onMenu: true,
+        soldOut: false,
+        allergens: ["milk"],
+      },
       staffId,
     );
     assert.equal(created.slug, "acai-smoothie");
     assert.deepEqual(created.allergens, ["milk"]);
-    const edited = await products.updateProduct(created.id, { priceCents: 700, programId: "bowl", allergens: ["milk", "nuts"] }, staffId);
+    const edited = await products.updateProduct(
+      created.id,
+      { priceCents: 700, programId: "bowl", allergens: ["milk", "nuts"] },
+      staffId,
+    );
     assert.equal(edited.priceCents, 700);
     assert.equal(edited.programId, "bowl");
     assert.deepEqual(edited.allergens, ["milk", "nuts"]);
@@ -636,6 +698,9 @@ describe("products (Cardapio, PainelProduto)", () => {
     const staffId = await createStaff("owner");
     const [first] = await products.menu();
     await expectDomainError(products.updateProduct(first!.id, { programId: "tea" }, staffId), "UNKNOWN_PROGRAM");
-    await expectDomainError(products.updateProduct("00000000-0000-0000-0000-000000000000", { soldOut: true }, staffId), "PRODUCT_NOT_FOUND");
+    await expectDomainError(
+      products.updateProduct("00000000-0000-0000-0000-000000000000", { soldOut: true }, staffId),
+      "PRODUCT_NOT_FOUND",
+    );
   });
 });

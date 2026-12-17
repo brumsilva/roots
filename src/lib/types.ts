@@ -7,13 +7,7 @@ export const MANAGERS = ["owner", "manager"] as const satisfies readonly StaffRo
 
 export type LoyaltyEventType = "purchase" | "redemption" | "adjustment";
 
-export const GENDERS = [
-  "female",
-  "male",
-  "non_binary",
-  "prefer_not_to_say",
-  "self_described",
-] as const;
+export const GENDERS = ["female", "male", "non_binary", "prefer_not_to_say", "self_described"] as const;
 export type Gender = (typeof GENDERS)[number];
 
 export type Program = {
@@ -188,8 +182,20 @@ export type WalletStatus = { apple: boolean; appleHosted: boolean; google: boole
 export type ApiErrorBody = { error: string; field?: string; code?: string };
 
 export const ALLERGENS = [
-  "gluten", "milk", "eggs", "nuts", "peanuts", "soya", "sesame",
-  "fish", "crustaceans", "molluscs", "celery", "mustard", "sulphites", "lupin",
+  "gluten",
+  "milk",
+  "eggs",
+  "nuts",
+  "peanuts",
+  "soya",
+  "sesame",
+  "fish",
+  "crustaceans",
+  "molluscs",
+  "celery",
+  "mustard",
+  "sulphites",
+  "lupin",
 ] as const;
 export type Allergen = (typeof ALLERGENS)[number];
 

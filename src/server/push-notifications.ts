@@ -50,9 +50,9 @@ export async function sendStampPush(memberId: string, changes: ProgramChange[]):
   );
   const gone = results.filter((result) => result.status === 410).map((result) => result.deviceToken);
   if (gone.length > 0) {
-    await query(
-      `DELETE FROM customer_push_devices WHERE member_id = $1 AND device_token = ANY($2::text[])`,
-      [memberId, gone],
-    );
+    await query(`DELETE FROM customer_push_devices WHERE member_id = $1 AND device_token = ANY($2::text[])`, [
+      memberId,
+      gone,
+    ]);
   }
 }

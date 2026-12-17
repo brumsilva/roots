@@ -30,10 +30,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en-IE"
-      className={`${titan.variable} ${dmSans.variable} ${dmSerif.variable} ${patrick.variable}`}
-    >
+    <html lang="en-IE" className={`${titan.variable} ${dmSans.variable} ${dmSerif.variable} ${patrick.variable}`}>
       <body>{children}</body>
     </html>
   );

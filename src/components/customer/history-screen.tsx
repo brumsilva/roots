@@ -94,7 +94,16 @@ export function HistoryScreen() {
           </p>
         ) : events.length === 0 ? (
           <div style={{ display: "grid", placeItems: "center" }}>
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px", textAlign: "center", padding: "24px 0" }}>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "12px",
+                textAlign: "center",
+                padding: "24px 0",
+              }}
+            >
               <span className="bicho">
                 <Mark name="walk" width={169} height={150} color="var(--berry-print)" />
               </span>

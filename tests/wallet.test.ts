@@ -29,9 +29,13 @@ async function cardWithStamps() {
     [`w${n}-${Date.now()}@roots.ie`],
   );
   const customer = await loyalty.registerCustomer({
-    firstName: "Niamh", lastName: "Kelly", email: `n${n}-${Date.now()}@x.ie`,
+    firstName: "Niamh",
+    lastName: "Kelly",
+    email: `n${n}-${Date.now()}@x.ie`,
     phone: `+35386${String(1000000 + n * 13 + (Date.now() % 1000)).slice(-7)}`,
-    password: "password123", locationOptIn: false, marketingOptIn: false,
+    password: "password123",
+    locationOptIn: false,
+    marketingOptIn: false,
   });
   await loyalty.recordPurchase({ code: customer.memberCode, items: { coffee: 3 }, staffId: staff!.id });
   return customer;
@@ -51,9 +55,13 @@ describe("§4.4 Wallet queue", () => {
   it("syncs the current balance and deletes the job", async () => {
     const { memberId } = await cardWithStamps();
     const seen: string[] = [];
-    const provider = { name: "fake", available: () => true, sync: async (m: { id: string; programs: { id: string; balance: number }[] }) => {
-      if (m.id === memberId) seen.push(wallet.passValue(m.programs[0] as never));
-    } };
+    const provider = {
+      name: "fake",
+      available: () => true,
+      sync: async (m: { id: string; programs: { id: string; balance: number }[] }) => {
+        if (m.id === memberId) seen.push(wallet.passValue(m.programs[0] as never));
+      },
+    };
     await sync.processWalletQueue({ providers: [provider] });
     assert.deepEqual(seen, ["3 of 10"]);
     assert.equal(await queueRow(memberId), undefined);
@@ -62,11 +70,16 @@ describe("§4.4 Wallet queue", () => {
   it("syncs again when a new sale arrives mid-sync", async () => {
     const { memberId } = await cardWithStamps();
     let calls = 0;
-    const provider = { name: "fake", available: () => true, sync: async (m: { id: string }) => {
-      if (m.id !== memberId) return;
-      calls++;
-      if (calls === 1) await db.query(`UPDATE wallet_sync_queue SET version = version + 1 WHERE member_id = $1`, [memberId]);
-    } };
+    const provider = {
+      name: "fake",
+      available: () => true,
+      sync: async (m: { id: string }) => {
+        if (m.id !== memberId) return;
+        calls++;
+        if (calls === 1)
+          await db.query(`UPDATE wallet_sync_queue SET version = version + 1 WHERE member_id = $1`, [memberId]);
+      },
+    };
     await sync.processWalletQueue({ providers: [provider] });
     assert.equal(calls, 2);
     assert.equal(await queueRow(memberId), undefined);
@@ -74,7 +87,13 @@ describe("§4.4 Wallet queue", () => {
 
   it("backs off after a failure and drops the job after 10 attempts", async () => {
     const { memberId } = await cardWithStamps();
-    const failing = { name: "fail", available: () => true, sync: async () => { throw new Error("boom"); } };
+    const failing = {
+      name: "fail",
+      available: () => true,
+      sync: async () => {
+        throw new Error("boom");
+      },
+    };
     const original = console.error;
     console.error = () => {};
     try {
@@ -85,7 +104,9 @@ describe("§4.4 Wallet queue", () => {
       const wait = (Date.parse(row!.next_attempt_at) - Date.now()) / 1000;
       assert.ok(wait > 20 && wait <= 31, `waited ${wait}s`);
 
-      await db.query(`UPDATE wallet_sync_queue SET attempts = 9, next_attempt_at = now() WHERE member_id = $1`, [memberId]);
+      await db.query(`UPDATE wallet_sync_queue SET attempts = 9, next_attempt_at = now() WHERE member_id = $1`, [
+        memberId,
+      ]);
       await sync.processWalletQueue({ providers: [failing] });
       assert.equal(await queueRow(memberId), undefined);
     } finally {
@@ -100,8 +121,18 @@ describe("§4.4 Wallet queue", () => {
 
 describe("stamp push copy", () => {
   const change = (over: Partial<ProgramChange>): ProgramChange => ({
-    id: "coffee", name: "Coffee", itemName: "coffee", reward: "1 regular coffee, free", stampsRequired: 10,
-    balance: 7, ready: 0, progress: 7, redeemed: 0, previousBalance: 6, added: 1, ...over,
+    id: "coffee",
+    name: "Coffee",
+    itemName: "coffee",
+    reward: "1 regular coffee, free",
+    stampsRequired: 10,
+    balance: 7,
+    ready: 0,
+    progress: 7,
+    redeemed: 0,
+    previousBalance: 6,
+    added: 1,
+    ...over,
   });
   it("announces a new stamp", async () => {
     const { stampPushCopy } = await import("../src/server/push-copy");

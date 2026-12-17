@@ -30,7 +30,10 @@ describe("SEC-02 session tokens", () => {
   });
 
   it("rejects forged tokens and tokens without a role", async () => {
-    const forged = await signSessionToken({ sub: "u1", email: "a@b.ie", role: "staff" }, "another-secret-of-enough-length-000000");
+    const forged = await signSessionToken(
+      { sub: "u1", email: "a@b.ie", role: "staff" },
+      "another-secret-of-enough-length-000000",
+    );
     assert.equal(await verifySessionToken(forged, "staff", secret), null);
     const roleless = await new SignJWT({ email: "a@b.ie" })
       .setProtectedHeader({ alg: "HS256" })

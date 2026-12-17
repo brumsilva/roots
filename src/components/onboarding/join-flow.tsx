@@ -65,8 +65,14 @@ export function JoinFlow() {
       await api("/api/customer/auth/register", {
         method: "POST",
         body: {
-          firstName: first, lastName: last, email, phone, password, gender: gender || null,
-          marketingOptIn: marketing, locationOptIn: location,
+          firstName: first,
+          lastName: last,
+          email,
+          phone,
+          password,
+          gender: gender || null,
+          marketingOptIn: marketing,
+          locationOptIn: location,
           ...(claim ? { claimMemberCode: claim.code } : {}),
         },
       });
@@ -87,7 +93,9 @@ export function JoinFlow() {
         setErrors({ password: caught.message });
       } else if (caught.field && ["firstName", "lastName", "email"].includes(caught.field)) {
         setStep(1);
-        setErrors({ [caught.field === "firstName" ? "first" : caught.field === "lastName" ? "last" : "email"]: caught.message });
+        setErrors({
+          [caught.field === "firstName" ? "first" : caught.field === "lastName" ? "last" : "email"]: caught.message,
+        });
       } else {
         setProblem(caught.message);
       }
@@ -118,14 +126,38 @@ export function JoinFlow() {
           {claim ? (
             <p className="aviso sm">
               <b>We found a card on this phone.</b>{" "}
-              {claim.stamps === 1 ? "Its stamp moves" : `Its ${claim.stamps} stamps move`} to your account when you sign up.
+              {claim.stamps === 1 ? "Its stamp moves" : `Its ${claim.stamps} stamps move`} to your account when you sign
+              up.
             </p>
           ) : null}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "12px" }}>
-            <Field label="First name" placeholder="Marina" autoComplete="given-name" value={first} onChange={(e) => setFirst(e.target.value)} error={errors.first} />
-            <Field label="Last name" placeholder="Souza" autoComplete="family-name" value={last} onChange={(e) => setLast(e.target.value)} error={errors.last} />
+            <Field
+              label="First name"
+              placeholder="Marina"
+              autoComplete="given-name"
+              value={first}
+              onChange={(e) => setFirst(e.target.value)}
+              error={errors.first}
+            />
+            <Field
+              label="Last name"
+              placeholder="Souza"
+              autoComplete="family-name"
+              value={last}
+              onChange={(e) => setLast(e.target.value)}
+              error={errors.last}
+            />
           </div>
-          <Field label="Email" type="email" placeholder="you@email.com" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
+          <Field
+            label="Email"
+            type="email"
+            placeholder="you@email.com"
+            autoComplete="email"
+            inputMode="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            error={errors.email}
+          />
           <div className="cheio">
             <button type="submit" className="brm-btn brm-btn-primary brm-btn-md">
               Continue
@@ -148,8 +180,25 @@ export function JoinFlow() {
             {problem}
           </p>
         ) : null}
-        <Field label="Mobile" type="tel" placeholder="08… or +353…" autoComplete="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} error={errors.phone} />
-        <Field label="Password" type="password" placeholder="At least 8 characters" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} />
+        <Field
+          label="Mobile"
+          type="tel"
+          placeholder="08… or +353…"
+          autoComplete="tel"
+          inputMode="tel"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          error={errors.phone}
+        />
+        <Field
+          label="Password"
+          type="password"
+          placeholder="At least 8 characters"
+          autoComplete="new-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          error={errors.password}
+        />
         <label className="campo">
           Gender, optional
           <select className="inp" value={gender} onChange={(e) => setGender(e.target.value as Gender | "")}>

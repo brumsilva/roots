@@ -19,7 +19,15 @@ type ChipProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onToggle"> & {
   onToggle?: (next: boolean) => void;
 };
 
-export function Chip({ tone = "neutral", selected = false, onToggle, onClick, className, children, ...rest }: ChipProps) {
+export function Chip({
+  tone = "neutral",
+  selected = false,
+  onToggle,
+  onClick,
+  className,
+  children,
+  ...rest
+}: ChipProps) {
   return (
     <button
       type="button"
@@ -52,7 +60,9 @@ export function Badge({
   className?: string;
   children: ReactNode;
 }) {
-  return <span className={cx("brm-badge", `brm-badge-${tone}`, sticker && "brm-badge-sticker", className)}>{children}</span>;
+  return (
+    <span className={cx("brm-badge", `brm-badge-${tone}`, sticker && "brm-badge-sticker", className)}>{children}</span>
+  );
 }
 
 export function EmptyState({

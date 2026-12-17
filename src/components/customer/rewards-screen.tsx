@@ -15,9 +15,27 @@ import { NavCliente } from "./nav-cliente";
 import { PageHeader } from "./page-header";
 
 const STEPS: { title: string; line: string; field: string; mascot: MarkName; size: [number, number] }[] = [
-  { title: "Pay and show your code", line: "Every coffee, bowl and sandwich counts.", field: "var(--blush)", mascot: "run", size: [91, 66] },
-  { title: "We add the stamp", line: "One each, on the right card.", field: "var(--peach)", mascot: "garcom", size: [81, 66] },
-  { title: "Fill it, it’s free", line: "Ask at the counter. Extra stamps start the next card.", field: "var(--terracotta)", mascot: "danca", size: [65, 66] },
+  {
+    title: "Pay and show your code",
+    line: "Every coffee, bowl and sandwich counts.",
+    field: "var(--blush)",
+    mascot: "run",
+    size: [91, 66],
+  },
+  {
+    title: "We add the stamp",
+    line: "One each, on the right card.",
+    field: "var(--peach)",
+    mascot: "garcom",
+    size: [81, 66],
+  },
+  {
+    title: "Fill it, it’s free",
+    line: "Ask at the counter. Extra stamps start the next card.",
+    field: "var(--terracotta)",
+    mascot: "danca",
+    size: [65, 66],
+  },
 ];
 
 /** "3 coffees to go" without the number, which is the big digit; "coffee to go" for one. */
@@ -38,16 +56,18 @@ function Band({ program, next }: { program: ProgramBalance; next: string }) {
     <Link className="faixa foco" href={`/app?card=${program.id}` as Route} style={{ background: field, color: text }}>
       <Mark name={`d${digit}` as MarkName} height={104} />
       <span style={{ flex: "1", minWidth: "0", display: "flex", flexDirection: "column", gap: "8px" }}>
-        <span className="tt">
-          {ready ? `free ${rewardWord(program.reward)} ready` : toGoWords(toGo, look.word)}
-        </span>
+        <span className="tt">{ready ? `free ${rewardWord(program.reward)} ready` : toGoWords(toGo, look.word)}</span>
         <span className="sm">{program.reward}</span>
         <span className="mini" role="img" aria-label={`${shown} of ${program.stampsRequired} stamps`}>
           {Array.from({ length: program.stampsRequired }, (_, index) =>
             index < shown ? (
               <StampSticker key={index} size={big ? 30 : 22} />
             ) : (
-              <span key={index} className="vz" style={{ width: big ? "28px" : "20px", height: big ? "28px" : "20px" }} />
+              <span
+                key={index}
+                className="vz"
+                style={{ width: big ? "28px" : "20px", height: big ? "28px" : "20px" }}
+              />
             ),
           )}
         </span>
@@ -98,7 +118,17 @@ export function RewardsScreen() {
           <h2 className="tt">How it works</h2>
           {STEPS.map((step) => (
             <div key={step.title} style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-              <span style={{ flex: "none", width: "92px", height: "92px", borderRadius: "50%", background: step.field, display: "grid", placeItems: "center" }}>
+              <span
+                style={{
+                  flex: "none",
+                  width: "92px",
+                  height: "92px",
+                  borderRadius: "50%",
+                  background: step.field,
+                  display: "grid",
+                  placeItems: "center",
+                }}
+              >
                 <Mark name={step.mascot} width={step.size[0]} height={step.size[1]} color="var(--berry-print)" />
               </span>
               <div>

@@ -4,8 +4,7 @@ import { z } from "zod";
 // Spec §8. Parsed on every call (cheap) so tests can change process.env between cases.
 // Nothing here is required at build time: each consumer asks for what it needs.
 
-const blank = (value: unknown) =>
-  typeof value === "string" && value.trim() === "" ? undefined : value;
+const blank = (value: unknown) => (typeof value === "string" && value.trim() === "" ? undefined : value);
 const text = z.preprocess(blank, z.string().optional());
 const bool = z.preprocess(blank, z.enum(["true", "false"]).optional()).transform((v) => v === "true");
 const number = z.preprocess(blank, z.coerce.number().finite().optional());

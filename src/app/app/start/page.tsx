@@ -14,14 +14,38 @@ export default function StartPage() {
       <div
         role="img"
         aria-label="Roots"
-        style={{ flex: "1 1 auto", position: "relative", minHeight: "0", transform: "scale(.86) translateY(-8px)", transformOrigin: "50% 0" }}
+        style={{
+          flex: "1 1 auto",
+          position: "relative",
+          minHeight: "0",
+          transform: "scale(.86) translateY(-8px)",
+          transformOrigin: "50% 0",
+        }}
       >
-        <Mark name="lr" width={178} height={218} color="var(--mauve)" style={{ position: "absolute", left: "16px", top: "64px", transform: "rotate(-3deg)" }} />
+        <Mark
+          name="lr"
+          width={178}
+          height={218}
+          color="var(--mauve)"
+          style={{ position: "absolute", left: "16px", top: "64px", transform: "rotate(-3deg)" }}
+        />
         <span className="chuta" style={{ position: "absolute", left: "10px", top: "296px" }}>
           <Mark name="lo" width={128} height={172} color="#fcf4e2" />
         </span>
-        <Mark name="lt" width={136} height={172} color="var(--terracotta)" style={{ position: "absolute", left: "126px", top: "304px", transform: "rotate(2deg)" }} />
-        <Mark name="ls" width={132} height={172} color="#fcf4e2" style={{ position: "absolute", left: "248px", top: "296px", transform: "rotate(4deg)" }} />
+        <Mark
+          name="lt"
+          width={136}
+          height={172}
+          color="var(--terracotta)"
+          style={{ position: "absolute", left: "126px", top: "304px", transform: "rotate(2deg)" }}
+        />
+        <Mark
+          name="ls"
+          width={132}
+          height={172}
+          color="#fcf4e2"
+          style={{ position: "absolute", left: "248px", top: "296px", transform: "rotate(4deg)" }}
+        />
         <div className="anda" style={{ position: "absolute", left: "92px", top: "56px" }}>
           <span className="bicho">
             <Mark name="walk" width={289} height={256} color="var(--berry-print)" />
@@ -38,10 +62,18 @@ export default function StartPage() {
           Bowls and sandwiches count too.
         </p>
         <SocialButtons {...social} />
-        <Link href="/app/join" className="brm-btn brm-btn-primary brm-btn-md lk" style={{ width: "100%", minHeight: "52px" }}>
+        <Link
+          href="/app/join"
+          className="brm-btn brm-btn-primary brm-btn-md lk"
+          style={{ width: "100%", minHeight: "52px" }}
+        >
           Sign up with email
         </Link>
-        <Link href="/app/sign-in" className="brm-btn brm-btn-ghost brm-btn-md lk" style={{ width: "100%", color: "var(--on-accent)" }}>
+        <Link
+          href="/app/sign-in"
+          className="brm-btn brm-btn-ghost brm-btn-md lk"
+          style={{ width: "100%", color: "var(--on-accent)" }}
+        >
           I already have a card
         </Link>
       </section>

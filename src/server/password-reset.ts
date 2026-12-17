@@ -24,10 +24,23 @@ export async function requestPasswordReset(email: string, origin: string, db: Db
   const token = randomBytes(32).toString("base64url");
   await withTransaction(async (tx) => {
     // Only the newest link works.
-    await query(`UPDATE password_resets SET used_at = now() WHERE account_id = $1 AND used_at IS NULL`, [account.id], tx);
-    await query(`INSERT INTO password_resets (account_id, token_hash) VALUES ($1, $2)`, [account.id, hashToken(token)], tx);
+    await query(
+      `UPDATE password_resets SET used_at = now() WHERE account_id = $1 AND used_at IS NULL`,
+      [account.id],
+      tx,
+    );
+    await query(
+      `INSERT INTO password_resets (account_id, token_hash) VALUES ($1, $2)`,
+      [account.id, hashToken(token)],
+      tx,
+    );
     const base = env().PUBLIC_BASE_URL ?? origin;
-    await enqueueEmail(email.toLowerCase(), "password_reset", { firstName: account.first_name, url: `${base}/reset/${token}` }, tx);
+    await enqueueEmail(
+      email.toLowerCase(),
+      "password_reset",
+      { firstName: account.first_name, url: `${base}/reset/${token}` },
+      tx,
+    );
   });
 }
 

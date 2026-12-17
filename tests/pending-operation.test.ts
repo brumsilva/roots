@@ -45,7 +45,8 @@ describe("WEB-05 PendingOperation", () => {
 
   it("drops the key after a 4xx", async () => {
     const pending = op();
-    globalThis.fetch = (async () => new Response(JSON.stringify({ error: "No card" }), { status: 404 })) as typeof fetch;
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify({ error: "No card" }), { status: 404 })) as typeof fetch;
     const first = pending.keyFor("/e", {});
     await assert.rejects(pending.send("/e", {}));
     assert.notEqual(pending.keyFor("/e", {}), first);

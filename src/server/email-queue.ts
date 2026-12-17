@@ -15,10 +15,20 @@ export async function enqueueEmail(
   payload: Record<string, unknown>,
   db: Db = pool(),
 ): Promise<void> {
-  await query(`INSERT INTO email_queue (recipient, template, payload) VALUES ($1, $2, $3)`, [recipient, template, payload], db);
+  await query(
+    `INSERT INTO email_queue (recipient, template, payload) VALUES ($1, $2, $3)`,
+    [recipient, template, payload],
+    db,
+  );
 }
 
-type Job = { id: string; recipient: string; template: EmailTemplate; payload: Record<string, unknown>; attempts: number };
+type Job = {
+  id: string;
+  recipient: string;
+  template: EmailTemplate;
+  payload: Record<string, unknown>;
+  attempts: number;
+};
 
 /** Sends what is due. With no transport, nothing leaves the queue outside development. */
 export async function processEmailQueue(limit = 10): Promise<number> {

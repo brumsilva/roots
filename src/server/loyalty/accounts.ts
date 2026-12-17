@@ -178,10 +178,7 @@ export async function changeCustomerPassword(accountId: string, current: string,
   if (!(await verifyPassword(current, await passwordHashFor(accountId)))) {
     throw new DomainError("WRONG_CURRENT_PASSWORD");
   }
-  await query(`UPDATE customer_accounts SET password_hash = $2 WHERE id = $1`, [
-    accountId,
-    await hashPassword(next),
-  ]);
+  await query(`UPDATE customer_accounts SET password_hash = $2 WHERE id = $1`, [accountId, await hashPassword(next)]);
 }
 
 /**

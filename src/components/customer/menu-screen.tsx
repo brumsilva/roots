@@ -21,19 +21,10 @@ const FILTERS = [
 ] as const;
 
 /** design-handoff/source/Cardapio. UI-03: pick here, order at the counter. */
-export function MenuScreen({
-  products,
-  loading = false,
-}: {
-  products: Product[];
-  loading?: boolean;
-}) {
+export function MenuScreen({ products, loading = false }: { products: Product[]; loading?: boolean }) {
   const { profile } = useCustomer();
   const [filter, setFilter] = useState<(typeof FILTERS)[number]["key"]>("all");
-  const shown =
-    filter === "all"
-      ? products
-      : products.filter((product) => product.programId === filter);
+  const shown = filter === "all" ? products : products.filter((product) => product.programId === filter);
   const programs = profile.member.programs;
 
   return (
@@ -66,21 +57,14 @@ export function MenuScreen({
           }}
         >
           {FILTERS.map((item) => (
-            <Chip
-              key={item.key}
-              tone="neutral"
-              selected={filter === item.key}
-              onToggle={() => setFilter(item.key)}
-            >
+            <Chip key={item.key} tone="neutral" selected={filter === item.key} onToggle={() => setFilter(item.key)}>
               {item.label}
             </Chip>
           ))}
         </div>
         <div aria-busy={loading}>
           {shown.map((product) => {
-            const program = programs.find(
-              (item) => item.id === product.programId,
-            );
+            const program = programs.find((item) => item.id === product.programId);
             return (
               <Link
                 key={product.id}
@@ -94,25 +78,13 @@ export function MenuScreen({
                 }}
               >
                 {product.imageUrl ? (
-                  <Image
-                    className="disco"
-                    src={product.imageUrl}
-                    alt=""
-                    width={84}
-                    height={84}
-                    sizes="84px"
-                  />
+                  <Image className="disco" src={product.imageUrl} alt="" width={84} height={84} sizes="84px" />
                 ) : (
-                  <span
-                    className="disco"
-                    style={{ background: "var(--blush)" }}
-                  />
+                  <span className="disco" style={{ background: "var(--blush)" }} />
                 )}
                 <div style={{ flex: "1", minWidth: "0" }}>
                   <h2 className="st">{product.name}</h2>
-                  <p className="sm mu">
-                    {product.summary ?? product.description}
-                  </p>
+                  <p className="sm mu">{product.summary ?? product.description}</p>
                   <div
                     style={{
                       display: "flex",
@@ -121,15 +93,11 @@ export function MenuScreen({
                       marginTop: "6px",
                     }}
                   >
-                    <span className="st num">
-                      {euroCents(product.priceCents)}
-                    </span>
+                    <span className="st num">{euroCents(product.priceCents)}</span>
                     {product.soldOut ? (
                       <Badge tone="blush">Sold out</Badge>
                     ) : program ? (
-                      <span className="sm">
-                        1 {lookFor(program).word} stamp
-                      </span>
+                      <span className="sm">1 {lookFor(program).word} stamp</span>
                     ) : null}
                   </div>
                 </div>
@@ -137,9 +105,7 @@ export function MenuScreen({
             );
           })}
         </div>
-        {shown.length === 0 && !loading ? (
-          <p className="p mu">Nothing here today. Ask the team what’s fresh.</p>
-        ) : null}
+        {shown.length === 0 && !loading ? <p className="p mu">Nothing here today. Ask the team what’s fresh.</p> : null}
       </div>
       <NavCliente active="menu" />
     </div>

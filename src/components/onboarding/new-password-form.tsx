@@ -13,7 +13,12 @@ export function ExpiredLink() {
   return (
     <div className="tela cli">
       <div className="rola">
-        <PageHeader field="var(--terracotta)" label={logo} mascot={{ name: "zen", width: 143, height: 116, color: "#fcf4e2" }} title="Link expired" />
+        <PageHeader
+          field="var(--terracotta)"
+          label={logo}
+          mascot={{ name: "zen", width: 143, height: 116, color: "#fcf4e2" }}
+          title="Link expired"
+        />
         <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
           <p className="p">Links work once, for 30 minutes. Ask for a new one and use the latest email.</p>
           <Link href="/app/forgot" className="brm-btn brm-btn-primary brm-btn-md lk" style={{ width: "100%" }}>
@@ -61,7 +66,14 @@ export function NewPasswordForm({ token, email }: { token: string; email: string
     return (
       <div className="tela cli">
         <div className="rola">
-          <PageHeader field="var(--blush)" label={logo} height={200} mascot={{ name: "danca", width: 196, height: 200, color: "var(--berry-print)" }} title="All sorted" line="Your new password is saved." />
+          <PageHeader
+            field="var(--blush)"
+            label={logo}
+            height={200}
+            mascot={{ name: "danca", width: 196, height: 200, color: "var(--berry-print)" }}
+            title="All sorted"
+            line="Your new password is saved."
+          />
           <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
             <Link href="/app/sign-in" className="brm-btn brm-btn-primary brm-btn-md lk" style={{ width: "100%" }}>
               Sign in
@@ -74,10 +86,32 @@ export function NewPasswordForm({ token, email }: { token: string; email: string
   return (
     <div className="tela cli">
       <div className="rola">
-        <PageHeader field="var(--peach)" label={logo} mascot={{ name: "garcom", width: 142, height: 116, color: "var(--berry-print)" }} title="New password" line={`For ${email}`} />
+        <PageHeader
+          field="var(--peach)"
+          label={logo}
+          mascot={{ name: "garcom", width: 142, height: 116, color: "var(--berry-print)" }}
+          title="New password"
+          line={`For ${email}`}
+        />
         <form onSubmit={save} noValidate style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-          <Field label="New password" type="password" placeholder="At least 8 characters" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} />
-          <Field label="Type it again" type="password" placeholder="Same password" autoComplete="new-password" value={again} onChange={(e) => setAgain(e.target.value)} error={errors.again} />
+          <Field
+            label="New password"
+            type="password"
+            placeholder="At least 8 characters"
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            error={errors.password}
+          />
+          <Field
+            label="Type it again"
+            type="password"
+            placeholder="Same password"
+            autoComplete="new-password"
+            value={again}
+            onChange={(e) => setAgain(e.target.value)}
+            error={errors.again}
+          />
           {errors.form ? (
             <p className="err" role="alert">
               {errors.form}

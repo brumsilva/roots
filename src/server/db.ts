@@ -29,9 +29,7 @@ export function pool(): pg.Pool {
     max: Math.min(10, config.PG_POOL_MAX ?? 10),
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 10_000,
-    ssl: config.DATABASE_SSL
-      ? { ca: multiline(config.DATABASE_CA_CERT), rejectUnauthorized: true }
-      : undefined,
+    ssl: config.DATABASE_SSL ? { ca: multiline(config.DATABASE_CA_CERT), rejectUnauthorized: true } : undefined,
   });
   // Without this listener the process crashes when Supabase closes an idle connection.
   created.on("error", (error) => {

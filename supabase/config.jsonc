@@ -5,7 +5,7 @@
 
   "api": {
     "enabled": false,
-    "auto_expose_new_tables": false
+    "auto_expose_new_tables": false,
   },
 
   "db": {
@@ -15,7 +15,7 @@
     "major_version": 17,
     "pooler": { "enabled": false },
     "migrations": { "enabled": true },
-    "seed": { "enabled": false }
+    "seed": { "enabled": false },
   },
 
   "realtime": { "enabled": false },
@@ -24,5 +24,5 @@
   "storage": { "enabled": false },
   "auth": { "enabled": false },
   "edge_runtime": { "enabled": false },
-  "analytics": { "enabled": false }
+  "analytics": { "enabled": false },
 }

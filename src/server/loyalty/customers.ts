@@ -54,7 +54,10 @@ export async function listCustomers(
   );
   const [programs, raw] = await Promise.all([
     listActivePrograms(db),
-    rawBalances(rows.map((row) => row.id), db),
+    rawBalances(
+      rows.map((row) => row.id),
+      db,
+    ),
   ]);
   return rows.map((row) => ({ ...row, programs: programBalances(programs, raw.get(row.id)) }));
 }

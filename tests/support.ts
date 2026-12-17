@@ -6,8 +6,7 @@ import pg from "pg";
 // Creates a throwaway database `roots_test_<hex>` on the local Postgres, applies every
 // migration in order and drops it at the end. Never touches the development database.
 
-const ADMIN_URL =
-  process.env.TEST_DATABASE_URL ?? "postgresql://postgres:postgres@127.0.0.1:55422/postgres";
+const ADMIN_URL = process.env.TEST_DATABASE_URL ?? "postgresql://postgres:postgres@127.0.0.1:55422/postgres";
 const MIGRATIONS = path.join(import.meta.dirname, "..", "supabase", "migrations");
 
 // Tests must never call Apple, Google or PassEntry.
