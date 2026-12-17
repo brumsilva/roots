@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<title>Balcão · Tarefas do turno</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="roots.css">
+<link rel="stylesheet" href="ds/bramble/components/bundle.css">
+<script src="ds/bramble/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&amp;family=DM+Serif+Display&amp;family=DM+Sans:wght@400;700&amp;family=Patrick+Hand&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="tela"><div class="rola"><header class="cab claro" style="background: var(--blush)"><div class="cab-l" style="height: 104px"><div><div role="img" aria-label="Roots" style="padding-top: 2px"><span class="mk m-word" aria-hidden="true" style="width: 105px; height: 28px; color: currentColor"></span></div></div><div class="cab-m anda"><span class="bicho"><span class="mk m-garcom" aria-hidden="true" style="width: 128px; height: 104px; color: var(--berry-print)"></span></span></div></div><h1 class="dm">Your shift</h1><p class="p" style="margin-top: 10px">Ana, Tuesday, 7am to 3pm</p><svg class="onda" viewBox="0 0 390 30" preserveAspectRatio="none" aria-hidden="true" style="bottom: -1px; height: 28px"><path d="M0 16C50 -2 96 -2 150 12s104 14 152 2 66-12 88-6v24H0z" fill="var(--surface)"></path></svg></header><div><p class="st" aria-live="polite">{{ feitas }} of 5 done</p><div style="position: relative; margin: 46px 0 0"><span style="position: absolute; left: {{ pct }}%; bottom: 8px; transform: translateX(-{{ pct }}%); line-height: 0; transition: left .5s cubic-bezier(.2,1.2,.4,1)"><span class="mk m-walk" aria-hidden="true" style="width: 52px; height: 46px; color: var(--berry-print)"></span></span><div class="med" style="height: 12px"><div style="width: {{ pct }}%; height: 100%; background: var(--terracotta); border-radius: 999px; transition: width .5s cubic-bezier(.2,1.2,.4,1)"></div></div></div></div><div><label class="li" style="cursor: pointer"><input class="ck" type="checkbox" checked="{{ a }}" onChange="{{ t_a }}"><span style="flex: 1"><span class="st" style="display: block">Check fridge temperatures</span><span class="sm mu" style="display: block">Before 7:30am</span></span></label><label class="li" style="cursor: pointer"><input class="ck" type="checkbox" checked="{{ b }}" onChange="{{ t_b }}"><span style="flex: 1"><span class="st" style="display: block">Dial in the grinder</span><span class="sm mu" style="display: block">Write down the dose</span></span></label><label class="li" style="cursor: pointer"><input class="ck" type="checkbox" checked="{{ c }}" onChange="{{ t_c }}"><span style="flex: 1"><span class="st" style="display: block">Restock oat milk at the bar</span><span class="sm mu" style="display: block">Take 4 cartons from the store room</span></span></label><label class="li" style="cursor: pointer"><input class="ck" type="checkbox" checked="{{ d }}" onChange="{{ t_d }}"><span style="flex: 1"><span class="st" style="display: block">Count strawberries and bananas</span><span class="sm mu" style="display: block">Opens the stock count</span></span></label><label class="li" style="cursor: pointer"><input class="ck" type="checkbox" checked="{{ e }}" onChange="{{ t_e }}"><span style="flex: 1"><span class="st" style="display: block">Swap the offer sign</span><span class="sm mu" style="display: block">Double stamps start at 2pm</span></span></label></div><section class="aviso"><h2 class="st">Note from Júlia</h2><p class="p">Sandwiches are sold out. I’ve already taken them off the menu in the app.</p></section></div><div class="barra"><dc-import name="NavBalcao" ativo="tarefas" hint-size="100%,84px"></dc-import></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+state={a:true,b:true,c:false,d:false,e:false};
+renderVals() {
+const s=this.state,r={...s}; Object.keys(s).forEach(k=>{r['t_'+k]=()=>this.setState({[k]:!s[k]})}); r.feitas=Object.values(s).filter(Boolean).length; r.pct=r.feitas*20; return r;
+}
+}
+</script>
+</body>
+</html>

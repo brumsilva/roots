@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<title>Painel · Nova promoção</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="roots.css">
+<link rel="stylesheet" href="ds/bramble/components/bundle.css">
+<script src="ds/bramble/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&amp;family=DM+Serif+Display&amp;family=DM+Sans:wght@400;700&amp;family=Patrick+Hand&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="pag" style="min-height: 1020px"><div class="menu"><dc-import name="MenuPainel" ativo="promocoes" hint-size="100%,800px"></dc-import></div><main class="cont"><header class="cabp claro" style="background: var(--blush)"><div style="flex: 1 1 360px"><a class="foco" href="PainelPromocoes.dc.html" style="display: inline-flex; gap: 8px; align-items: center; align-self: flex-start; min-height: 44px; color: inherit; font-weight: 700; text-decoration: none; margin: -12px 0 4px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M15 5l-7 7 7 7"></path></svg>Offers</a><h1 class="dm">New offer</h1><p class="p" style="margin-top: 10px">It shows in the app while it’s running.</p></div><div class="ch"></div><div class="bi anda"><span class="bicho danca"><span class="mk m-danca" aria-hidden="true" style="width: 173px; height: 176px; color: var(--terracotta)"></span></span></div><svg class="onda" viewBox="0 0 390 30" preserveAspectRatio="none" aria-hidden="true" style="bottom: -1px; height: 32px"><path d="M0 16C50 -2 96 -2 150 12s104 14 152 2 66-12 88-6v24H0z" fill="var(--surface)"></path></svg></header><div class="duo"><div style="flex: 3 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+<div class="campo"><span>What kind</span><div class="ch"><x-import component-from-global-scope="Bramble.Chip" tone="neutral" selected="{{ k0 }}" on-toggle="{{ a0 }}">Extra stamps</x-import><x-import component-from-global-scope="Bramble.Chip" tone="neutral" selected="{{ k1 }}" on-toggle="{{ a1 }}">Set price</x-import><x-import component-from-global-scope="Bramble.Chip" tone="neutral" selected="{{ k2 }}" on-toggle="{{ a2 }}">Free extra</x-import><x-import component-from-global-scope="Bramble.Chip" tone="neutral" selected="{{ k3 }}" on-toggle="{{ a3 }}">Just a message</x-import></div></div>
+<div style="display: flex; flex-direction: column; gap: 4px; min-width: 0"><label class="campo">Title<input class="inp" type="text" placeholder="" autocomplete="off" value="{{ f_t }}" onChange="{{ s_t }}"></label><sc-if value="{{ e_t }}" hint-placeholder-val="{{ false }}"><p class="err" role="alert">{{ e_t }}</p></sc-if></div><div style="display: flex; flex-direction: column; gap: 4px; min-width: 0"><label class="campo">What customers read<input class="inp" type="text" placeholder="" autocomplete="off" value="{{ f_m }}" onChange="{{ s_m }}"></label><sc-if value="{{ e_m }}" hint-placeholder-val="{{ false }}"><p class="err" role="alert">{{ e_m }}</p></sc-if></div>
+<div class="campo"><span>For which card</span><div class="ch"><x-import component-from-global-scope="Bramble.Chip" tone="peach" selected="{{ c0 }}" on-toggle="{{ b0 }}">Coffee</x-import><x-import component-from-global-scope="Bramble.Chip" tone="peach" selected="{{ c1 }}" on-toggle="{{ b1 }}">Açaí bowls</x-import><x-import component-from-global-scope="Bramble.Chip" tone="peach" selected="{{ c2 }}" on-toggle="{{ b2 }}">Sandwiches</x-import></div></div>
+<div class="campo"><span>Days</span><div class="ch"><x-import component-from-global-scope="Bramble.Chip" tone="peach" selected="{{ d0 }}" on-toggle="{{ e0 }}">Mon</x-import><x-import component-from-global-scope="Bramble.Chip" tone="peach" selected="{{ d1 }}" on-toggle="{{ e1 }}">Tue</x-import><x-import component-from-global-scope="Bramble.Chip" tone="peach" selected="{{ d2 }}" on-toggle="{{ e2 }}">Wed</x-import><x-import component-from-global-scope="Bramble.Chip" tone="peach" selected="{{ d3 }}" on-toggle="{{ e3 }}">Thu</x-import><x-import component-from-global-scope="Bramble.Chip" tone="peach" selected="{{ d4 }}" on-toggle="{{ e4 }}">Fri</x-import><x-import component-from-global-scope="Bramble.Chip" tone="peach" selected="{{ d5 }}" on-toggle="{{ e5 }}">Sat</x-import><x-import component-from-global-scope="Bramble.Chip" tone="peach" selected="{{ d6 }}" on-toggle="{{ e6 }}">Sun</x-import></div></div>
+<div class="g2"><div style="display: flex; flex-direction: column; gap: 4px; min-width: 0"><label class="campo">Starts<input class="inp" type="time" placeholder="" autocomplete="off" value="{{ f_ini }}" onChange="{{ s_ini }}"></label><sc-if value="{{ e_ini }}" hint-placeholder-val="{{ false }}"><p class="err" role="alert">{{ e_ini }}</p></sc-if></div><div style="display: flex; flex-direction: column; gap: 4px; min-width: 0"><label class="campo">Ends<input class="inp" type="time" placeholder="" autocomplete="off" value="{{ f_fim }}" onChange="{{ s_fim }}"></label><sc-if value="{{ e_fim }}" hint-placeholder-val="{{ false }}"><p class="err" role="alert">{{ e_fim }}</p></sc-if></div></div>
+<div class="campo"><span>Limit for each person</span><div class="ch"><x-import component-from-global-scope="Bramble.Chip" tone="neutral" selected="{{ l0 }}" on-toggle="{{ n0 }}">No limit</x-import><x-import component-from-global-scope="Bramble.Chip" tone="neutral" selected="{{ l1 }}" on-toggle="{{ n1 }}">1 a day</x-import><x-import component-from-global-scope="Bramble.Chip" tone="neutral" selected="{{ l2 }}" on-toggle="{{ n2 }}">2 a day</x-import></div></div>
+<div class="ch"><x-import component-from-global-scope="Bramble.Button" variant="primary" size="md" on-click="{{ salvar }}">{{ rot }}</x-import><a href="PainelPromocoes.dc.html" class="brm-btn brm-btn-ghost brm-btn-md lk" style="">Cancel</a></div></div>
+<div style="flex: 2 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 14px"><h2 class="tt">In the app</h2><article style="max-width: 360px; background: var(--surface-raised); border: 2px solid var(--line); border-radius: 28px; padding: 22px"><h3 class="serif">{{ f_t }}</h3><p class="p" style="margin-top: 6px">{{ f_m }}</p><p class="sm" style="margin-top: 12px">{{ resumo }}</p></article><p class="sm mu" style="max-width: 360px">{{ dica }}</p></div></div></main></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 1020}}'>
+class Component extends DCLogic {
+state={f:{t:'Double sandwich stamps',m:'Every sandwich counts twice at lunch.',ini:'12:00',fim:'14:00'},err:{},k:0,c:[0,0,1],d:[0,0,1,0,0,0,0],l:1,ok:false};
+renderVals() {
+const s=this.state,r={},view=s.view||this.props.view||''; Object.keys(s.f).forEach(k=>{r['f_'+k]=s.f[k]; r['s_'+k]=e=>this.setState({f:{...this.state.f,[k]:e.target.value},err:{...(this.state.err||{}),[k]:''}}); r['e_'+k]=(s.err||{})[k]||''});
+const D=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],nd=D.filter((_,i)=>s.d[i]);
+r.resumo=(nd.length?nd.join(', '):'No days yet')+', '+s.f.ini+' to '+s.f.fim;r.dica=['The counter adds the extra stamps by itself.','The price still has to be set on the till.','The counter reminds the team to add it.','No stamps or prices change.'][s.k];r.rot=s.ok?'Offer saved':'Save offer';
+r.salvar=()=>{const e={};if(s.f.t.trim().length<2)e.t='Add a title.';if(s.f.m.trim().length<2)e.m='Add a short message.';if(s.f.fim<=s.f.ini)e.fim='The end must be after the start.';if(!nd.length)e.ini='Pick at least one day.';Object.keys(e).length?this.setState({err:e,ok:false}):this.setState({ok:true,err:{}})};
+const t=(a,k,n,p,q)=>{for(let i=0;i<n;i++){r[p+i]=!!s[k][i];r[q+i]=()=>this.setState({[k]:s[k].map((x,j)=>j===i?1-x:x),ok:false})}};t(0,'c',3,'c','b');t(0,'d',7,'d','e');[0,1,2,3].forEach(i=>{r['k'+i]=s.k===i;r['a'+i]=()=>this.setState({k:i,ok:false})});[0,1,2].forEach(i=>{r['l'+i]=s.l===i;r['n'+i]=()=>this.setState({l:i,ok:false})});return r;
+}
+}
+</script>
+</body>
+</html>

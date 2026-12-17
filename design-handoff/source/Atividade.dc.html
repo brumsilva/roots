@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<title>Cliente · Histórico</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="roots.css">
+<link rel="stylesheet" href="ds/bramble/components/bundle.css">
+<script src="ds/bramble/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&amp;family=DM+Serif+Display&amp;family=DM+Sans:wght@400;700&amp;family=Patrick+Hand&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="tela cli"><div class="rola"><header class="cab claro" style="background: var(--terracotta)"><div class="cab-l" style="height: 116px"><div><div style="display: flex; align-items: center; gap: 12px; color: inherit"><a class="ib foco" href="Cartao.dc.html" aria-label="Back to Card"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M15 5l-7 7 7 7"></path></svg></a><span class="st">Card</span></div></div><div class="cab-m anda"><span class="bicho"><span class="mk m-walk" aria-hidden="true" style="width: 131px; height: 116px; color: #fcf4e2"></span></span></div></div><h1 class="dm">History</h1><p class="p" style="margin-top: 10px">Everything in and out of your coffee card.</p><svg class="onda" viewBox="0 0 390 30" preserveAspectRatio="none" aria-hidden="true" style="bottom: -1px; height: 28px"><path d="M0 16C50 -2 96 -2 150 12s104 14 152 2 66-12 88-6v24H0z" fill="var(--surface)"></path></svg></header>
+<sc-if value="{{ tem }}" hint-placeholder-val="{{ true }}"><div><div class="li"><span class="tt num" style="width: 48px; flex: none">+1</span><div style="flex: 1"><h2 class="st">Coffee</h2><p class="sm mu">8:41am, with Ana</p></div><div style="text-align: right"><p class="sm">14 Dec</p><p class="sm mu num">balance 7</p></div></div><div class="li"><span class="tt num" style="width: 48px; flex: none">+2</span><div style="flex: 1"><h2 class="st">2 coffees</h2><p class="sm mu">1:05pm, with Davi</p></div><div style="text-align: right"><p class="sm">12 Dec</p><p class="sm mu num">balance 6</p></div></div><div class="li"><span class="tt num" style="width: 48px; flex: none">+1</span><div style="flex: 1"><h2 class="st">Coffee</h2><p class="sm mu">8:52am, with Ana</p></div><div style="text-align: right"><p class="sm">9 Dec</p><p class="sm mu num">balance 4</p></div></div><div class="li"><span class="tt num" style="width: 48px; flex: none">+1</span><div style="flex: 1"><h2 class="st">Correction</h2><p class="sm mu">Stamp missed on 4 Dec</p></div><div style="text-align: right"><p class="sm">6 Dec</p><p class="sm mu num">balance 3</p></div></div><div class="li"><span class="tt num" style="width: 48px; flex: none">+2</span><div style="flex: 1"><h2 class="st">2 coffees</h2><p class="sm mu">9:10am, with Davi</p></div><div style="text-align: right"><p class="sm">4 Dec</p><p class="sm mu num">balance 2</p></div></div><div class="li"><span class="tt num" style="width: 48px; flex: none">−10</span><div style="flex: 1"><h2 class="st">Free coffee</h2><p class="sm mu">4:20pm, with Ana</p></div><div style="text-align: right"><p class="sm">2 Dec</p><p class="sm mu num">balance 0</p></div></div></div><p class="sm mu" style="margin-top: 16px">Something off? Talk to the team at the counter. Nothing is erased: a fix goes in as a new line.</p></sc-if>
+<sc-if value="{{ vazio }}" hint-placeholder-val="{{ false }}"><div style="display: grid; place-items: center"><div style="display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding: 24px 0"><span class="bicho"><span class="mk m-walk" aria-hidden="true" style="width: 169px; height: 150px; color: var(--berry-print)"></span></span><h2 class="dm">No stamps yet</h2><p class="p mu" style="max-width: 260px">Your first coffee, bowl or sandwich will show up here.</p></div></div></sc-if>
+<sc-if value="{{ erro }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 14px; align-items: flex-start"><p class="aviso p" role="alert">We couldn’t load your history. Your stamps are safe. Check your connection and try again.</p><x-import component-from-global-scope="Bramble.Button" variant="secondary" size="md">Try again</x-import></div></sc-if>
+</div><div class="barra"><dc-import name="NavCliente" ativo="cartao" hint-size="100%,84px"></dc-import></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+
+renderVals() {
+const v=this.props.view;return {tem:!v,vazio:v==='empty',erro:v==='error'};
+}
+}
+</script>
+</body>
+</html>

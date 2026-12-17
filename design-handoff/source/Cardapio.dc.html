@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<title>Cliente · Cardápio</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="roots.css">
+<link rel="stylesheet" href="ds/bramble/components/bundle.css">
+<script src="ds/bramble/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&amp;family=DM+Serif+Display&amp;family=DM+Sans:wght@400;700&amp;family=Patrick+Hand&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="tela cli"><div class="rola" style="gap: 16px"><header class="cab claro" style="background: var(--peach)"><div class="cab-l" style="height: 124px"><div><div role="img" aria-label="Roots" style="padding-top: 2px"><span class="mk m-word" aria-hidden="true" style="width: 105px; height: 28px; color: currentColor"></span></div></div><div class="cab-m anda"><span class="bicho"><span class="mk m-garcom" aria-hidden="true" style="width: 152px; height: 124px; color: var(--berry-print)"></span></span></div></div><h1 class="dm">Menu</h1><p class="p" style="margin-top: 10px">Pick here, order at the counter.</p><svg class="onda" viewBox="0 0 390 30" preserveAspectRatio="none" aria-hidden="true" style="bottom: -1px; height: 28px"><path d="M0 16C50 -2 96 -2 150 12s104 14 152 2 66-12 88-6v24H0z" fill="var(--surface)"></path></svg></header>
+<div role="group" aria-label="Filter the menu" class="chips" style="display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 4px 20px"><x-import component-from-global-scope="Bramble.Chip" tone="neutral" selected="{{ s_t }}" on-toggle="{{ o_t }}">All</x-import><x-import component-from-global-scope="Bramble.Chip" tone="neutral" selected="{{ s_b }}" on-toggle="{{ o_b }}">Bowls</x-import><x-import component-from-global-scope="Bramble.Chip" tone="neutral" selected="{{ s_c }}" on-toggle="{{ o_c }}">Coffee</x-import><x-import component-from-global-scope="Bramble.Chip" tone="neutral" selected="{{ s_s }}" on-toggle="{{ o_s }}">Sandwiches</x-import></div>
+<div><sc-for list="{{ itens }}" as="p" hint-placeholder-count="5"><a class="li foco" href="Produto.dc.html" style="text-decoration: none; color: inherit; gap: 18px; padding: 16px 4px"><img class="disco" src="{{ p.img }}" alt=""><div style="flex: 1; min-width: 0"><h2 class="st">{{ p.nome }}</h2><p class="sm mu">{{ p.desc }}</p><div style="display: flex; gap: 10px; align-items: center; margin-top: 6px"><span class="st num">{{ p.preco }}</span><sc-if value="{{ p.tem }}" hint-placeholder-val="{{ true }}"><span class="sm">{{ p.selo }}</span></sc-if><sc-if value="{{ p.fim }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="Bramble.Badge" tone="blush">Sold out</x-import></sc-if></div></div></a></sc-for></div>
+</div><div class="barra"><dc-import name="NavCliente" ativo="cardapio" hint-size="100%,84px"></dc-import></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+state={f:'t'};
+renderVals() {
+const f=this.state.f; const P=[{"img": "/_blob/78f16fe1eba486e9b9a662af3884a7dc", "nome": "House açaí", "desc": "Kiwi, strawberry, blueberry, granola", "preco": "€9.90", "cat": "b", "tem": true, "fim": false, "selo": "1 bowl stamp"}, {"img": "/_blob/9429173e1cb5bcc9900b0834a6f7092a", "nome": "Latte", "desc": "Double espresso, your choice of milk", "preco": "€4.50", "cat": "c", "tem": true, "fim": false, "selo": "1 coffee stamp"}, {"img": "/_blob/284b1e282768655ade776f9d7a0bf87e", "nome": "Granola bowl", "desc": "Blackberry, banana, strawberry", "preco": "€9.90", "cat": "b", "tem": true, "fim": false, "selo": "1 bowl stamp"}, {"img": "/_blob/e6e2008fbe24b573dd7b032db545b761", "nome": "Hot sandwich", "desc": "Baked fresh, made to go", "preco": "€12.00", "cat": "s", "tem": false, "fim": true, "selo": ""}, {"img": "/_blob/65f327405f90eda5267b023fe2913c62", "nome": "Banana açaí", "desc": "Almond, goji, blueberry", "preco": "€9.90", "cat": "b", "tem": true, "fim": false, "selo": "1 bowl stamp"}]; const r={itens:P.filter(p=>f==='t'||p.cat===f)}; ['t','b','c','s'].forEach(k=>{r['s_'+k]=f===k; r['o_'+k]=()=>this.setState({f:k})}); return r;
+}
+}
+</script>
+</body>
+</html>

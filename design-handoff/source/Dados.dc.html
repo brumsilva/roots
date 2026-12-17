@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Modelo de dados por tela</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="roots.css">
+<link rel="stylesheet" href="ds/bramble/components/bundle.css">
+<script src="ds/bramble/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&amp;family=DM+Serif+Display&amp;family=DM+Sans:wght@400;700&amp;family=Patrick+Hand&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="pag" style="display: block; padding: 64px 96px; min-height: 1040px"><h1 class="dm">O que criar no banco</h1><p class="p mu" style="margin: 12px 0 28px; max-width: 900px">Cada grupo vira uma migração nova em supabase/migrations. Nenhuma migração já aplicada muda.</p><div class="tw"><table class="tb" style="min-width: 900px"><thead><tr><th scope="col" style="width: 14%">Tela</th><th scope="col" style="width: 24%">Já existe</th><th scope="col" style="width: 26%">Criar</th><th scope="col" style="width: 36%">Regra que não pode quebrar</th></tr></thead><tbody><tr><th scope="row">Lojas</th><td>Nada ainda</td><td>locations e location_id nas tabelas da loja</td><td>Um cartão vale em todas as lojas. Estoque, equipe e turnos são de cada uma.</td></tr><tr><th scope="row">Fidelidade</th><td>members, loyalty_events</td><td>loyalty_programs, program_versions</td><td>O saldo é a soma dos eventos de cada programa. Passou da meta, o resto vai para o próximo cartão.</td></tr><tr><th scope="row">Entrar com Apple ou Google</th><td>customer_accounts</td><td>customer_identities: provider, provider_id, customer_id</td><td>Se o e-mail já tem conta, vincular só depois de a pessoa entrar com a senha. Nunca criar uma segunda conta.</td></tr><tr><th scope="row">Entrar e senha</th><td>customer_accounts, staff, login_attempts</td><td>password_resets, staff_invites, email_queue</td><td>O link vale uma vez, por 30 minutos. A resposta não revela se o e-mail existe.</td></tr><tr><th scope="row">Conta e dados</th><td>customer_push_devices, location_opt_in</td><td>notification_preferences, data_requests</td><td>Novidades é um aceite separado, desligado por padrão.</td></tr><tr><th scope="row">Mensagens</th><td>apns.ts, push-notifications.ts</td><td>campaigns, push_queue</td><td>Gerente e dono enviam. A fila respeita limite semanal e horário.</td></tr><tr><th scope="row">Produtos</th><td>Nada ainda</td><td>products, product_recipes, product_allergens</td><td>Sem alérgenos confirmados, o app manda perguntar à equipe.</td></tr><tr><th scope="row">Promoções</th><td>promotions: título, texto e datas</td><td>Colunas de regra, público, dias e limite</td><td>O servidor calcula os selos em dobro, nunca o app.</td></tr><tr><th scope="row">Estoque</th><td>Nada ainda</td><td>stock_items, stock_movements</td><td>Mesmo modelo do livro-razão: só entra linha nova.</td></tr><tr><th scope="row">Equipe e tarefas</th><td>staff: e-mail, senha, ativo</td><td>staff.role, shifts, tasks, staff_audit</td><td>O papel é conferido em cada rota, não só na tela.</td></tr></tbody></table></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 1040}}'>
+class Component extends DCLogic {
+
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

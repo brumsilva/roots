@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<title>Cliente · Entrar</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="roots.css">
+<link rel="stylesheet" href="ds/bramble/components/bundle.css">
+<script src="ds/bramble/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&amp;family=DM+Serif+Display&amp;family=DM+Sans:wght@400;700&amp;family=Patrick+Hand&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="tela cli" style="background: var(--blush); color: var(--on-accent)"><div style="flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding-top: 16px"><div role="img" aria-label="Roots" style="position: relative; width: 222px; height: 59px; margin: 21px 0 20px"><span class="mk m-wordm" aria-hidden="true" style="width: 222px; height: 59px; color: var(--on-accent)"></span><span class="mk m-walk" aria-hidden="true" style="width: 111px; height: 98px; color: var(--berry-print); position: absolute; left: 22px; top: -20px"></span></div></div><section style="position: relative; flex: none; background: var(--surface); color: var(--ink); padding: 12px 20px 28px; display: flex; flex-direction: column; gap: 14px"><svg class="onda" viewBox="0 0 390 30" preserveAspectRatio="none" aria-hidden="true" style="top: -27px; height: 28px"><path d="M0 16C50 -2 96 -2 150 12s104 14 152 2 66-12 88-6v24H0z" fill="var(--surface)"></path></svg><div><h1 class="tt">Good to have you back</h1><p class="sm mu">Your stamps are right where you left them.</p></div>
+<sc-if value="{{ falha }}" hint-placeholder-val="{{ false }}"><p class="aviso sm" role="alert">{{ falha }}</p></sc-if><a href="Main.dc.html" class="brm-btn brm-btn-secondary brm-btn-md lk" style="width: 100%; min-height: 52px; background: #282627; color: #fcf4e2">Continue with Apple</a><a href="Main.dc.html" class="brm-btn brm-btn-secondary brm-btn-md lk" style="width: 100%; min-height: 52px">Continue with Google</a><p class="sm mu" style="display: flex; align-items: center; gap: 12px"><span style="flex: 1; height: 2px; background: var(--line)"></span>or with email<span style="flex: 1; height: 2px; background: var(--line)"></span></p><div style="display: flex; flex-direction: column; gap: 4px; min-width: 0"><label class="campo">Email<input class="inp" type="email" placeholder="you@email.com" autocomplete="email" value="{{ f_email }}" onChange="{{ s_email }}"></label><sc-if value="{{ e_email }}" hint-placeholder-val="{{ false }}"><p class="err" role="alert">{{ e_email }}</p></sc-if></div><div style="display: flex; flex-direction: column; gap: 4px; min-width: 0"><label class="campo">Password<input class="inp" type="password" placeholder="Your password" autocomplete="current-password" value="{{ f_pw }}" onChange="{{ s_pw }}"></label><sc-if value="{{ e_pw }}" hint-placeholder-val="{{ false }}"><p class="err" role="alert">{{ e_pw }}</p></sc-if></div>
+<a href="Forgot.dc.html" class="brm-btn brm-btn-ghost brm-btn-sm lk" style="min-height: 44px; align-self: flex-start; margin-left: -16px">Forgot password?</a><sc-if value="{{ livre }}" hint-placeholder-val="{{ true }}"><a href="Main.dc.html" class="brm-btn brm-btn-primary brm-btn-md lk" style="width: 100%">Sign in</a></sc-if><sc-if value="{{ trava }}" hint-placeholder-val="{{ false }}"><div class="cheio"><button class="brm-btn brm-btn-primary brm-btn-md" type="button" disabled>Sign in</button></div></sc-if>
+<div style="display: flex; justify-content: space-between"><a href="Abertura.dc.html" class="brm-btn brm-btn-ghost brm-btn-sm lk" style="min-height: 44px; margin-left: -16px">Create account</a><a href="StaffSignIn.dc.html" class="brm-btn brm-btn-ghost brm-btn-sm lk" style="min-height: 44px; margin-right: -16px">I work here</a></div></section></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+state={f:{email:'',pw:''},err:{}};
+renderVals() {
+const s=this.state,r={},view=s.view||this.props.view||''; Object.keys(s.f).forEach(k=>{r['f_'+k]=s.f[k]; r['s_'+k]=e=>this.setState({f:{...this.state.f,[k]:e.target.value},err:{...(this.state.err||{}),[k]:''}}); r['e_'+k]=(s.err||{})[k]||''});
+r.falha=view==='wrong'?'That email and password don’t match.':view==='locked'?'Too many attempts. Try again in 12 minutes.':'';r.trava=view==='locked';r.livre=!r.trava;return r;
+}
+}
+</script>
+</body>
+</html>

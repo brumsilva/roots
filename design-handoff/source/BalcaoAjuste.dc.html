@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<title>Balcão · Corrigir saldo</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="roots.css">
+<link rel="stylesheet" href="ds/bramble/components/bundle.css">
+<script src="ds/bramble/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&amp;family=DM+Serif+Display&amp;family=DM+Sans:wght@400;700&amp;family=Patrick+Hand&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="tela"><div class="rola"><header class="cab claro" style="background: var(--peach)"><div class="cab-l" style="height: 92px"><div><div style="display: flex; align-items: center; gap: 12px; color: inherit"><a class="ib foco" href="BalcaoConfirmar.dc.html" aria-label="Back to Marina S."><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M15 5l-7 7 7 7"></path></svg></a><span class="st">Marina S.</span></div></div><div class="cab-m anda"><span class="bicho"><span class="mk m-walk" aria-hidden="true" style="width: 104px; height: 92px; color: var(--berry-print)"></span></span></div></div><h1 class="dm">Fix the balance</h1><p class="p" style="margin-top: 10px">Goes into the history with your name.</p><svg class="onda" viewBox="0 0 390 30" preserveAspectRatio="none" aria-hidden="true" style="bottom: -1px; height: 28px"><path d="M0 16C50 -2 96 -2 150 12s104 14 152 2 66-12 88-6v24H0z" fill="var(--surface)"></path></svg></header>
+<sc-if value="{{ pode }}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 20px"><div class="campo"><span>Which card</span><div class="ch"><x-import component-from-global-scope="Bramble.Chip" tone="neutral" selected="{{ is_c }}" on-toggle="{{ go_c }}">Coffee</x-import><x-import component-from-global-scope="Bramble.Chip" tone="neutral" selected="{{ is_b }}" on-toggle="{{ go_b }}">Bowls</x-import><x-import component-from-global-scope="Bramble.Chip" tone="neutral" selected="{{ is_s }}" on-toggle="{{ go_s }}">Sandwiches</x-import></div></div>
+<div class="card" style="display: flex; align-items: center; gap: 16px; justify-content: space-between"><button class="ib" type="button" aria-label="One stamp less" onClick="{{ menos }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5 12h14"></path></svg></button><div style="text-align: center"><p class="dm num" aria-live="polite">{{ d }}</p><p class="sm mu num" style="margin-top: 6px">{{ de }}</p></div><button class="ib" type="button" aria-label="One stamp more" onClick="{{ mais }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 5v14M5 12h14"></path></svg></button></div>
+<sc-if value="{{ zero }}" hint-placeholder-val="{{ false }}"><p class="err" role="alert">A balance can’t go below zero.</p></sc-if><label class="campo">Reason<textarea class="inp" rows="3" maxLength="200" placeholder="e.g. Scanner failed, receipt checked" value="{{ nota }}" onChange="{{ sn }}"></textarea></label><div class="cheio"><x-import component-from-global-scope="Bramble.Button" variant="primary" size="md" on-click="{{ salvar }}" disabled="{{ trava }}">{{ rot }}</x-import></div></div></sc-if>
+<sc-if value="{{ nao }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 16px"><p class="aviso p">Only a manager can change a balance. Júlia is here until 5pm.</p><a href="BalcaoConfirmar.dc.html" class="brm-btn brm-btn-secondary brm-btn-md lk" style="width: 100%">Back to the card</a></div></sc-if></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+state={k:'c',d:null,nota:'',ok:false};
+renderVals() {
+const s=this.state,B={c:7,b:2,s:3},v=this.props.view,d=s.d===null?(v==='zero'?-7:1):s.d,b=B[s.k];const r={pode:v!=='barista',nao:v==='barista',d:(d>0?'+':d<0?'−':'')+Math.abs(d),de:'From '+b+' to '+(b+d),zero:b+d===0&&d<0,nota:s.nota,sn:e=>this.setState({nota:e.target.value,ok:false}),menos:()=>this.setState({d:Math.max(-b,-20,d-1),ok:false}),mais:()=>this.setState({d:Math.min(20,d+1),ok:false}),trava:d===0||s.nota.trim().length<3,rot:s.ok?'Saved to the history':s.nota.trim().length<3?'Add a reason to save':'Save the fix',salvar:()=>this.setState({ok:true})};['c','b','s'].forEach(k=>{r['is_'+k]=s.k===k;r['go_'+k]=()=>this.setState({k,d:1,ok:false})});return r;
+}
+}
+</script>
+</body>
+</html>

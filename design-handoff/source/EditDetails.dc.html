@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<title>Cliente · Editar dados</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="roots.css">
+<link rel="stylesheet" href="ds/bramble/components/bundle.css">
+<script src="ds/bramble/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&amp;family=DM+Serif+Display&amp;family=DM+Sans:wght@400;700&amp;family=Patrick+Hand&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="tela cli"><div class="rola" style="gap: 16px"><header class="cab claro" style="background: var(--peach)"><div class="cab-l" style="height: 92px"><div><div style="display: flex; align-items: center; gap: 12px; color: inherit"><a class="ib foco" href="Perfil.dc.html" aria-label="Back to You"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M15 5l-7 7 7 7"></path></svg></a><span class="st">You</span></div></div><div class="cab-m anda"><span class="bicho"><span class="mk m-walk" aria-hidden="true" style="width: 104px; height: 92px; color: var(--berry-print)"></span></span></div></div><h1 class="dm">Your details</h1><svg class="onda" viewBox="0 0 390 30" preserveAspectRatio="none" aria-hidden="true" style="bottom: -1px; height: 28px"><path d="M0 16C50 -2 96 -2 150 12s104 14 152 2 66-12 88-6v24H0z" fill="var(--surface)"></path></svg></header><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px"><div style="display: flex; flex-direction: column; gap: 4px; min-width: 0"><label class="campo">First name<input class="inp" type="text" placeholder="" autocomplete="off" value="{{ f_first }}" onChange="{{ s_first }}"></label><sc-if value="{{ e_first }}" hint-placeholder-val="{{ false }}"><p class="err" role="alert">{{ e_first }}</p></sc-if></div><div style="display: flex; flex-direction: column; gap: 4px; min-width: 0"><label class="campo">Last name<input class="inp" type="text" placeholder="" autocomplete="off" value="{{ f_last }}" onChange="{{ s_last }}"></label><sc-if value="{{ e_last }}" hint-placeholder-val="{{ false }}"><p class="err" role="alert">{{ e_last }}</p></sc-if></div></div><div style="display: flex; flex-direction: column; gap: 4px; min-width: 0"><label class="campo">Email<input class="inp" type="email" placeholder="" autocomplete="off" value="{{ f_email }}" onChange="{{ s_email }}"></label><sc-if value="{{ e_email }}" hint-placeholder-val="{{ false }}"><p class="err" role="alert">{{ e_email }}</p></sc-if></div><div style="display: flex; flex-direction: column; gap: 4px; min-width: 0"><label class="campo">Mobile<input class="inp" type="tel" placeholder="" autocomplete="off" value="{{ f_phone }}" onChange="{{ s_phone }}"></label><sc-if value="{{ e_phone }}" hint-placeholder-val="{{ false }}"><p class="err" role="alert">{{ e_phone }}</p></sc-if></div>
+<label class="campo">Gender, optional<select class="inp"><option>Not saying</option><option>Female</option><option>Male</option><option>Non-binary</option><option>Prefer not to say</option><option>Other</option></select></label>
+<div class="cheio"><x-import component-from-global-scope="Bramble.Button" variant="primary" size="md" on-click="{{ salvar }}">{{ rot }}</x-import></div><p class="sm mu">If you change your email, we’ll ask you to confirm the new one first.</p><div style="border-top: 2px solid var(--line); padding-top: 16px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start"><h2 class="st">Password</h2><x-import component-from-global-scope="Bramble.Button" variant="secondary" size="md" on-click="{{ link }}">{{ senha }}</x-import></div></div><div class="barra"><dc-import name="NavCliente" ativo="perfil" hint-size="100%,84px"></dc-import></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+state={f:{first:'Marina',last:'Souza',email:'marina@example.com',phone:'+353 85 123 4567'},err:{},ok:false,l:false};
+renderVals() {
+const s=this.state,r={},view=s.view||this.props.view||''; Object.keys(s.f).forEach(k=>{r['f_'+k]=s.f[k]; r['s_'+k]=e=>this.setState({f:{...this.state.f,[k]:e.target.value},err:{...(this.state.err||{}),[k]:''}}); r['e_'+k]=(s.err||{})[k]||''});
+r.rot=s.ok?'Saved':'Save changes';r.senha=s.l?'Link sent to your email':'Email me a password link';r.link=()=>this.setState({l:true});r.salvar=()=>{const e={};if(!s.f.first.trim())e.first='Add a name.';if(!/^\S+@\S+\.\S+$/.test(s.f.email))e.email='Enter a valid email.';Object.keys(e).length?this.setState({err:e,ok:false}):this.setState({ok:true})};return r;
+}
+}
+</script>
+</body>
+</html>

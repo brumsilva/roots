@@ -1,0 +1,35 @@
+/* Cores, formas e espaços da Roots. Fonte: design-handoff/tokens/tokens.json */
+:root {
+  --surface: #fcf4e2;
+  --surface-raised: #fffaf0;
+  --ink: #282627;
+  --ink-muted: #5e5459;
+  --line: #e6d9c3;
+  --field-border: #8a7d80;
+  --berry: #653870;
+  --on-berry: #fcf4e2;
+  --peach: #f4c19d;
+  --terracotta: #e79473;
+  --blush: #f4c6ce;
+  --mauve: #b47c98;
+  --lilac: #b99bc0;
+  --error: #b42318;
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 28px;
+  --radius-pill: 999px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --shadow-pop: 0 4px 0 var(--ink);
+  --shadow-sticker: 0 0 0 4px #fff, 0 2px 6px rgb(40 38 39 / .18);
+  --font-display: "Titan One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-serif: "DM Serif Display", Georgia, serif;
+  --font-hand: "Patrick Hand", cursive;
+}

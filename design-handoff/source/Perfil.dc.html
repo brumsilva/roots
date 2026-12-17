@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<title>Cliente · Perfil</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="roots.css">
+<link rel="stylesheet" href="ds/bramble/components/bundle.css">
+<script src="ds/bramble/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&amp;family=DM+Serif+Display&amp;family=DM+Sans:wght@400;700&amp;family=Patrick+Hand&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="tela cli"><div class="rola"><header class="cab escuro" style="background: var(--berry-print)"><div class="cab-l" style="height: 116px"><div><div role="img" aria-label="Roots" style="padding-top: 2px"><span class="mk m-word" aria-hidden="true" style="width: 105px; height: 28px; color: currentColor"></span></div></div><div class="cab-m anda"><span class="bicho"><span class="mk m-danca" aria-hidden="true" style="width: 114px; height: 116px; color: var(--peach)"></span></span></div></div><h1 class="dm">Marina Souza</h1><p class="p" style="margin-top: 10px">marina@example.com</p><svg class="onda" viewBox="0 0 390 30" preserveAspectRatio="none" aria-hidden="true" style="bottom: -1px; height: 28px"><path d="M0 16C50 -2 96 -2 150 12s104 14 152 2 66-12 88-6v24H0z" fill="var(--surface)"></path></svg></header>
+<section><h2 class="tt">Notifications</h2><label class="li"><span style="flex: 1"><span class="st" style="display: block">My card</span><span class="sm mu" style="display: block">New stamps and rewards</span></span><input class="sw" type="checkbox" role="switch" checked="{{ selo }}" onChange="{{ t_selo }}"></label><label class="li"><span style="flex: 1"><span class="st" style="display: block">News and offers</span><span class="sm mu" style="display: block">Two a week at most</span></span><input class="sw" type="checkbox" role="switch" checked="{{ promo }}" onChange="{{ t_promo }}"></label><label class="li"><span style="flex: 1"><span class="st" style="display: block">Reminder near the shop</span><span class="sm mu" style="display: block">Through your wallet card</span></span><input class="sw" type="checkbox" role="switch" checked="{{ loc }}" onChange="{{ t_loc }}"></label></section>
+<section><h2 class="tt">Account</h2><a class="lin foco" href="EditDetails.dc.html"><span class="st" style="flex: 1">Name, contact and password</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M9 5l7 7-7 7"></path></svg></a><a class="lin foco" href="YourData.dc.html"><span class="st" style="flex: 1">Your data</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M9 5l7 7-7 7"></path></svg></a></section>
+<a href="SignIn.dc.html" class="brm-btn brm-btn-secondary brm-btn-md lk" style="width: 100%">Sign out</a></div><div class="barra"><dc-import name="NavCliente" ativo="perfil" hint-size="100%,84px"></dc-import></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+state={selo:true,promo:true,loc:false};
+renderVals() {
+const s=this.state,r={...s}; Object.keys(s).forEach(k=>{r['t_'+k]=()=>this.setState({[k]:!s[k]})}); return r;
+}
+}
+</script>
+</body>
+</html>

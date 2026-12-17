@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<title>Cliente · Avisos</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="roots.css">
+<link rel="stylesheet" href="ds/bramble/components/bundle.css">
+<script src="ds/bramble/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&amp;family=DM+Serif+Display&amp;family=DM+Sans:wght@400;700&amp;family=Patrick+Hand&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="tela cli"><div class="rola"><header class="cab claro" style="background: var(--blush)"><div class="cab-l" style="height: 116px"><div><div style="display: flex; align-items: center; gap: 12px; color: inherit"><a class="ib foco" href="Main.dc.html" aria-label="Back to Home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M15 5l-7 7 7 7"></path></svg></a><span class="st">Home</span></div></div><div class="cab-m anda"><span class="bicho corre"><span class="mk m-corre" aria-hidden="true" style="width: 141px; height: 116px; color: var(--berry-print)"></span></span></div></div><h1 class="dm">Notifications</h1><svg class="onda" viewBox="0 0 390 30" preserveAspectRatio="none" aria-hidden="true" style="bottom: -1px; height: 28px"><path d="M0 16C50 -2 96 -2 150 12s104 14 152 2 66-12 88-6v24H0z" fill="var(--surface)"></path></svg></header>
+<sc-if value="{{ tem }}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 16px"><article style="background: var(--peach); color: var(--on-accent); border-radius: 28px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px"><div style="display: flex; justify-content: space-between; align-items: baseline"><h2 class="serif">Double stamps</h2><span class="sm">now</span></div><p class="p">From 2pm to 5pm every coffee counts twice. Your free one is close.</p></article>
+<div><div class="li"><div style="flex: 1"><h2 class="st">+1 stamp on your card</h2><p class="sm mu">That makes 7 of 10.</p></div><span class="sm mu">yesterday</span></div><div class="li"><div style="flex: 1"><h2 class="st">Granola + latte</h2><p class="sm mu">The morning pair for €12.90, until Saturday.</p></div><span class="sm mu">yesterday</span></div><div class="li"><div style="flex: 1"><h2 class="st">+2 stamps on your card</h2><p class="sm mu">That makes 6 of 10.</p></div><span class="sm mu">12 Dec</span></div></div></div></sc-if>
+<sc-if value="{{ vazio }}" hint-placeholder-val="{{ false }}"><div style="display: grid; place-items: center; padding: 24px 0"><div style="display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding: 24px 0"><span class="bicho flutua"><span class="mk m-zen" aria-hidden="true" style="width: 161px; height: 130px; color: var(--berry-print)"></span></span><h2 class="dm">All quiet</h2><p class="p mu" style="max-width: 260px">Stamps, rewards and offers will show up here.</p></div></div></sc-if>
+<div class="card" style="display: flex; flex-direction: column; gap: 12px; align-items: flex-start"><p class="p">You choose what reaches your phone.</p><a href="Perfil.dc.html" class="brm-btn brm-btn-secondary brm-btn-md lk" style="">Choose notifications</a></div></div><div class="barra"><dc-import name="NavCliente" ativo="inicio" hint-size="100%,84px"></dc-import></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+
+renderVals() {
+const e=this.props.view==='empty';return {tem:!e,vazio:e};
+}
+}
+</script>
+</body>
+</html>

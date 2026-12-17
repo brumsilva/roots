@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<title>Cliente · Esqueci a senha</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="roots.css">
+<link rel="stylesheet" href="ds/bramble/components/bundle.css">
+<script src="ds/bramble/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&amp;family=DM+Serif+Display&amp;family=DM+Sans:wght@400;700&amp;family=Patrick+Hand&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="tela cli"><div class="rola"><sc-if value="{{ form }}" hint-placeholder-val="{{ true }}"><header class="cab claro" style="background: var(--peach)"><div class="cab-l" style="height: 116px"><div><div style="display: flex; align-items: center; gap: 12px; color: inherit"><a class="ib foco" href="SignIn.dc.html" aria-label="Back to Sign in"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M15 5l-7 7 7 7"></path></svg></a><span class="st">Sign in</span></div></div><div class="cab-m anda"><span class="bicho"><span class="mk m-walk" aria-hidden="true" style="width: 131px; height: 116px; color: var(--berry-print)"></span></span></div></div><h1 class="dm">Forgot it?</h1><p class="p" style="margin-top: 10px">Tell us your email and we’ll send a link to set a new password.</p><svg class="onda" viewBox="0 0 390 30" preserveAspectRatio="none" aria-hidden="true" style="bottom: -1px; height: 28px"><path d="M0 16C50 -2 96 -2 150 12s104 14 152 2 66-12 88-6v24H0z" fill="var(--surface)"></path></svg></header></sc-if><sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}"><header class="cab claro" style="background: var(--blush)"><div class="cab-l" style="height: 116px"><div><div style="display: flex; align-items: center; gap: 12px; color: inherit"><a class="ib foco" href="SignIn.dc.html" aria-label="Back to Sign in"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M15 5l-7 7 7 7"></path></svg></a><span class="st">Sign in</span></div></div><div class="cab-m anda"><span class="bicho corre"><span class="mk m-corre" aria-hidden="true" style="width: 141px; height: 116px; color: var(--berry-print)"></span></span></div></div><h1 class="dm">Check your email</h1><svg class="onda" viewBox="0 0 390 30" preserveAspectRatio="none" aria-hidden="true" style="bottom: -1px; height: 28px"><path d="M0 16C50 -2 96 -2 150 12s104 14 152 2 66-12 88-6v24H0z" fill="var(--surface)"></path></svg></header></sc-if>
+<sc-if value="{{ form }}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 20px"><div style="display: flex; flex-direction: column; gap: 4px; min-width: 0"><label class="campo">Email<input class="inp" type="email" placeholder="you@email.com" autocomplete="email" value="{{ f_email }}" onChange="{{ s_email }}"></label><sc-if value="{{ e_email }}" hint-placeholder-val="{{ false }}"><p class="err" role="alert">{{ e_email }}</p></sc-if></div><div class="cheio"><x-import component-from-global-scope="Bramble.Button" variant="primary" size="md" on-click="{{ enviar }}">Send the link</x-import></div></div></sc-if>
+<sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 20px"><p class="p">If that email has an account, the link is on its way. It works once, for 30 minutes.</p><p class="sm mu">Nothing yet? Look in spam, or send it again in a minute.</p><a href="EmailReset.dc.html" class="brm-btn brm-btn-secondary brm-btn-md lk" style="width: 100%">Open the email</a><div class="cheio"><x-import component-from-global-scope="Bramble.Button" variant="ghost" size="md" on-click="{{ outro }}">Use another email</x-import></div></div></sc-if>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+state={f:{email:''},err:{}};
+renderVals() {
+const s=this.state,r={},view=s.view||this.props.view||''; Object.keys(s.f).forEach(k=>{r['f_'+k]=s.f[k]; r['s_'+k]=e=>this.setState({f:{...this.state.f,[k]:e.target.value},err:{...(this.state.err||{}),[k]:''}}); r['e_'+k]=(s.err||{})[k]||''});
+const sent=view==='sent';r.sent=sent;r.form=!sent;r.enviar=()=>/^\S+@\S+\.\S+$/.test(s.f.email)?this.setState({view:'sent'}):this.setState({err:{email:'Enter a valid email.'}});r.outro=()=>this.setState({view:'form'});return r;
+}
+}
+</script>
+</body>
+</html>

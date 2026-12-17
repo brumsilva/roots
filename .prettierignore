@@ -1,0 +1,12 @@
+# Generated, vendored or reference material
+.next/
+.context/
+node_modules/
+design-handoff/
+docs/spec.md
+supabase/.temp/
+next-env.d.ts
+package-lock.json
+src/styles/roots.css
+src/styles/bramble.css
+*.md

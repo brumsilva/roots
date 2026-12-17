@@ -1,0 +1,1116 @@
+{
+ "v": 3,
+ "attachments": {},
+ "boards": {
+  "NavCliente.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 84,
+   "title": "Navegação do cliente",
+   "page": "sistema"
+  },
+  "Abertura.dc.html": {
+   "x": -470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Cliente · Abertura",
+   "page": "cliente",
+   "radius": 28
+  },
+  "BoasVindas.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Cliente · Criar conta",
+   "page": "cliente",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "SignIn.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Cliente · Entrar",
+   "page": "cliente",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "Forgot.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Cliente · Esqueci a senha",
+   "page": "cliente",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "EmailReset.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 600,
+   "h": 700,
+   "title": "E-mail · Nova senha",
+   "page": "cliente"
+  },
+  "NewPassword.dc.html": {
+   "x": 2090,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Cliente · Nova senha",
+   "page": "cliente",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "CardReady.dc.html": {
+   "x": 2560,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Cliente · Cartão pronto",
+   "page": "cliente",
+   "radius": 28
+  },
+  "PushAsk.dc.html": {
+   "x": 3030,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Cliente · Pedir avisos",
+   "page": "cliente",
+   "radius": 28
+  },
+  "Main.dc.html": {
+   "x": 0,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "Cliente · Início",
+   "page": "cliente",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "Cartao.dc.html": {
+   "x": 470,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "Cliente · Cartão",
+   "page": "cliente",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "StampIn.dc.html": {
+   "x": 940,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "Cliente · Selo novo de café",
+   "page": "cliente",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "Premios.dc.html": {
+   "x": 1410,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "Cliente · Prêmios",
+   "page": "cliente",
+   "radius": 28
+  },
+  "Cardapio.dc.html": {
+   "x": 1880,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "Cliente · Cardápio",
+   "page": "cliente",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "Produto.dc.html": {
+   "x": 2350,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "Cliente · Detalhe do produto",
+   "page": "cliente",
+   "radius": 28
+  },
+  "Avisos.dc.html": {
+   "x": 2820,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "Cliente · Avisos",
+   "page": "cliente",
+   "radius": 28
+  },
+  "Atividade.dc.html": {
+   "x": 3290,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "Cliente · Histórico",
+   "page": "cliente",
+   "radius": 28
+  },
+  "Perfil.dc.html": {
+   "x": 0,
+   "y": 2368,
+   "w": 390,
+   "h": 844,
+   "title": "Cliente · Perfil",
+   "page": "cliente",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "EditDetails.dc.html": {
+   "x": 470,
+   "y": 2368,
+   "w": 390,
+   "h": 844,
+   "title": "Cliente · Editar dados",
+   "page": "cliente",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "YourData.dc.html": {
+   "x": 940,
+   "y": 2368,
+   "w": 390,
+   "h": 844,
+   "title": "Cliente · Seus dados",
+   "page": "cliente",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "LockPush.dc.html": {
+   "x": 1410,
+   "y": 2368,
+   "w": 390,
+   "h": 844,
+   "title": "Cliente · Avisos no celular",
+   "page": "cliente",
+   "radius": 28
+  },
+  "StClaim.dc.html": {
+   "x": 0,
+   "y": 3552,
+   "w": 390,
+   "h": 844,
+   "title": "Cadastro · Cartão antigo no aparelho",
+   "page": "cliente",
+   "radius": 28
+  },
+  "StTaken.dc.html": {
+   "x": 470,
+   "y": 3552,
+   "w": 390,
+   "h": 844,
+   "title": "Cadastro · E-mail já usado",
+   "page": "cliente",
+   "radius": 28
+  },
+  "StPhone.dc.html": {
+   "x": 940,
+   "y": 3552,
+   "w": 390,
+   "h": 844,
+   "title": "Cadastro · Celular inválido",
+   "page": "cliente",
+   "radius": 28
+  },
+  "StClaimFail.dc.html": {
+   "x": 1410,
+   "y": 3552,
+   "w": 390,
+   "h": 844,
+   "title": "Cadastro · Cartão antigo recusado",
+   "page": "cliente",
+   "radius": 28
+  },
+  "StWrong.dc.html": {
+   "x": 1880,
+   "y": 3552,
+   "w": 390,
+   "h": 844,
+   "title": "Entrar · Senha errada",
+   "page": "cliente",
+   "radius": 28
+  },
+  "StLocked.dc.html": {
+   "x": 2350,
+   "y": 3552,
+   "w": 390,
+   "h": 844,
+   "title": "Entrar · Muitas tentativas",
+   "page": "cliente",
+   "radius": 28
+  },
+  "StSent.dc.html": {
+   "x": 2820,
+   "y": 3552,
+   "w": 390,
+   "h": 844,
+   "title": "Senha · E-mail enviado",
+   "page": "cliente",
+   "radius": 28
+  },
+  "StExpired.dc.html": {
+   "x": 3290,
+   "y": 3552,
+   "w": 390,
+   "h": 844,
+   "title": "Senha · Link vencido",
+   "page": "cliente",
+   "radius": 28
+  },
+  "StDone.dc.html": {
+   "x": 3760,
+   "y": 3552,
+   "w": 390,
+   "h": 844,
+   "title": "Senha · Salva",
+   "page": "cliente",
+   "radius": 28
+  },
+  "StGoogle.dc.html": {
+   "x": 4230,
+   "y": 3552,
+   "w": 390,
+   "h": 844,
+   "title": "Cadastro · Veio do Google ou da Apple",
+   "page": "cliente",
+   "radius": 28
+  },
+  "StLoading.dc.html": {
+   "x": 0,
+   "y": 4516,
+   "w": 390,
+   "h": 844,
+   "title": "Início · Carregando",
+   "page": "cliente",
+   "radius": 28
+  },
+  "StOffline.dc.html": {
+   "x": 470,
+   "y": 4516,
+   "w": 390,
+   "h": 844,
+   "title": "Início · Sem internet",
+   "page": "cliente",
+   "radius": 28
+  },
+  "StHomeReward.dc.html": {
+   "x": 940,
+   "y": 4516,
+   "w": 390,
+   "h": 844,
+   "title": "Início · Prêmio pronto",
+   "page": "cliente",
+   "radius": 28
+  },
+  "StReward.dc.html": {
+   "x": 1410,
+   "y": 4516,
+   "w": 390,
+   "h": 844,
+   "title": "Selo novo · Cartão completo",
+   "page": "cliente",
+   "radius": 28
+  },
+  "StNoWallet.dc.html": {
+   "x": 1880,
+   "y": 4516,
+   "w": 390,
+   "h": 844,
+   "title": "Cartão · Wallet não configurada",
+   "page": "cliente",
+   "radius": 28
+  },
+  "StHistEmpty.dc.html": {
+   "x": 2350,
+   "y": 4516,
+   "w": 390,
+   "h": 844,
+   "title": "Histórico · Vazio",
+   "page": "cliente",
+   "radius": 28
+  },
+  "StHistError.dc.html": {
+   "x": 2820,
+   "y": 4516,
+   "w": 390,
+   "h": 844,
+   "title": "Histórico · Erro",
+   "page": "cliente",
+   "radius": 28
+  },
+  "StNotifEmpty.dc.html": {
+   "x": 3290,
+   "y": 4516,
+   "w": 390,
+   "h": 844,
+   "title": "Avisos · Vazio",
+   "page": "cliente",
+   "radius": 28
+  },
+  "StDelete.dc.html": {
+   "x": 3760,
+   "y": 4516,
+   "w": 390,
+   "h": 844,
+   "title": "Dados · Confirmar exclusão",
+   "page": "cliente",
+   "radius": 28
+  },
+  "StBowls.dc.html": {
+   "x": 4230,
+   "y": 4516,
+   "w": 390,
+   "h": 844,
+   "title": "Início · Cartão de bowls",
+   "page": "cliente",
+   "radius": 28
+  },
+  "StSandwiches.dc.html": {
+   "x": 4700,
+   "y": 4516,
+   "w": 390,
+   "h": 844,
+   "title": "Início · Cartão de sanduíches",
+   "page": "cliente",
+   "radius": 28
+  },
+  "StStampBowl.dc.html": {
+   "x": 0,
+   "y": 5480,
+   "w": 390,
+   "h": 844,
+   "title": "Selo novo · Açaí ou bowl",
+   "page": "cliente",
+   "radius": 28
+  },
+  "StStampSand.dc.html": {
+   "x": 470,
+   "y": 5480,
+   "w": 390,
+   "h": 844,
+   "title": "Selo novo · Sanduíche",
+   "page": "cliente",
+   "radius": 28
+  },
+  "NavBalcao.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 84,
+   "title": "Navegação do balcão",
+   "page": "sistema"
+  },
+  "StaffSignIn.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Balcão · Entrar",
+   "page": "balcao",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "InviteAccept.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Balcão · Aceitar convite",
+   "page": "balcao",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "BalcaoEscanear.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Balcão · Escanear",
+   "page": "balcao",
+   "radius": 28
+  },
+  "BalcaoConfirmar.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Balcão · Confirmar e resgatar",
+   "page": "balcao",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "BalcaoAjuste.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Balcão · Corrigir saldo",
+   "page": "balcao",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "BalcaoTarefas.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Balcão · Tarefas do turno",
+   "page": "balcao",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "BalcaoEstoque.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Balcão · Contagem de estoque",
+   "page": "balcao",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "BalcaoEntrega.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Balcão · Receber entrega",
+   "page": "balcao",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "BalcaoMais.dc.html": {
+   "x": 3760,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Balcão · Mais",
+   "page": "balcao",
+   "radius": 28
+  },
+  "BtWrong.dc.html": {
+   "x": 0,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "Entrar · Acesso desativado",
+   "page": "balcao",
+   "radius": 28
+  },
+  "BtInvite.dc.html": {
+   "x": 470,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "Convite · Vencido",
+   "page": "balcao",
+   "radius": 28
+  },
+  "BtDenied.dc.html": {
+   "x": 940,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "Escanear · Câmera negada",
+   "page": "balcao",
+   "radius": 28
+  },
+  "BtNoScan.dc.html": {
+   "x": 1410,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "Escanear · Sem leitor",
+   "page": "balcao",
+   "radius": 28
+  },
+  "BtNotFound.dc.html": {
+   "x": 1880,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "Escanear · Cartão não achado",
+   "page": "balcao",
+   "radius": 28
+  },
+  "BtFailed.dc.html": {
+   "x": 2350,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "Compra · Sem resposta",
+   "page": "balcao",
+   "radius": 28
+  },
+  "BtReward.dc.html": {
+   "x": 2820,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "Compra · Prêmio pronto",
+   "page": "balcao",
+   "radius": 28
+  },
+  "BtRedeemed.dc.html": {
+   "x": 3290,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "Resgate · Feito",
+   "page": "balcao",
+   "radius": 28
+  },
+  "BtNoAdj.dc.html": {
+   "x": 3760,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "Corrigir · Barista",
+   "page": "balcao",
+   "radius": 28
+  },
+  "MenuPainel.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 232,
+   "h": 800,
+   "title": "Menu do painel",
+   "page": "sistema"
+  },
+  "PainelGeral.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 940,
+   "title": "Painel · Visão geral",
+   "page": "painel",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "PainelClientes.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 940,
+   "title": "Painel · Clientes",
+   "page": "painel",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "PainelCliente.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 940,
+   "title": "Painel · Detalhe do cliente",
+   "page": "painel",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "PainelFidelidade.dc.html": {
+   "x": 0,
+   "y": 1360,
+   "w": 1440,
+   "h": 1020,
+   "title": "Painel · Fidelidade",
+   "page": "painel",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "PainelNotificacoes.dc.html": {
+   "x": 1520,
+   "y": 1360,
+   "w": 1440,
+   "h": 1600,
+   "title": "Painel · Notificações",
+   "page": "painel",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "PainelPromocoes.dc.html": {
+   "x": 3040,
+   "y": 1360,
+   "w": 1440,
+   "h": 1100,
+   "title": "Painel · Promoções",
+   "page": "painel",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "PainelPromocao.dc.html": {
+   "x": 4560,
+   "y": 1360,
+   "w": 1440,
+   "h": 1020,
+   "title": "Painel · Nova promoção",
+   "page": "painel",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "PainelProdutos.dc.html": {
+   "x": 0,
+   "y": 3440,
+   "w": 1440,
+   "h": 1020,
+   "title": "Painel · Produtos",
+   "page": "painel",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "PainelProduto.dc.html": {
+   "x": 1520,
+   "y": 3440,
+   "w": 1440,
+   "h": 1300,
+   "title": "Painel · Editar produto",
+   "page": "painel",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "PainelEstoque.dc.html": {
+   "x": 3040,
+   "y": 3440,
+   "w": 1440,
+   "h": 1020,
+   "title": "Painel · Estoque",
+   "page": "painel",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "PainelEquipe.dc.html": {
+   "x": 0,
+   "y": 5160,
+   "w": 1440,
+   "h": 1240,
+   "title": "Painel · Equipe",
+   "page": "painel",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "PainelAtividades.dc.html": {
+   "x": 1520,
+   "y": 5160,
+   "w": 1440,
+   "h": 1240,
+   "title": "Painel · Atividades",
+   "page": "painel",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "PainelAjustes.dc.html": {
+   "x": 3040,
+   "y": 5160,
+   "w": 1440,
+   "h": 1000,
+   "title": "Painel · Configurações",
+   "page": "painel",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "PainelEntrar.dc.html": {
+   "x": 4560,
+   "y": 5160,
+   "w": 1440,
+   "h": 900,
+   "title": "Painel · Entrar",
+   "page": "painel",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "PtEmpty.dc.html": {
+   "x": 0,
+   "y": 6820,
+   "w": 1440,
+   "h": 940,
+   "title": "Painel · Visão geral · Primeiro dia",
+   "page": "painel",
+   "expand": "fill"
+  },
+  "PtFix.dc.html": {
+   "x": 1520,
+   "y": 6820,
+   "w": 1440,
+   "h": 940,
+   "title": "Painel · Cliente · Corrigir saldo",
+   "page": "painel",
+   "expand": "fill"
+  },
+  "PtPublish.dc.html": {
+   "x": 3040,
+   "y": 6820,
+   "w": 1440,
+   "h": 1020,
+   "title": "Painel · Fidelidade · Confirmar regra",
+   "page": "painel",
+   "expand": "fill"
+  },
+  "PtInvite.dc.html": {
+   "x": 4560,
+   "y": 6820,
+   "w": 1440,
+   "h": 1240,
+   "title": "Painel · Equipe · Convidar",
+   "page": "painel",
+   "expand": "fill"
+  },
+  "PtOff.dc.html": {
+   "x": 6080,
+   "y": 6820,
+   "w": 1440,
+   "h": 1240,
+   "title": "Painel · Equipe · Desativar acesso",
+   "page": "painel",
+   "expand": "fill"
+  },
+  "PtSend.dc.html": {
+   "x": 0,
+   "y": 8300,
+   "w": 1440,
+   "h": 1600,
+   "title": "Painel · Notificações · Confirmar envio",
+   "page": "painel",
+   "expand": "fill"
+  },
+  "PtTask.dc.html": {
+   "x": 1520,
+   "y": 8300,
+   "w": 1440,
+   "h": 1240,
+   "title": "Painel · Atividades · Nova tarefa",
+   "page": "painel",
+   "expand": "fill"
+  },
+  "WebHome.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1320,
+   "title": "Web · Página inicial",
+   "page": "web",
+   "expand": "fill"
+  },
+  "WebJoin.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1180,
+   "title": "Web · Criar conta ou entrar",
+   "page": "web",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "WebCard.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1180,
+   "title": "Web · Cartão digital",
+   "page": "web",
+   "expand": "fill"
+  },
+  "Arquitetura.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1040,
+   "title": "Arquitetura",
+   "page": "arq"
+  },
+  "Dados.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1040,
+   "title": "Modelo de dados por tela",
+   "page": "arq"
+  },
+  "Cobertura.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1200,
+   "title": "Cobertura dos fluxos",
+   "page": "arq"
+  },
+  "IconeApp.dc.html": {
+   "x": 1300,
+   "y": 0,
+   "w": 1440,
+   "h": 1080,
+   "title": "Ícone do app",
+   "page": "sistema"
+  }
+ },
+ "createdOnFiles": {
+  "at": "2026-12-15T20:55:00Z",
+  "v": 1
+ },
+ "designSystems": [
+  {
+   "artifact": "https://claude.ai/code/artifact/8cadb061-99e8-41e0-9441-7327207afef7",
+   "copiedAt": "2026-12-15T20:46:50Z",
+   "namespace": "bramble",
+   "title": "Bramble",
+   "version": "1797366987-f41d"
+  }
+ ],
+ "launch": {
+  "page": "cliente",
+  "view": "canvas"
+ },
+ "notes": {
+  "n-c1": {
+   "x": -470,
+   "y": -240,
+   "text": "Entrar no clube",
+   "kind": "title1",
+   "maxW": 3760,
+   "page": "cliente",
+   "w": 240
+  },
+  "n-c2": {
+   "x": 0,
+   "y": 944,
+   "text": "Dia a dia",
+   "kind": "title1",
+   "maxW": 3760,
+   "page": "cliente",
+   "w": 240
+  },
+  "n-c3": {
+   "x": 0,
+   "y": 2128,
+   "text": "Conta e dados",
+   "kind": "title1",
+   "maxW": 1880,
+   "page": "cliente",
+   "w": 240
+  },
+  "n-c4": {
+   "x": 0,
+   "y": 3312,
+   "text": "Estados e erros",
+   "kind": "title1",
+   "maxW": 4700,
+   "page": "cliente",
+   "w": 240
+  },
+  "n-b1": {
+   "x": 0,
+   "y": -240,
+   "text": "Turno no balcão",
+   "kind": "title1",
+   "maxW": 3760,
+   "page": "balcao",
+   "w": 240
+  },
+  "n-b2": {
+   "x": 0,
+   "y": 944,
+   "text": "Estados e erros do balcão",
+   "kind": "title1",
+   "maxW": 3760,
+   "page": "balcao",
+   "w": 240
+  },
+  "n-p1": {
+   "x": 0,
+   "y": -240,
+   "text": "Operação",
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "painel",
+   "w": 240
+  },
+  "n-p2": {
+   "x": 0,
+   "y": 1120,
+   "text": "Fidelidade e comunicação",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "painel",
+   "w": 240
+  },
+  "n-p3": {
+   "x": 0,
+   "y": 3200,
+   "text": "Produtos e estoque",
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "painel",
+   "w": 240
+  },
+  "n-p4": {
+   "x": 0,
+   "y": 4920,
+   "text": "Equipe e configurações",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "painel",
+   "w": 240
+  },
+  "n-p5": {
+   "x": 0,
+   "y": 6580,
+   "text": "Confirmações e estados do painel",
+   "kind": "title1",
+   "maxW": 7520,
+   "page": "painel",
+   "w": 240
+  },
+  "n-w1": {
+   "x": 0,
+   "y": -240,
+   "text": "Web, para Android e quem não tem o app",
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "web",
+   "w": 240
+  },
+  "n-arq": {
+   "x": 0,
+   "y": -240,
+   "text": "Arquitetura, dados e cobertura",
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "arq",
+   "w": 240
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "NavCliente.dc.html",
+  "Abertura.dc.html",
+  "BoasVindas.dc.html",
+  "SignIn.dc.html",
+  "Forgot.dc.html",
+  "EmailReset.dc.html",
+  "NewPassword.dc.html",
+  "CardReady.dc.html",
+  "PushAsk.dc.html",
+  "Cartao.dc.html",
+  "StampIn.dc.html",
+  "Premios.dc.html",
+  "Cardapio.dc.html",
+  "Produto.dc.html",
+  "Avisos.dc.html",
+  "Atividade.dc.html",
+  "Perfil.dc.html",
+  "EditDetails.dc.html",
+  "YourData.dc.html",
+  "LockPush.dc.html",
+  "StClaim.dc.html",
+  "StTaken.dc.html",
+  "StPhone.dc.html",
+  "StClaimFail.dc.html",
+  "StWrong.dc.html",
+  "StLocked.dc.html",
+  "StSent.dc.html",
+  "StExpired.dc.html",
+  "StDone.dc.html",
+  "StGoogle.dc.html",
+  "StLoading.dc.html",
+  "StOffline.dc.html",
+  "StHomeReward.dc.html",
+  "StReward.dc.html",
+  "StNoWallet.dc.html",
+  "StHistEmpty.dc.html",
+  "StHistError.dc.html",
+  "StNotifEmpty.dc.html",
+  "StDelete.dc.html",
+  "StBowls.dc.html",
+  "StSandwiches.dc.html",
+  "StStampBowl.dc.html",
+  "StStampSand.dc.html",
+  "NavBalcao.dc.html",
+  "StaffSignIn.dc.html",
+  "InviteAccept.dc.html",
+  "BalcaoEscanear.dc.html",
+  "BalcaoConfirmar.dc.html",
+  "BalcaoAjuste.dc.html",
+  "BalcaoTarefas.dc.html",
+  "BalcaoEstoque.dc.html",
+  "BalcaoEntrega.dc.html",
+  "BalcaoMais.dc.html",
+  "BtWrong.dc.html",
+  "BtInvite.dc.html",
+  "BtDenied.dc.html",
+  "BtNoScan.dc.html",
+  "BtNotFound.dc.html",
+  "BtFailed.dc.html",
+  "BtReward.dc.html",
+  "BtRedeemed.dc.html",
+  "BtNoAdj.dc.html",
+  "MenuPainel.dc.html",
+  "PainelGeral.dc.html",
+  "PainelClientes.dc.html",
+  "PainelCliente.dc.html",
+  "PainelFidelidade.dc.html",
+  "PainelNotificacoes.dc.html",
+  "PainelPromocoes.dc.html",
+  "PainelPromocao.dc.html",
+  "PainelProdutos.dc.html",
+  "PainelProduto.dc.html",
+  "PainelEstoque.dc.html",
+  "PainelEquipe.dc.html",
+  "PainelAtividades.dc.html",
+  "PainelAjustes.dc.html",
+  "PainelEntrar.dc.html",
+  "PtEmpty.dc.html",
+  "PtFix.dc.html",
+  "PtPublish.dc.html",
+  "PtInvite.dc.html",
+  "PtOff.dc.html",
+  "PtSend.dc.html",
+  "PtTask.dc.html",
+  "WebHome.dc.html",
+  "WebJoin.dc.html",
+  "WebCard.dc.html",
+  "Arquitetura.dc.html",
+  "Dados.dc.html",
+  "Cobertura.dc.html",
+  "IconeApp.dc.html"
+ ],
+ "pages": [
+  {
+   "id": "cliente",
+   "name": "Cliente"
+  },
+  {
+   "id": "balcao",
+   "name": "Balcão"
+  },
+  {
+   "id": "painel",
+   "name": "Painel"
+  },
+  {
+   "id": "web",
+   "name": "Web"
+  },
+  {
+   "id": "arq",
+   "name": "Arquitetura"
+  },
+  {
+   "id": "sistema",
+   "name": "Componentes"
+  }
+ ],
+ "title": "Roots Café Club"
+}
