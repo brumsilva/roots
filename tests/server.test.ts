@@ -1256,3 +1256,82 @@ describe("team: invites and access (PainelEquipe, InviteAccept, INV-14)", () => 
     );
   });
 });
+
+describe("notifications (PainelNotificacoes, PtSend)", () => {
+  // 12:00 in Dublin, winter: inside sending hours whatever the real clock says.
+  const noon = new Date("2026-12-17T12:00:00Z");
+  const received = async (memberCode: string) =>
+    (
+      await db.query<{ title: string }>(
+        `SELECT n.title FROM customer_notifications n JOIN members m ON m.id = n.member_id
+          WHERE m.member_code = $1 ORDER BY n.created_at`,
+        [memberCode],
+      )
+    ).map((r) => r.title);
+
+  it("sends only to people who said yes, and never more than 2 a week", async () => {
+    const campaigns = await import("../src/server/operations/campaigns");
+    const staffId = await createStaff("manager", "Júlia Moreira");
+    const yes = await createCustomer({ marketingOptIn: true });
+    const no = await createCustomer({ marketingOptIn: false });
+    const base = { body: "Every sandwich earns 2 stamps.", audience: "everyone" as const, channels: ["app" as const] };
+    for (const title of ["One", "Two", "Three"]) {
+      await campaigns.createCampaign({ ...base, title, sendAt: null }, staffId, noon);
+    }
+    assert.deepEqual(await received(yes.memberCode), ["One", "Two"]);
+    assert.deepEqual(await received(no.memberCode), []);
+    const log = await db.queryOne<{ action: string }>(
+      `SELECT action FROM staff_audit WHERE staff_id = $1 AND area = 'messages' ORDER BY created_at DESC LIMIT 1`,
+      [staffId],
+    );
+    assert.match(log!.action, /^Sent “Three” to \d+ (person|people)$/);
+  });
+
+  it("refuses quiet hours and the past, and sends a scheduled one when it is due unless cancelled", async () => {
+    const campaigns = await import("../src/server/operations/campaigns");
+    const staffId = await createStaff("manager");
+    const customer = await createCustomer({ marketingOptIn: true });
+    const base = { body: "From Friday.", audience: "everyone" as const, channels: ["wallet" as const] };
+    await expectDomainError(
+      campaigns.createCampaign({ ...base, title: "Late", sendAt: "2026-12-17T21:30:00Z" }, staffId, noon),
+      "QUIET_HOURS",
+    );
+    await expectDomainError(
+      campaigns.createCampaign({ ...base, title: "Past", sendAt: "2026-12-17T10:00:00Z" }, staffId, noon),
+      "SEND_TIME_PAST",
+    );
+    const later = await campaigns.createCampaign(
+      { ...base, title: "Christmas bowl", sendAt: "2026-12-17T14:00:00Z" },
+      staffId,
+      noon,
+    );
+    const dropped = await campaigns.createCampaign(
+      { ...base, title: "Dropped", sendAt: "2026-12-17T14:00:00Z" },
+      staffId,
+      noon,
+    );
+    assert.equal(later.status, "scheduled");
+    await campaigns.cancelCampaign(dropped.id, staffId);
+    await expectDomainError(campaigns.cancelCampaign(dropped.id, staffId), "CAMPAIGN_ALREADY_SENT");
+    await db.query(`UPDATE campaigns SET send_at = now() - interval '1 minute' WHERE id = ANY($1::uuid[])`, [
+      [later.id, dropped.id],
+    ]);
+    assert.equal(await campaigns.dispatchDueCampaigns(new Date("2026-12-17T22:00:00Z")), 0, "quiet hours wait");
+    assert.ok((await campaigns.dispatchDueCampaigns(noon)) >= 1);
+    const titles = await received(customer.memberCode);
+    assert.ok(titles.includes("Christmas bowl") && !titles.includes("Dropped"));
+    const wallet = await db.queryOne<{ n: number }>(
+      `SELECT count(*)::int AS n FROM wallet_sync_queue q JOIN members m ON m.id = q.member_id WHERE m.member_code = $1`,
+      [customer.memberCode],
+    );
+    assert.equal(wallet?.n, 1, "the Wallet card is queued to show the message");
+  });
+
+  it("turns café time into an instant across summer time", async () => {
+    const campaigns = await import("../src/server/operations/campaigns");
+    assert.equal(campaigns.cafeInstant("2026-12-18", "10:30").toISOString(), "2026-12-18T10:30:00.000Z");
+    assert.equal(campaigns.cafeInstant("2026-07-01", "10:30").toISOString(), "2026-07-01T09:30:00.000Z");
+    assert.equal(campaigns.isQuietHour(new Date("2026-07-01T19:30:00Z")), false);
+    assert.equal(campaigns.isQuietHour(new Date("2026-07-01T20:30:00Z")), true);
+  });
+});

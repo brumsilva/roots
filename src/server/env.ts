@@ -28,6 +28,8 @@ const schema = z.object({
   CAFE_LATITUDE: number,
   CAFE_LONGITUDE: number,
   PUBLIC_BASE_URL: text,
+  // Bearer token for POST /api/jobs/run (a cron that sends scheduled messages and drains the queues).
+  JOBS_SECRET: text,
 
   APPLE_PASS_TYPE_ID: text,
   APPLE_TEAM_ID: text,

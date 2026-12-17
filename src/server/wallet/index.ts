@@ -12,6 +12,8 @@ export type WalletMember = {
   location_opt_in: boolean;
   first_name: string | null;
   programs: ProgramBalance[];
+  /** The latest message sent to the Wallet card in the last 7 days (PainelNotificacoes "Wallet card"). */
+  message?: { id: string; title: string; body: string } | null;
 };
 
 export interface WalletProvider {
@@ -58,13 +60,23 @@ export async function loadWalletMember(memberId: string, db: Db = pool()): Promi
     db,
   );
   if (!row) return null;
-  const member = await buildMember(row, db);
+  const [member, message] = await Promise.all([
+    buildMember(row, db),
+    queryOne<{ id: string; title: string; body: string }>(
+      `SELECT n.id, n.title, n.body FROM customer_notifications n JOIN campaigns c ON c.id = n.campaign_id
+        WHERE n.member_id = $1 AND 'wallet' = ANY (c.channels) AND n.created_at > now() - interval '7 days'
+        ORDER BY n.created_at DESC LIMIT 1`,
+      [memberId],
+      db,
+    ),
+  ]);
   return {
     id: member.id,
     member_code: member.member_code,
     location_opt_in: member.location_opt_in,
     first_name: row.first_name,
     programs: member.programs,
+    message: message ?? null,
   };
 }
 

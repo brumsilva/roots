@@ -307,3 +307,29 @@ export const acceptInviteSchema = z.object({
 });
 
 export const staffAccessSchema = z.object({ active: z.boolean() });
+
+export const campaignSchema = z.object({
+  title: z.string().trim().min(1, "Write a title and a message.").max(40, "Keep the title to 40 characters."),
+  body: z.string().trim().min(1, "Write a title and a message.").max(120, "Keep the message to 120 characters."),
+  audience: z.enum(["everyone", "close", "away", "reward"]),
+  channels: z
+    .array(z.enum(["app", "wallet"]))
+    .min(1, "Pick at least one place to send it.")
+    .max(2)
+    .transform((list) => [...new Set(list)]),
+  /** Café time. Missing: now. */
+  later: z
+    .object({
+      day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a day."),
+      time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Pick a time."),
+    })
+    .nullish()
+    .transform((value) => value ?? null),
+});
+
+export const campaignPatchSchema = z.object({ status: z.literal("cancelled") });
+
+export const automaticSchema = z.object({
+  key: z.enum(["one_to_go", "reward_ready", "missed_you", "birthday"]),
+  enabled: z.boolean(),
+});

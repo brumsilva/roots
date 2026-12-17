@@ -3,6 +3,7 @@ import type { ProgramChange } from "@/lib/types";
 import { apnsConfig, sendApns } from "./apns";
 import { query } from "./db";
 import { env } from "./env";
+import { automaticEnabled } from "./operations/campaigns";
 import { stampPushCopy } from "./push-copy";
 
 /**
@@ -20,6 +21,11 @@ export async function sendStampPush(memberId: string, changes: ProgramChange[]):
     [memberId],
   );
   if (devices.length === 0) return;
+
+  // "One stamp to go" and "Reward ready" ride on this push; their switches live on PainelNotificacoes.
+  const top = changes[0]!;
+  const milestone = top.ready > 0 ? "reward_ready" : top.progress === top.stampsRequired - 1 ? "one_to_go" : null;
+  if (milestone && !(await automaticEnabled(milestone))) return;
 
   const [lastEvent] = await query<{ id: string }>(
     `SELECT id FROM loyalty_events WHERE member_id = $1 ORDER BY created_at DESC, id DESC LIMIT 1`,

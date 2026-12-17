@@ -55,6 +55,15 @@ export async function buildApplePass(member: WalletMember): Promise<Buffer> {
   if (member.first_name) {
     pass.auxiliaryFields.push({ key: "name", label: "MEMBER", value: member.first_name });
   }
+  if (member.message) {
+    // A changed value with changeMessage shows on the lock screen when the pass updates.
+    pass.backFields.push({
+      key: "news",
+      label: member.message.title,
+      value: member.message.body,
+      changeMessage: `${member.message.title}: %@`,
+    });
+  }
   pass.backFields.push(
     {
       key: "how",
