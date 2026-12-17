@@ -56,8 +56,8 @@ export async function recordedToday(staffId: string, db: Db = pool()): Promise<R
 /** The rota (managers). */
 export async function addShift(input: { staffId: string; startsAt: string; endsAt: string; createdBy: string }) {
   return withTransaction(async (tx) => {
-    const person = await queryOne<{ name: string | null }>(
-      `SELECT name FROM staff WHERE id = $1 AND active`,
+    const person = await queryOne<{ who: string }>(
+      `SELECT ${STAFF_SHORT_NAME} AS who FROM staff s WHERE s.id = $1 AND s.active`,
       [input.staffId],
       tx,
     );
@@ -73,10 +73,7 @@ export async function addShift(input: { staffId: string; startsAt: string; endsA
       [input.staffId, location.id, input.startsAt, input.endsAt, input.createdBy],
       tx,
     );
-    await logStaffAction(
-      { staffId: input.createdBy, area: "team", action: `Added a shift for ${person.name ?? "a team member"}` },
-      tx,
-    );
+    await logStaffAction({ staffId: input.createdBy, area: "team", action: `Added a shift for ${person.who}` }, tx);
     return row!;
   });
 }

@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Roots Café Club
 
-## Getting Started
+Loyalty cards and café management for Roots, Drury Street, Dublin.
 
-First, run the development server:
+- **Customers** (`/app`): join, the club card with its QR code, stamps for coffee, bowls and
+  sandwiches, rewards, offers, the menu, notifications and their own data.
+- **Counter** (`/staff/counter`): scan a card, add stamps, redeem rewards, tasks and stock.
+- **Panel** (`/staff`): overview, customers, loyalty rules, notifications, offers, products,
+  stock, team, activity and, for the owner, settings.
+
+Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind v4 with the Bramble
+tokens, and Postgres (Supabase used only as a database).
+
+## Docs
+
+| | |
+|---|---|
+| Technical spec (`INV-`, `API-`, `SEC-`, `UI-`, `AG-` ids) | `docs/spec.md` |
+| Approved design | `design-handoff/` |
+| Plan and every intentional deviation | `docs/implementation-plan.md` |
+| Design system as built | `docs/design-system.md` |
+| Free preview deploy | `docs/deploy-free-preview.md` |
+| Rules for coding agents | `AGENTS.md` |
+
+## Run it locally
+
+Needs Node 24 (`.nvmrc`) and Docker.
 
 ```bash
+npm install
+cp .env.example .env.local     # fill DATABASE_URL, SESSION_SECRET, STAFF_EMAIL, STAFF_PASSWORD
+npm run db:start               # Postgres 17 on port 55422, with the migrations applied
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The first owner is created the first time `STAFF_EMAIL` signs in at `/staff/login`. Invite the
+rest of the team from Team.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Checks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run lint
+npm run typecheck
+npm run format:check
+npm test          # node:test on a throwaway database per run
+npm run test:e2e  # Playwright + axe against a production build on its own database
+npm run build
+```
 
-## Learn More
+CI runs all of them on every pull request (`.github/workflows/ci.yml`).
 
-To learn more about Next.js, take a look at the following resources:
+## Things that need accounts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Apple Wallet, Google Wallet, iPhone push and email are built but stay off until their keys are
+set (`.env.example`). Without them nothing is sent and nothing breaks: the work waits in its queue.

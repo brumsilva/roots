@@ -5,7 +5,7 @@ import { AUDIENCE_LABEL, MessagesScreen, type SentRow } from "@/components/staff
 import { PanelHeader } from "@/components/staff/panel-header";
 import { clock, dublinDay, time24 } from "@/lib/format";
 import { scheduleJobs } from "@/server/message-effects";
-import { automaticMessages, isQuietHour, listCampaigns, reachAll } from "@/server/operations/campaigns";
+import { automaticMessages, isQuietHour, listCampaigns, messageLimits, reachAll } from "@/server/operations/campaigns";
 import { requireManagerPage } from "@/server/session";
 
 export const metadata: Metadata = { title: "Notifications", robots: { index: false } };
@@ -21,7 +21,12 @@ async function Messages() {
   await requireManagerPage();
   scheduleJobs();
   const now = new Date();
-  const [reach, campaigns, automatic] = await Promise.all([reachAll(), listCampaigns(), automaticMessages()]);
+  const [reach, campaigns, automatic, limits] = await Promise.all([
+    reachAll(),
+    listCampaigns(),
+    automaticMessages(),
+    messageLimits(),
+  ]);
   const today = dublinDay(now);
   const sent: SentRow[] = campaigns.map((c) => {
     const audience = c.audience === "everyone" ? "Everyone" : AUDIENCE_LABEL[c.audience];
@@ -49,7 +54,8 @@ async function Messages() {
         sent={sent}
         automatic={automatic}
         clockNow={time24(now)}
-        quietNow={isQuietHour(now)}
+        quietNow={isQuietHour(now, limits)}
+        limits={limits}
         tomorrow={dublinDay(new Date(now.getTime() + 86_400_000))}
       />
     </>

@@ -1,4 +1,5 @@
 import "server-only";
+import { quietAt } from "@/lib/messages";
 import { DomainError } from "../api-errors";
 import { apnsConfig, sendApns } from "../apns";
 import { type Db, type Tx, pool, query, queryOne, withTransaction } from "../db";
@@ -8,14 +9,28 @@ import { enqueueWalletSync } from "../wallet-queue";
 import { logStaffAction } from "./team-log";
 
 // PainelNotificacoes and PtSend. Marketing goes only to people who said yes, at most
-// WEEKLY_LIMIT a week each, never in quiet hours (9pm to 8am, café time). Push leaves through
+// the weekly limit each, never in quiet hours (both set on PainelAjustes, café time). Push leaves through
 // push_queue after the response; the Wallet card shows the message on its next update.
 
 export const AUDIENCES = ["everyone", "close", "away", "reward"] as const;
 export type Audience = (typeof AUDIENCES)[number];
 export const AUTOMATIC = ["one_to_go", "reward_ready", "missed_you", "birthday"] as const;
 export type Automatic = (typeof AUTOMATIC)[number];
-export const WEEKLY_LIMIT = 2;
+/** Read from app_settings in SQL, so a change on Settings applies to the next message. */
+const WEEKLY_LIMIT = "(SELECT weekly_message_limit FROM app_settings)";
+
+export type MessageLimits = { weekly: number; quietFrom: string; quietUntil: string };
+export const DEFAULT_LIMITS: MessageLimits = { weekly: 2, quietFrom: "21:00", quietUntil: "08:00" };
+
+export async function messageLimits(db: Db = pool()): Promise<MessageLimits> {
+  const row = await queryOne<MessageLimits>(
+    `SELECT weekly_message_limit AS weekly, to_char(quiet_from, 'HH24:MI') AS "quietFrom",
+            to_char(quiet_until, 'HH24:MI') AS "quietUntil" FROM app_settings`,
+    [],
+    db,
+  );
+  return row ?? DEFAULT_LIMITS;
+}
 
 /** Cards for programs, with the member's balance and goal. */
 const CARDS = `SELECT p.id, SUM(e.stamps_delta) AS balance, ${effectiveGoalSql("m.id", "p")} AS goal
@@ -68,12 +83,21 @@ export function cafeInstant(day: string, time: string): Date {
   return new Date(naive - offsetAt(first));
 }
 
-/** Café-time hour of an instant. Quiet hours are 21:00 to 08:00. */
-export function isQuietHour(at: Date): boolean {
-  const hour = Number(
-    new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: env().CAFE_TIME_ZONE }).format(at),
-  );
-  return hour < 8 || hour >= 21;
+/** Inside quiet hours, in café time. Quiet hours may cross midnight (21:00 to 08:00). */
+export function isQuietHour(
+  at: Date,
+  limits: Pick<MessageLimits, "quietFrom" | "quietUntil"> = DEFAULT_LIMITS,
+): boolean {
+  const [hour, minute] = new Intl.DateTimeFormat("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZone: env().CAFE_TIME_ZONE,
+  })
+    .format(at)
+    .split(":")
+    .map(Number);
+  return quietAt(hour! * 60 + minute!, limits);
 }
 
 type CampaignRow = {
@@ -130,7 +154,7 @@ export async function createCampaign(
   now = new Date(),
 ): Promise<{ id: string; status: "sent" | "scheduled"; reach: number }> {
   const sendAt = input.sendAt ? new Date(input.sendAt) : now;
-  if (isQuietHour(sendAt)) throw new DomainError("QUIET_HOURS");
+  if (isQuietHour(sendAt, await messageLimits())) throw new DomainError("QUIET_HOURS");
   if (input.sendAt && sendAt.getTime() < now.getTime() - 60_000) throw new DomainError("SEND_TIME_PAST");
   return withTransaction(async (tx) => {
     const row = await queryOne<CampaignRow>(
@@ -163,7 +187,7 @@ export async function createCampaign(
 
 /** Scheduled ones whose time has come. Never in quiet hours: a late one waits until 8am. */
 export async function dispatchDueCampaigns(now = new Date()): Promise<number> {
-  if (isQuietHour(now)) return 0;
+  if (isQuietHour(now, await messageLimits())) return 0;
   let sent = 0;
   for (;;) {
     const done = await withTransaction(async (tx) => {
@@ -354,4 +378,18 @@ export async function processPushQueue(limit = 50): Promise<number> {
     }
   }
   return jobs.length;
+}
+
+export type CustomerMessage = { id: string; title: string; body: string; created_at: string };
+
+/** Avisos: what was sent to this account in the last 30 days, newest first (ownership by account). */
+export async function customerMessages(accountId: string, db: Db = pool()): Promise<CustomerMessage[]> {
+  return query<CustomerMessage>(
+    `SELECT n.id, n.title, n.body, n.created_at FROM customer_notifications n
+       JOIN members m ON m.id = n.member_id AND m.account_id = $1 AND m.closed_at IS NULL
+      WHERE n.created_at > now() - interval '30 days'
+      ORDER BY n.created_at DESC LIMIT 20`,
+    [accountId],
+    db,
+  );
 }

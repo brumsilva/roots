@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Button, Chip } from "@/components/ui/bramble";
 import { ApiError, NO_ANSWER, api } from "@/lib/api-client";
+import { limitsText, quietAtTime, quietError } from "@/lib/messages";
 
 type Audience = "everyone" | "close" | "away" | "reward";
 type Channel = "app" | "wallet";
@@ -48,6 +49,7 @@ export function MessagesScreen(props: {
   automatic: { key: AutoKey; enabled: boolean; reach: number | null }[];
   clockNow: string;
   quietNow: boolean;
+  limits: { weekly: number; quietFrom: string; quietUntil: string };
   tomorrow: string;
 }) {
   const router = useRouter();
@@ -80,14 +82,13 @@ export function MessagesScreen(props: {
       setDone("");
       setFailure(null);
     };
-  const hour = Number(time.slice(0, 2));
-  const quiet = later ? hour < 8 || hour >= 21 : props.quietNow;
+  const quiet = later ? quietAtTime(time, props.limits) : props.quietNow;
   const empty = !title.trim() || !body.trim();
   const reach = channels.length ? props.reach[audience] : 0;
   const error = quiet
     ? later
-      ? "Pick a time between 8am and 9pm."
-      : "Nothing goes out between 9pm and 8am. Pick Later."
+      ? quietError(props.limits)
+      : "It’s quiet hours now. Pick Later."
     : !channels.length
       ? "Pick at least one place to send it."
       : empty
@@ -273,8 +274,8 @@ export function MessagesScreen(props: {
               <span className="tt num">{plural(reach)}</span> can get this
             </p>
             <p className="sm mu" style={{ marginTop: "6px" }}>
-              Only people who asked for offers. Nobody gets more than 2 a week, or anything between 9pm and 8am.
-              Delivery depends on each phone.
+              Only people who asked for offers. {limitsText(props.limits.weekly, props.limits)} Delivery depends on each
+              phone.
             </p>
           </div>
         </section>

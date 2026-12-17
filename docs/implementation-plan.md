@@ -30,6 +30,34 @@ Este arquivo de plano vai para `docs/spec.md` (cópia da spec) e para `docs/impl
 
 ---
 
+## Desvios do design handoff e da execução (fases 6 a 9)
+
+O handoff vence em visual e texto; a spec vence em contrato de API, dados e regras. Onde os dois não cabiam juntos, ou onde construir tudo dependeria de terceiros, o desvio fica registrado aqui.
+
+| # | Handoff ou plano | Como ficou | Motivo |
+|---|---|---|---|
+| H1 | Rotas sugeridas em `02-telas.md` (`/staff/messages`, `/staff/team`…) | Grupos `(counter)` e `(panel)` em `src/app/staff`, com os mesmos caminhos públicos | Layouts diferentes para balcão e painel sem mudar URLs. |
+| H2 | Porta 55322 do Postgres local | 55422 | A 55322 já é usada por outro projeto nesta máquina. |
+| H3 | Textos da spec §6.4 | Textos do handoff, em en-IE | Decisão do usuário: o handoff vence em copy. |
+| H4 | `PushAsk` no web | Não existe no web | Só o app iOS recebe push; no web não há o que pedir. |
+| H5 | E-mail editável em "Your details" | Só leitura | Trocar e-mail exige confirmação por link e o provedor de e-mail ainda não foi escolhido. |
+| H6 | Exportar dados por e-mail | "Download a copy" baixa o JSON na hora (INV-12) | Sem provedor de e-mail; o arquivo é o mesmo. |
+| H7 | Entrar com Apple e Google | Código pronto e escondido | Precisa das chaves das contas de desenvolvedor. |
+| H8 | "Forgot password" para a equipe | "Ask a manager" | Equipe não tem reset por e-mail; o manager reenvia o convite. |
+| H9 | Receitas descontam estoque a cada venda | Receitas só marcam o produto como esgotado quando um item contado chega a 0 | Descontar por venda exigiria registrar o produto em cada compra, e a API de compra só tem programas (AG-06). |
+| H10 | Fotos enviadas pelo painel | Seletor das fotos em `public/photos` | Sem storage de arquivos; nada de upload. |
+| H11 | Ofertas com datas de início e fim e públicos | Dias da semana, horário e limite diário; público "Everyone" | O handoff só desenha o formulário semanal. |
+| H12 | Coluna "Doing" em Activity | Só "To do" e "Done today" | Tarefas não têm estado intermediário no modelo. |
+| H13 | Cor do cartão fixa por programa | `loyalty_programs.color` escolhe a paleta do cartão do cliente | O dono muda a cor no painel Loyalty. |
+| H14 | "Add a location" em Settings | Uma loja só; a lista aparece sem o botão | Multi-loja está na §12 da spec, fora do escopo. |
+| H15 | Mensagens de "One stamp to go" e "Reward ready" separadas | Os interruptores ligam e desligam o push de selo que já leva essa notícia | Evita dois pushes para a mesma compra. |
+| H16 | "Happy birthday" | Interruptor desligado e bloqueado | O cadastro não pede data de nascimento. |
+| H17 | "He’s signed out…" em PtOff | "They’re signed out…" | Não se presume o gênero de ninguém. |
+| H18 | Envio agendado na hora exata | `POST /api/jobs/run` (Bearer `JOBS_SECRET`) para um cron, e o painel roda o que estiver vencido ao abrir | Sem cron no plano grátis do Render. |
+| H19 | Escala sem forma de criar turnos | "Add a shift" em Team (`POST /api/staff/shifts`, managers); editar ou apagar um turno ainda não existe | O handoff só desenha a leitura da escala. |
+
+---
+
 ## Arquitetura e estrutura
 
 ```
