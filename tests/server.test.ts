@@ -1401,3 +1401,36 @@ describe("customer messages (Avisos)", () => {
     assert.deepEqual(await campaigns.customerMessages(theirs.accountId), []);
   });
 });
+
+describe("shifts (PainelEquipe, Add a shift)", () => {
+  it("stores café time and shows it back the same, for active people only", async () => {
+    const shifts = await import("../src/server/operations/shifts");
+    const team = await import("../src/server/operations/team");
+    const campaigns = await import("../src/server/operations/campaigns");
+    const managerId = await createStaff("manager");
+    const baristaId = await createStaff("barista", "Ciara Brennan");
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Dublin" }).format(new Date());
+    await shifts.addShift({
+      staffId: baristaId,
+      startsAt: campaigns.cafeInstant(today, "13:00").toISOString(),
+      endsAt: campaigns.cafeInstant(today, "17:00").toISOString(),
+      createdBy: managerId,
+    });
+    const mine = (await team.shiftsToday()).find((s) => s.staffId === baristaId);
+    assert.deepEqual(mine && { who: mine.who, starts: mine.starts, ends: mine.ends }, {
+      who: "Ciara B.",
+      starts: "13:00",
+      ends: "17:00",
+    });
+    await db.query(`UPDATE staff SET active = false WHERE id = $1`, [baristaId]);
+    await expectDomainError(
+      shifts.addShift({
+        staffId: baristaId,
+        startsAt: campaigns.cafeInstant(today, "09:00").toISOString(),
+        endsAt: campaigns.cafeInstant(today, "12:00").toISOString(),
+        createdBy: managerId,
+      }),
+      "STAFF_NOT_FOUND",
+    );
+  });
+});

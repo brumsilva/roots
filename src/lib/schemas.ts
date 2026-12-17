@@ -349,3 +349,13 @@ export const settingsSchema = z
     quietUntil: hhmm,
   })
   .refine((v) => v.closesAt > v.opensAt, { message: "Closing must be after opening.", path: ["closesAt"] });
+
+/** "Add a shift" on PainelEquipe. Café time; the server turns it into instants. */
+export const shiftSchema = z
+  .object({
+    staffId: z.uuid({ message: "Pick someone." }),
+    day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a day."),
+    starts: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Pick a time."),
+    ends: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Pick a time."),
+  })
+  .refine((v) => v.ends > v.starts, { message: "The shift must end after it starts.", path: ["ends"] });

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { AddShift } from "@/components/staff/add-shift";
 import { type TeamRow, TeamScreen } from "@/components/staff/team-screen";
 import { dublinDay, shortDate } from "@/lib/format";
 import { hoursText } from "@/lib/offers";
@@ -130,6 +131,12 @@ async function Team() {
               ))}
               <p className="sm mu">{aloneText(shifts, location.opensAt, location.closesAt)}</p>
             </div>
+            <AddShift
+              people={active.map((m) => ({ id: m.id, who: m.who }))}
+              today={today}
+              opensAt={location.opensAt}
+              closesAt={location.closesAt}
+            />
           </section>
         }
       />
