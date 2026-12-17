@@ -1185,3 +1185,74 @@ describe("stock panel and activity log (PainelEstoque, PainelAtividades)", () =>
     );
   });
 });
+
+describe("team: invites and access (PainelEquipe, InviteAccept, INV-14)", () => {
+  const tokenFrom = async (email: string) => {
+    const row = await db.queryOne<{ url: string }>(
+      `SELECT payload->>'url' AS url FROM email_queue WHERE recipient = $1 ORDER BY created_at DESC LIMIT 1`,
+      [email],
+    );
+    assert.ok(row);
+    return row.url.split("/").at(-1)!;
+  };
+
+  it("sends one working link by email, and only the newest invite works", async () => {
+    const team = await import("../src/server/operations/team");
+    const managerId = await createStaff("manager", "Júlia Moreira");
+    const email = `noor-${unique()}@roots.ie`;
+    await team.inviteStaff({ email, role: "barista", invitedBy: managerId, origin: "http://localhost" });
+    const old = await tokenFrom(email);
+    await team.inviteStaff({ email, role: "manager", invitedBy: managerId, origin: "http://localhost" });
+    const token = await tokenFrom(email);
+    assert.equal(await team.peekInvite(old), null);
+    assert.deepEqual(await team.peekInvite(token), { role: "manager", inviter: "Júlia", location: "Drury Street" });
+    const stored = await db.queryOne<{ n: number }>(
+      `SELECT count(*)::int AS n FROM staff_invites WHERE token_hash = $1`,
+      [token],
+    );
+    assert.equal(stored?.n, 0, "only the hash of the token is stored");
+
+    const staff = await team.acceptInvite({ token, name: "Noor Ahmed", password: "noor-password" });
+    assert.equal(staff.role, "manager");
+    await expectDomainError(team.acceptInvite({ token, name: "Noor", password: "noor-password" }), "INVITE_EXPIRED");
+    await expectDomainError(
+      team.inviteStaff({ email, role: "barista", invitedBy: managerId, origin: "http://localhost" }),
+      "ALREADY_ON_TEAM",
+    );
+  });
+
+  it("signs someone out when their access is turned off, and keeps owners safe", async () => {
+    const team = await import("../src/server/operations/team");
+    const ownerId = await createStaff("owner");
+    const managerId = await createStaff("manager", "Júlia Moreira");
+    const baristaId = await createStaff("barista", "Davi Oliveira");
+    const manager = { id: managerId, role: "manager" as const };
+    const owner = { id: ownerId, role: "owner" as const };
+
+    await team.setStaffAccess({ staffId: baristaId, active: false, actor: manager });
+    const off = await db.queryOne<{ active: boolean; signed_out: boolean }>(
+      `SELECT active, sessions_valid_after > now() - interval '1 minute' AS signed_out FROM staff WHERE id = $1`,
+      [baristaId],
+    );
+    assert.deepEqual(off, { active: false, signed_out: true });
+    await expectDomainError(
+      team.setStaffAccess({ staffId: ownerId, active: false, actor: manager }),
+      "CANT_CHANGE_OWNER",
+    );
+    await expectDomainError(
+      team.setStaffAccess({ staffId: managerId, active: false, actor: manager }),
+      "CANT_CHANGE_SELF",
+    );
+
+    // Every other owner off: the last one can't be turned off by anyone.
+    await db.query(`UPDATE staff SET active = false WHERE role = 'owner' AND id <> $1`, [ownerId]);
+    const secondId = await createStaff("owner");
+    await team.setStaffAccess({ staffId: secondId, active: false, actor: owner });
+    await db.query(`UPDATE staff SET active = true WHERE id = $1`, [secondId]);
+    await team.setStaffAccess({ staffId: ownerId, active: false, actor: { id: secondId, role: "owner" } });
+    await expectDomainError(
+      team.setStaffAccess({ staffId: secondId, active: false, actor: { id: ownerId, role: "owner" } }),
+      "LAST_OWNER",
+    );
+  });
+});

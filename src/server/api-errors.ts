@@ -48,6 +48,11 @@ export const DOMAIN_ERRORS = {
     status: 404,
     message: "That item isn’t on the stock list any more. Refresh and count again.",
   },
+  ALREADY_ON_TEAM: { status: 409, message: "They’re already on the team.", field: "email" },
+  INVITE_EXPIRED: { status: 410, message: "Invites last 7 days. Ask your manager to send a new one." },
+  CANT_CHANGE_SELF: { status: 409, message: "You can’t turn off your own access." },
+  CANT_CHANGE_OWNER: { status: 403, message: "Only an owner can change an owner’s access." },
+  LAST_OWNER: { status: 409, message: "The café needs at least one owner." },
   RESET_LINK_EXPIRED: {
     status: 410,
     message: "Links work once, for 30 minutes. Ask for a new one and use the latest email.",

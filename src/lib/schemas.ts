@@ -294,3 +294,16 @@ export const stockOrderSchema = z.object({
     .min(1, "Nothing to order.")
     .max(100),
 });
+
+export const staffInviteSchema = z.object({
+  email: emailSchema,
+  role: z.enum(["barista", "manager"], { message: "Pick a role." }),
+});
+
+export const acceptInviteSchema = z.object({
+  token: resetTokenSchema,
+  name: z.string({ message: "Add your name." }).trim().min(1, "Add your name.").max(60, "Keep it under 60 characters."),
+  password: newPasswordSchema,
+});
+
+export const staffAccessSchema = z.object({ active: z.boolean() });
