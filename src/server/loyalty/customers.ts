@@ -5,7 +5,7 @@ import { type Db, pool, query, queryOne } from "../db";
 import { env } from "../env";
 import { memberHistory } from "./history";
 import { MEMBER_COLUMNS, type MemberRow, buildMember, programBalances, rawBalances } from "./members";
-import { listActivePrograms } from "./programs";
+import { effectiveGoalSql, listActivePrograms } from "./programs";
 
 // A visit is a day with at least one purchase, in the café's time zone.
 const FILTERS: Record<CustomerFilter, string> = {
@@ -17,7 +17,8 @@ const FILTERS: Record<CustomerFilter, string> = {
               JOIN loyalty_programs p ON p.id = e.program_id AND p.active
              WHERE e.member_id = s.id
              GROUP BY p.id, p.stamps_required
-            HAVING GREATEST(SUM(e.stamps_delta), 0) % p.stamps_required = p.stamps_required - 1)`,
+            HAVING GREATEST(SUM(e.stamps_delta), 0) % ${effectiveGoalSql("s.id", "p")}
+                   = ${effectiveGoalSql("s.id", "p")} - 1)`,
   away: "s.last_visit < now() - interval '30 days'",
 };
 

@@ -1,5 +1,5 @@
 import type { MarkName } from "@/components/brand/mark";
-import type { ProgramBalance } from "./types";
+import type { ProgramBalance, ProgramColor } from "./types";
 
 // One colour per card (01-design-system.md): coffee blush, bowls berry, sandwiches peach;
 // a ready reward is terracotta.
@@ -61,8 +61,16 @@ const LOOKS: Record<string, ProgramLook> = {
   },
 };
 
-export function lookFor(program: Pick<ProgramBalance, "id" | "itemName">): ProgramLook {
-  return LOOKS[program.id] ?? { ...LOOKS.coffee!, word: program.itemName };
+/** The three card colours an owner can pick (PainelFidelidade "Card colour"). */
+export const PALETTES: Record<ProgramColor, Pick<ProgramLook, "field" | "text" | "mascotColor" | "tone">> = {
+  berry: { field: "var(--berry-print)", text: "var(--surface)", mascotColor: "var(--peach)", tone: "escuro" },
+  peach: { field: "var(--peach)", text: "var(--on-accent)", mascotColor: "var(--surface)", tone: "claro" },
+  blush: { field: "var(--blush)", text: "var(--on-accent)", mascotColor: "var(--terracotta)", tone: "claro" },
+};
+
+export function lookFor(program: Pick<ProgramBalance, "id" | "itemName" | "color">): ProgramLook {
+  const base = LOOKS[program.id] ?? { ...LOOKS.coffee!, word: program.itemName };
+  return program.color ? { ...base, ...PALETTES[program.color] } : base;
 }
 
 /** "1 regular coffee, free" → "coffee"; "1 small açaí, free" → "açaí". */

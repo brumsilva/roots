@@ -899,3 +899,66 @@ describe("team log (PainelAtividades)", () => {
     assert.ok(!JSON.stringify(entries).includes("@example.ie"));
   });
 });
+
+describe("loyalty rule versions (PainelFidelidade, PtPublish)", () => {
+  it("lets started cards finish with the old rule and moves them to the new one at redemption", async () => {
+    const ownerId = await createStaff("owner", "Bruno Silva");
+    const baristaId = await createStaff();
+    const started = await createCustomer();
+    const fresh = await createCustomer();
+    await loyalty.recordPurchase({ code: started.memberCode, items: { sandwich: 5 }, staffId: baristaId });
+
+    const rule = await loyalty.publishProgramRule(
+      "sandwich",
+      {
+        name: "Sandwich club",
+        reward: "1 small açaí",
+        stampsRequired: 8,
+        color: "peach",
+        avgPriceCents: 1200,
+        rewardPriceCents: 690,
+      },
+      ownerId,
+    );
+    assert.equal(rule.stampsRequired, 8);
+    assert.equal(rule.publishedBy, "Bruno");
+
+    const sandwich = async (code: string) =>
+      (await loyalty.buildMember((await loyalty.findOpenMemberByCode(code))!)).programs.find(
+        (p) => p.id === "sandwich",
+      )!;
+    // Started under 6: still 6. A new card: 8.
+    assert.equal((await sandwich(started.memberCode)).stampsRequired, 6);
+    assert.equal((await sandwich(fresh.memberCode)).stampsRequired, 8);
+
+    // One more stamp fills the old card; redeeming takes 6, and the next card is on the new rule.
+    await loyalty.recordPurchase({ code: started.memberCode, items: { sandwich: 2 }, staffId: baristaId });
+    assert.equal((await sandwich(started.memberCode)).ready, 1);
+    const redeemed = await loyalty.recordRedemption({
+      code: started.memberCode,
+      program: "sandwich",
+      staffId: baristaId,
+    });
+    assert.equal(redeemed.result.balance, 1);
+    assert.equal(redeemed.result.program.stampsRequired, 8);
+    assert.equal((await sandwich(started.memberCode)).progress, 1);
+
+    const versions = await db.query(`SELECT 1 FROM program_versions WHERE program_id = 'sandwich'`);
+    assert.equal(versions.length, 2);
+    await assert.rejects(db.query(`UPDATE program_versions SET stamps_required = 1`), /append-only/);
+
+    // Put the starting rule back for the other tests.
+    await loyalty.publishProgramRule(
+      "sandwich",
+      {
+        name: "Sandwiches",
+        reward: "1 small açaí",
+        stampsRequired: 6,
+        color: "peach",
+        avgPriceCents: 1200,
+        rewardPriceCents: 690,
+      },
+      ownerId,
+    );
+  });
+});

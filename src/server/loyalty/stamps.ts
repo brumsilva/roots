@@ -2,9 +2,16 @@ import "server-only";
 import { cardFilled, toProgramBalance } from "@/lib/card-math";
 import type { AdjustResult, ProgramBalance, ProgramChange, PurchaseResult, RedeemResult } from "@/lib/types";
 import { DomainError } from "../api-errors";
-import { queryOne, withTransaction } from "../db";
+import { query, queryOne, withTransaction } from "../db";
 import { logStaffAction } from "../operations/team-log";
-import { type MemberRow, type RawBalance, lockMemberByCode, programBalances, rawBalances } from "./members";
+import {
+  type MemberRow,
+  type RawBalance,
+  effectiveProgram,
+  lockMemberByCode,
+  programBalances,
+  rawBalances,
+} from "./members";
 import { DEFAULT_PROGRAM, listActivePrograms, requireProgram } from "./programs";
 import { writeStampEvents } from "./record-events";
 
@@ -89,8 +96,10 @@ export async function recordRedemption(
 ): Promise<StampOutcome<RedeemResult>> {
   return withTransaction(async (tx) => {
     const programs = await listActivePrograms(tx);
-    const program = requireProgram(programs, input.program ?? DEFAULT_PROGRAM);
+    const current = requireProgram(programs, input.program ?? DEFAULT_PROGRAM);
     const member = await lockMemberByCode(tx, input.code);
+    // A card started under an older rule finishes with it (program_versions).
+    const program = effectiveProgram(current, (await rawBalances([member.id], tx)).get(member.id)?.get(current.id));
 
     const { replayed } = await writeStampEvents(
       tx,
@@ -114,13 +123,18 @@ export async function recordRedemption(
       },
     );
 
+    // The next card follows the current rule.
+    if (!replayed) {
+      await query(`DELETE FROM member_programs WHERE member_id = $1 AND program_id = $2`, [member.id, program.id], tx);
+    }
+
     const balances = programBalances(programs, (await rawBalances([member.id], tx)).get(member.id));
-    const current = balances.find((balance) => balance.id === program.id) ?? toProgramBalance(program, 0, 0);
+    const after = balances.find((balance) => balance.id === program.id) ?? toProgramBalance(current, 0, 0);
     const result: RedeemResult = {
       programs: balances,
-      program: current,
-      balance: current.balance,
-      rewardStamps: current.stampsRequired,
+      program: after,
+      balance: after.balance,
+      rewardStamps: after.stampsRequired,
       message: `Reward given: ${program.reward}.`,
     };
     return { result, member, replayed, programs: balances };

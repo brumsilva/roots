@@ -10,12 +10,28 @@ export type LoyaltyEventType = "purchase" | "redemption" | "adjustment";
 export const GENDERS = ["female", "male", "non_binary", "prefer_not_to_say", "self_described"] as const;
 export type Gender = (typeof GENDERS)[number];
 
+export const PROGRAM_COLORS = ["berry", "peach", "blush"] as const;
+export type ProgramColor = (typeof PROGRAM_COLORS)[number];
+
 export type Program = {
   id: string;
   name: string;
   itemName: string;
   reward: string;
   stampsRequired: number;
+  /** The card colour the owner picked on PainelFidelidade (added, AG-06). */
+  color?: ProgramColor;
+};
+
+/** PainelFidelidade: the current rule plus what the editor needs. */
+export type ProgramRule = Program & {
+  color: ProgramColor;
+  avgPriceCents: number | null;
+  rewardPriceCents: number | null;
+  /** Customers with a card started on this program right now. */
+  started: number;
+  publishedAt: string;
+  publishedBy: string | null;
 };
 
 export type ProgramBalance = Program & {

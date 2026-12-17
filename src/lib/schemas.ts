@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { phoneSchema } from "./phone";
-import { ALLERGENS, CUSTOMER_FILTERS, GENDERS } from "./types";
+import { ALLERGENS, CUSTOMER_FILTERS, GENDERS, PROGRAM_COLORS } from "./types";
 
 // Request schemas shared by the API (server) and forms (client). Messages are en-IE and actionable.
 
@@ -224,4 +224,20 @@ export const stockDeliverySchema = z.object({
     .max(100)
     .refine((list) => new Set(list.map((c) => c.itemId)).size === list.length, "Each item once."),
   note: z.enum(["supplier", "next", "extra"]).nullish(),
+});
+
+const cents = z.number().int().min(1, "Enter a price above zero.").max(100000).nullable();
+
+/** PainelFidelidade, PtPublish. */
+export const programRuleSchema = z.object({
+  name: z.string().trim().min(1, "Add a name for the card.").max(40, "Keep the name under 41 characters."),
+  reward: z.string().trim().min(1, "Say what the reward is.").max(60, "Keep the reward under 61 characters."),
+  stampsRequired: z
+    .number()
+    .int("Use whole stamps.")
+    .min(2, "A card needs at least 2 stamps.")
+    .max(30, "Keep it to 30 stamps or fewer."),
+  color: z.enum(PROGRAM_COLORS, { message: "Pick a colour." }),
+  avgPriceCents: cents,
+  rewardPriceCents: cents,
 });

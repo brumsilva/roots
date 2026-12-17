@@ -3,7 +3,7 @@ import type { Dashboard, DashboardEvent } from "@/lib/types";
 import { type Db, pool, query, queryOne } from "../db";
 import { env } from "../env";
 import { STAFF_FIRST_NAME } from "./history";
-import { listActivePrograms } from "./programs";
+import { effectiveGoalSql, listActivePrograms } from "./programs";
 
 /** API-S7. "Today" is the café's day (CAFE_TIME_ZONE), not the server's. */
 export async function staffDashboard(db: Db = pool()): Promise<Dashboard> {
@@ -29,7 +29,7 @@ export async function staffDashboard(db: Db = pool()): Promise<Dashboard> {
                JOIN loyalty_programs p ON p.id = e.program_id AND p.active
                JOIN members m ON m.id = e.member_id AND m.closed_at IS NULL
               GROUP BY e.member_id, p.id, p.stamps_required
-             HAVING SUM(e.stamps_delta) >= p.stamps_required
+             HAVING SUM(e.stamps_delta) >= ${effectiveGoalSql("e.member_id", "p")}
            ) ready)::int AS "rewardsReady",
          (SELECT COUNT(*) FROM loyalty_events
            WHERE event_type = 'redemption' AND created_at > now() - interval '30 days')::int AS "rewardsLast30Days"`,

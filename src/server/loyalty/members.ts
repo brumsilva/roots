@@ -22,7 +22,8 @@ export const MEMBER_COLUMNS =
 /** SEC-06: 24 random bytes in base64url. Unpredictable, and also the Apple pass token. */
 export const newMemberCode = () => randomBytes(24).toString("base64url");
 
-export type RawBalance = { balance: number; redeemed: number };
+/** `pinned` is set when the card was started under an older rule (program_versions). */
+export type RawBalance = { balance: number; redeemed: number; pinned?: { stampsRequired: number; reward: string } };
 /** memberId → programId → raw sums from the ledger. */
 export type RawBalances = Map<string, Map<string, RawBalance>>;
 
@@ -30,27 +31,51 @@ export type RawBalances = Map<string, Map<string, RawBalance>>;
 export async function rawBalances(memberIds: string[], db: Db = pool()): Promise<RawBalances> {
   const result: RawBalances = new Map(memberIds.map((id) => [id, new Map()]));
   if (memberIds.length === 0) return result;
-  const rows = await query<{ member_id: string; program_id: string } & RawBalance>(
-    `SELECT member_id, program_id,
-            COALESCE(SUM(stamps_delta), 0)::int AS balance,
-            COUNT(*) FILTER (WHERE event_type = 'redemption')::int AS redeemed
-       FROM loyalty_events
-      WHERE member_id = ANY($1::uuid[])
-      GROUP BY member_id, program_id`,
+  const rows = await query<{
+    member_id: string;
+    program_id: string;
+    balance: number;
+    redeemed: number;
+    pinned_goal: number | null;
+    pinned_reward: string | null;
+  }>(
+    `SELECT e.member_id, e.program_id,
+            COALESCE(SUM(e.stamps_delta), 0)::int AS balance,
+            COUNT(*) FILTER (WHERE e.event_type = 'redemption')::int AS redeemed,
+            pin.stamps_required AS pinned_goal, pin.reward AS pinned_reward
+       FROM loyalty_events e
+       LEFT JOIN LATERAL (
+         SELECT v.stamps_required, v.reward
+           FROM member_programs mp JOIN program_versions v ON v.id = mp.version_id
+          WHERE mp.member_id = e.member_id AND mp.program_id = e.program_id
+       ) pin ON true
+      WHERE e.member_id = ANY($1::uuid[])
+      GROUP BY e.member_id, e.program_id, pin.stamps_required, pin.reward`,
     [memberIds],
     db,
   );
   for (const row of rows) {
-    result.get(row.member_id)?.set(row.program_id, { balance: row.balance, redeemed: row.redeemed });
+    result.get(row.member_id)?.set(row.program_id, {
+      balance: row.balance,
+      redeemed: row.redeemed,
+      ...(row.pinned_goal !== null && { pinned: { stampsRequired: row.pinned_goal, reward: row.pinned_reward ?? "" } }),
+    });
   }
   return result;
+}
+
+/** The rule this member's current card runs on: the pinned older version, or the current one. */
+export function effectiveProgram(program: Program, sums: RawBalance | undefined): Program {
+  return sums?.pinned
+    ? { ...program, stampsRequired: sums.pinned.stampsRequired, reward: sums.pinned.reward }
+    : program;
 }
 
 /** Active programs in order, with zero for programs the member never used. */
 export function programBalances(programs: Program[], raw: Map<string, RawBalance> | undefined): ProgramBalance[] {
   return programs.map((program) => {
     const sums = raw?.get(program.id);
-    return toProgramBalance(program, sums?.balance ?? 0, sums?.redeemed ?? 0);
+    return toProgramBalance(effectiveProgram(program, sums), sums?.balance ?? 0, sums?.redeemed ?? 0);
   });
 }
 
