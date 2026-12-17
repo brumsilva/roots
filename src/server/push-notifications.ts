@@ -1,0 +1,56 @@
+import "server-only";
+import type { ProgramChange } from "@/lib/types";
+import { apnsConfig, sendApns } from "./apns";
+import { query } from "./db";
+import { env } from "./env";
+import { stampPushCopy } from "./push-copy";
+
+/**
+ * Stamp push for the iOS app (spec §4.4). Sent only when APNs is configured and the card
+ * has device tokens. Tokens APNs reports as gone (410) are deleted.
+ */
+export async function sendStampPush(memberId: string, changes: ProgramChange[]): Promise<void> {
+  const bundleId = env().IOS_BUNDLE_ID;
+  if (!apnsConfig() || !bundleId || changes.length === 0) return;
+
+  const devices = await query<{ device_token: string }>(
+    `SELECT device_token FROM customer_push_devices WHERE member_id = $1`,
+    [memberId],
+  );
+  if (devices.length === 0) return;
+
+  const [lastEvent] = await query<{ id: string }>(
+    `SELECT id FROM loyalty_events WHERE member_id = $1 ORDER BY created_at DESC, id DESC LIMIT 1`,
+    [memberId],
+  );
+  const { title, body } = stampPushCopy(changes);
+  const main = changes[0]!;
+  const payload = {
+    aps: { alert: { title, body }, sound: "default", category: "ROOTS_STAMP_ADDED" },
+    screen: "loyalty",
+    celebrate: true,
+    // Added by the design handoff so the app can open the right celebration (03-animacoes.md).
+    program: main.id,
+    added: main.added,
+    balance: main.balance,
+    goal: main.stampsRequired,
+    rewardReady: main.ready > 0,
+    eventId: lastEvent?.id,
+  };
+
+  const results = await sendApns(
+    devices.map((device) => ({
+      deviceToken: device.device_token,
+      topic: bundleId,
+      pushType: "alert" as const,
+      payload,
+    })),
+  );
+  const gone = results.filter((result) => result.status === 410).map((result) => result.deviceToken);
+  if (gone.length > 0) {
+    await query(
+      `DELETE FROM customer_push_devices WHERE member_id = $1 AND device_token = ANY($2::text[])`,
+      [memberId, gone],
+    );
+  }
+}

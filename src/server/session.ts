@@ -1,4 +1,5 @@
 import "server-only";
+import type { Route } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { MANAGERS, type StaffRole } from "@/lib/types";
@@ -93,25 +94,25 @@ export async function requireCustomer(): Promise<CustomerSession> {
 
 export async function requireStaffPage(): Promise<StaffUser> {
   const staff = await currentStaff();
-  if (!staff) redirect("/staff/login");
+  if (!staff) redirect("/staff/login" as Route);
   return staff;
 }
 
 /** Baristas are sent to the counter. */
 export async function requireManagerPage(): Promise<StaffUser> {
   const staff = await requireStaffPage();
-  if (!(MANAGERS as readonly StaffRole[]).includes(staff.role)) redirect("/staff/counter");
+  if (!(MANAGERS as readonly StaffRole[]).includes(staff.role)) redirect("/staff/counter" as Route);
   return staff;
 }
 
 export async function requireOwnerPage(): Promise<StaffUser> {
   const staff = await requireStaffPage();
-  if (staff.role !== "owner") redirect("/staff");
+  if (staff.role !== "owner") redirect("/staff" as Route);
   return staff;
 }
 
 export async function requireCustomerPage(returnTo: string): Promise<CustomerSession> {
   const customer = await currentCustomer();
-  if (!customer) redirect(`/join?mode=signin&next=${encodeURIComponent(returnTo)}`);
+  if (!customer) redirect(`/join?mode=signin&next=${encodeURIComponent(returnTo)}` as Route);
   return customer;
 }

@@ -1,0 +1,159 @@
+import { z } from "zod";
+import { phoneSchema } from "./phone";
+import { CUSTOMER_FILTERS, GENDERS } from "./types";
+
+// Request schemas shared by the API (server) and forms (client). Messages are en-IE and actionable.
+
+const trimmed = (label: string, min: number, max: number) =>
+  z
+    .string({ message: `Enter your ${label}.` })
+    .trim()
+    .min(min, min === 1 ? `Enter your ${label}.` : `Use at least ${min} characters.`)
+    .max(max, `Keep it under ${max + 1} characters.`);
+
+export const emailSchema = z
+  .string({ message: "Enter your email." })
+  .trim()
+  .toLowerCase()
+  .max(254, "That email is too long.")
+  .pipe(z.email({ message: "Enter an email like name@example.ie." }));
+
+export const newPasswordSchema = z
+  .string({ message: "Choose a password." })
+  .min(8, "Use at least 8 characters.")
+  .max(128, "Use 128 characters or fewer.");
+
+export const genderSchema = z.enum(GENDERS, { message: "Pick one of the options." });
+
+export const memberCodeSchema = z
+  .string({ message: "Scan the code or type it in." })
+  .trim()
+  .min(1, "Scan the code or type it in.")
+  .max(100, "That code is too long. Scan it again.");
+
+// Customer ---------------------------------------------------------------------
+
+export const registerSchema = z.object({
+  firstName: trimmed("first name", 1, 80),
+  lastName: trimmed("last name", 1, 80),
+  gender: genderSchema.nullish(),
+  email: emailSchema,
+  phone: phoneSchema,
+  password: newPasswordSchema,
+  locationOptIn: z.boolean().default(false),
+  marketingOptIn: z.boolean().default(false),
+  claimMemberCode: z.string().trim().min(20).max(100).optional(),
+});
+export type RegisterBody = z.input<typeof registerSchema>;
+
+export const loginSchema = z.object({
+  email: z.string({ message: "Enter your email." }).trim().toLowerCase().min(1, "Enter your email.").max(254),
+  password: z.string({ message: "Enter your password." }).min(1, "Enter your password.").max(1024),
+});
+
+export const updateProfileSchema = z.object({
+  firstName: trimmed("first name", 1, 80),
+  lastName: trimmed("last name", 1, 80),
+  gender: genderSchema.nullable(),
+  phone: phoneSchema,
+  marketingOptIn: z.boolean(),
+  locationOptIn: z.boolean(),
+});
+export type UpdateProfileBody = z.input<typeof updateProfileSchema>;
+
+export const deleteAccountSchema = z.object({
+  password: z.string({ message: "Enter your password." }).min(1, "Enter your password.").max(1024),
+  confirm: z.literal(true, { message: "Tick the box to confirm." }),
+});
+
+export const changePasswordSchema = z.object({
+  current: z.string({ message: "Enter your current password." }).min(1, "Enter your current password.").max(1024),
+  next: newPasswordSchema,
+});
+
+export const pushTokenSchema = z.object({
+  token: z.string().regex(/^[0-9a-fA-F]{64}$/, "That device token isn’t valid."),
+});
+
+// Staff ------------------------------------------------------------------------
+
+const quantity = z.number().int("Use whole numbers.").min(0).max(20, "One sale can have up to 20 items.");
+
+export const purchaseSchema = z
+  .object({
+    code: memberCodeSchema,
+    items: z.record(z.string().max(31), quantity).optional(),
+    quantity: quantity.optional(),
+  })
+  .refine(
+    (body) => {
+      const total = body.items
+        ? Object.values(body.items).reduce((sum, value) => sum + value, 0)
+        : (body.quantity ?? 0);
+      return total >= 1;
+    },
+    { message: "Pick at least one item.", path: ["items"] },
+  )
+  .refine(
+    (body) => {
+      const total = body.items
+        ? Object.values(body.items).reduce((sum, value) => sum + value, 0)
+        : (body.quantity ?? 0);
+      return total <= 20;
+    },
+    { message: "One sale can have up to 20 items.", path: ["items"] },
+  );
+
+export const redeemSchema = z.object({
+  code: memberCodeSchema,
+  program: z.string().max(31).default("coffee"),
+});
+
+export const adjustSchema = z.object({
+  code: memberCodeSchema,
+  program: z.string().max(31).default("coffee"),
+  delta: z
+    .number({ message: "Enter how many stamps to add or remove." })
+    .int("Use whole stamps.")
+    .min(-20, "Change up to 20 stamps at a time.")
+    .max(20, "Change up to 20 stamps at a time.")
+    .refine((value) => value !== 0, "Add or remove at least one stamp."),
+  note: z
+    .string({ message: "Say why you’re changing the balance." })
+    .trim()
+    .min(3, "Say why you’re changing the balance.")
+    .max(200, "Keep the reason under 200 characters."),
+});
+
+export const memberQuerySchema = z.object({ code: memberCodeSchema });
+
+export const customersQuerySchema = z.object({
+  filter: z.enum(CUSTOMER_FILTERS).default("all"),
+  q: z
+    .string()
+    .trim()
+    .max(100)
+    .optional()
+    .transform((value) => value || undefined),
+});
+
+const isoDate = z.iso.datetime({ offset: true, message: "Use a full date and time." });
+
+export const promotionCreateSchema = z
+  .object({
+    title: z.string().trim().min(2, "Give the offer a name.").max(80, "Keep the name under 80 characters."),
+    message: z.string().trim().min(2, "Say what the offer is.").max(240, "Keep it under 240 characters."),
+    startsAt: isoDate.nullish(),
+    endsAt: isoDate.nullish(),
+    active: z.boolean().default(true),
+  })
+  .refine((body) => !body.startsAt || !body.endsAt || Date.parse(body.endsAt) > Date.parse(body.startsAt), {
+    message: "The end has to be after the start.",
+    path: ["endsAt"],
+  });
+
+export const promotionPatchSchema = z.object({ active: z.boolean() });
+
+export const uuidSchema = z.uuid({ message: "That link isn’t valid." });
+
+export const walletGoogleSchema = z.object({ id: uuidSchema });
