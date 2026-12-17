@@ -1382,3 +1382,22 @@ describe("settings (PainelAjustes)", () => {
     }
   });
 });
+
+describe("customer messages (Avisos)", () => {
+  it("shows a customer only the messages sent to their own card", async () => {
+    const campaigns = await import("../src/server/operations/campaigns");
+    const staffId = await createStaff("manager");
+    const mine = await createCustomer({ marketingOptIn: true });
+    const theirs = await createCustomer({ marketingOptIn: false });
+    await campaigns.createCampaign(
+      { title: "Soup’s on", body: "Leek and potato.", audience: "everyone", channels: ["app"], sendAt: null },
+      staffId,
+      new Date("2026-12-17T12:00:00Z"),
+    );
+    assert.deepEqual(
+      (await campaigns.customerMessages(mine.accountId)).map((m) => m.title).filter((t) => t === "Soup’s on"),
+      ["Soup’s on"],
+    );
+    assert.deepEqual(await campaigns.customerMessages(theirs.accountId), []);
+  });
+});

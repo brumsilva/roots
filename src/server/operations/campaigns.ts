@@ -379,3 +379,17 @@ export async function processPushQueue(limit = 50): Promise<number> {
   }
   return jobs.length;
 }
+
+export type CustomerMessage = { id: string; title: string; body: string; created_at: string };
+
+/** Avisos: what was sent to this account in the last 30 days, newest first (ownership by account). */
+export async function customerMessages(accountId: string, db: Db = pool()): Promise<CustomerMessage[]> {
+  return query<CustomerMessage>(
+    `SELECT n.id, n.title, n.body, n.created_at FROM customer_notifications n
+       JOIN members m ON m.id = n.member_id AND m.account_id = $1 AND m.closed_at IS NULL
+      WHERE n.created_at > now() - interval '30 days'
+      ORDER BY n.created_at DESC LIMIT 20`,
+    [accountId],
+    db,
+  );
+}

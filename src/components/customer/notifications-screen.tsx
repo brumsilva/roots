@@ -11,13 +11,16 @@ import { useCustomer } from "./customer-context";
 import { NavCliente } from "./nav-cliente";
 import { PageHeader } from "./page-header";
 
+type Message = { id: string; title: string; body: string; created_at: string };
+
 /**
  * design-handoff/source/Avisos and StNotifEmpty: offers running now on top, then what happened
- * on the cards, newest first. Built from the promotions and the card history (API-C9, API-C10).
+ * on the cards, newest first. Built from the promotions, the card history and the café's messages (API-C9, API-C10).
  */
 export function NotificationsScreen() {
   const { profile, promotions } = useCustomer();
   const [events, setEvents] = useState<CustomerEvent[] | null>(null);
+  const [messages, setMessages] = useState<Message[]>([]);
 
   useEffect(() => {
     let live = true;
@@ -27,13 +30,21 @@ export function NotificationsScreen() {
           live && setEvents(list.filter((event) => event.event_type !== "adjustment" || event.stamps_delta > 0)),
       )
       .catch(() => live && setEvents([]));
+    api<{ messages: Message[] }>("/api/customer/messages")
+      .then(({ messages: list }) => live && setMessages(list))
+      .catch(() => undefined);
     return () => {
       live = false;
     };
   }, []);
 
   const programs = profile.member.programs;
-  const empty = promotions.length === 0 && events !== null && events.length === 0;
+  const empty = promotions.length === 0 && messages.length === 0 && events !== null && events.length === 0;
+  // Messages from the café sit in the same list as the stamps, by date.
+  const feed = [
+    ...(events ?? []).map((event) => ({ kind: "event" as const, at: event.created_at, event })),
+    ...messages.map((message) => ({ kind: "message" as const, at: message.created_at, message })),
+  ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 
   return (
     <div className="tela cli">
@@ -88,7 +99,19 @@ export function NotificationsScreen() {
               </article>
             ))}
             <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
-              {(events ?? []).map((event) => {
+              {feed.map((item) => {
+                if (item.kind === "message") {
+                  return (
+                    <li key={item.message.id} className="li">
+                      <div style={{ flex: "1", minWidth: 0 }}>
+                        <h2 className="st">{item.message.title}</h2>
+                        <p className="sm mu">{item.message.body}</p>
+                      </div>
+                      <span className="sm mu">{whenShort(item.message.created_at)}</span>
+                    </li>
+                  );
+                }
+                const { event } = item;
                 const program = programs.find((item) => item.id === event.program_id);
                 const goal = program?.stampsRequired ?? 10;
                 const balance = Math.max(0, event.balance_after ?? 0);
