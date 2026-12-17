@@ -31,7 +31,7 @@ export function JoinFlow() {
   const [location, setLocation] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [problem, setProblem] = useState<string | null>(null);
-  const [claim, setClaim] = useState<{ code: string; stamps: number } | null>(null);
+  const [claim, setClaim] = useState<{ code: string; stamps: number | null } | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -39,7 +39,8 @@ export function JoinFlow() {
     if (!code) return;
     api<Member>(`/api/members/${encodeURIComponent(code)}`)
       .then((member) => setClaim({ code, stamps: member.programs.reduce((sum, p) => sum + Math.max(0, p.balance), 0) }))
-      .catch(() => localStorage.removeItem(CLAIM_KEY));
+      // Without an account the count can't be read (API-C12 needs the owner), so it may stay unknown.
+      .catch(() => setClaim({ code, stamps: null }));
   }, []);
 
   const next = (event: FormEvent) => {
@@ -126,8 +127,12 @@ export function JoinFlow() {
           {claim ? (
             <p className="aviso sm">
               <b>We found a card on this phone.</b>{" "}
-              {claim.stamps === 1 ? "Its stamp moves" : `Its ${claim.stamps} stamps move`} to your account when you sign
-              up.
+              {claim.stamps === null
+                ? "Its stamps move"
+                : claim.stamps === 1
+                  ? "Its stamp moves"
+                  : `Its ${claim.stamps} stamps move`}{" "}
+              to your account when you sign up.
             </p>
           ) : null}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "12px" }}>
