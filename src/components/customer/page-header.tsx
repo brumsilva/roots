@@ -13,6 +13,7 @@ export function PageHeader({
   field,
   tone = "claro",
   back,
+  backButton,
   label,
   mascot,
   title,
@@ -23,6 +24,8 @@ export function PageHeader({
   field: string;
   tone?: "claro" | "escuro";
   back?: { href: Route; label: string; text: string };
+  /** Same look as `back`, for in-place steps (the counter) that go back without navigating. */
+  backButton?: { label: string; text: string; onClick: () => void };
   label?: ReactNode;
   mascot: { name: MarkName; width: number; height: number; color: string; motion?: "flutua" | "danca" | "corre" };
   title: ReactNode;
@@ -40,6 +43,13 @@ export function PageHeader({
                 <Icon name="back" size={24} />
               </Link>
               <span className="st">{back.text}</span>
+            </div>
+          ) : backButton ? (
+            <div style={{ display: "flex", alignItems: "center", gap: "12px", color: "inherit" }}>
+              <button type="button" className="ib foco" aria-label={backButton.label} onClick={backButton.onClick}>
+                <Icon name="back" size={24} />
+              </button>
+              <span className="st">{backButton.text}</span>
             </div>
           ) : (
             label

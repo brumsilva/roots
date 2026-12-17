@@ -42,6 +42,12 @@ export const DOMAIN_ERRORS = {
   CUSTOMER_NOT_FOUND: { status: 404, message: "That customer doesn’t exist any more." },
   PROMOTION_NOT_FOUND: { status: 404, message: "That offer doesn’t exist any more." },
   PRODUCT_NOT_FOUND: { status: 404, message: "That product doesn’t exist any more." },
+  TASK_NOT_FOUND: { status: 404, message: "That task isn’t on the list any more. Pull to refresh." },
+  STAFF_NOT_FOUND: { status: 404, message: "That person isn’t on the team any more." },
+  STOCK_ITEM_NOT_FOUND: {
+    status: 404,
+    message: "That item isn’t on the stock list any more. Refresh and count again.",
+  },
   RESET_LINK_EXPIRED: {
     status: 410,
     message: "Links work once, for 30 minutes. Ask for a new one and use the latest email.",

@@ -201,3 +201,27 @@ export type ProductBody = z.infer<typeof productSchema>;
 /** PATCH: only what is sent changes. */
 export const productPatchSchema = z.object(productFields).partial();
 export type ProductPatch = z.infer<typeof productPatchSchema>;
+
+// Counter operations (design handoff phase 8).
+
+export const taskCheckSchema = z.object({ id: uuidSchema, done: z.boolean() });
+
+const stockQuantity = z.number().int("Use whole numbers.").min(0, "Counts can’t go below zero.").max(9999);
+
+export const stockCountSchema = z.object({
+  counts: z
+    .array(z.object({ itemId: uuidSchema, counted: stockQuantity }))
+    .min(1, "Count at least one item.")
+    .max(100)
+    .refine((list) => new Set(list.map((c) => c.itemId)).size === list.length, "Each item once."),
+  reason: z.enum(["waste", "unrecorded", "delivery"], { message: "Pick why the count is different." }),
+});
+
+export const stockDeliverySchema = z.object({
+  items: z
+    .array(z.object({ itemId: uuidSchema, quantity: stockQuantity }))
+    .min(1, "Add at least one item.")
+    .max(100)
+    .refine((list) => new Set(list.map((c) => c.itemId)).size === list.length, "Each item once."),
+  note: z.enum(["supplier", "next", "extra"]).nullish(),
+});

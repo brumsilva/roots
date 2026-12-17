@@ -704,3 +704,167 @@ describe("products (Cardapio, PainelProduto)", () => {
     );
   });
 });
+
+describe("stock (BalcaoEstoque, BalcaoEntrega)", () => {
+  let stock: typeof import("../src/server/operations/stock");
+  before(async () => {
+    stock = await import("../src/server/operations/stock");
+  });
+
+  it("keeps the level as the sum of movements: a count records only the difference", async () => {
+    const staffId = await createStaff("barista", "Ana Costa");
+    const [oat] = await stock.stockItems();
+    assert.ok(oat);
+    assert.equal(oat.name, "Oat milk");
+    const first = await stock.recordCount({ counts: [{ itemId: oat.id, counted: 4 }], reason: "waste", staffId });
+    assert.equal(first.items.find((i) => i.id === oat.id)?.level, oat.level + (4 - oat.level));
+    await stock.recordCount({ counts: [{ itemId: oat.id, counted: 3 }], reason: "waste", staffId });
+    const rows = await db.query<{ delta: number; counted: number }>(
+      `SELECT delta, counted FROM stock_movements WHERE item_id = $1 AND kind = 'count' ORDER BY created_at`,
+      [oat.id],
+    );
+    assert.deepEqual(
+      rows.slice(-2).map((r) => [r.delta, r.counted]),
+      [
+        [4 - oat.level, 4],
+        [-1, 3],
+      ],
+    );
+    assert.equal((await stock.stockItems()).find((i) => i.id === oat.id)?.level, 3);
+  });
+
+  it("never counts twice with the same key, and refuses the key for a delivery", async () => {
+    const staffId = await createStaff();
+    const items = await stock.stockItems();
+    const cups = items.find((i) => i.name === "12 oz cups")!;
+    const key = `count-${unique()}`;
+    const body = {
+      counts: [{ itemId: cups.id, counted: 9 }],
+      reason: "unrecorded" as const,
+      staffId,
+      idempotencyKey: key,
+    };
+    await stock.recordCount(body);
+    const again = await stock.recordCount(body);
+    assert.equal(again.replayed, true);
+    assert.equal(again.items.find((i) => i.id === cups.id)?.level, 9);
+    await expectDomainError(
+      stock.recordDelivery({ items: [{ itemId: cups.id, quantity: 2 }], staffId, idempotencyKey: key }),
+      "IDEMPOTENCY_CONFLICT",
+    );
+  });
+
+  it("adds a delivery and closes the open order", async () => {
+    const managerId = await createStaff("manager", "Júlia Moreira");
+    const baristaId = await createStaff();
+    const berries = (await stock.stockItems()).find((i) => i.name === "Strawberries")!;
+    const ordered = await stock.orderStock({ itemId: berries.id, quantity: 7, staffId: managerId });
+    assert.equal(ordered.onOrder, 7);
+    const after = await stock.recordDelivery({
+      items: [{ itemId: berries.id, quantity: 6 }],
+      note: "supplier",
+      staffId: baristaId,
+      idempotencyKey: `delivery-${unique()}`,
+    });
+    const item = after.items.find((i) => i.id === berries.id)!;
+    assert.equal(item.level, berries.level + 6);
+    assert.equal(item.onOrder, 0);
+    const log = await db.queryOne<{ detail: string }>(
+      `SELECT detail FROM staff_audit WHERE staff_id = $1 AND area = 'stock' ORDER BY created_at DESC LIMIT 1`,
+      [baristaId],
+    );
+    assert.match(log!.detail, /Strawberries \+6\. Strawberries 1 short\. Tell the supplier/);
+  });
+
+  it("refuses an unknown item and keeps movements and the team log append-only", async () => {
+    const staffId = await createStaff();
+    await expectDomainError(
+      stock.recordCount({
+        counts: [{ itemId: "00000000-0000-0000-0000-000000000000", counted: 1 }],
+        reason: "waste",
+        staffId,
+      }),
+      "STOCK_ITEM_NOT_FOUND",
+    );
+    await assert.rejects(db.query(`UPDATE stock_movements SET delta = 100`), /append-only/);
+    await assert.rejects(db.query(`DELETE FROM stock_movements`), /append-only/);
+    await assert.rejects(db.query(`DELETE FROM staff_audit`), /append-only/);
+    await assert.rejects(db.query(`TRUNCATE staff_audit`), /append-only/);
+  });
+});
+
+describe("shift tasks (BalcaoTarefas)", () => {
+  let tasks: typeof import("../src/server/operations/tasks");
+  let shifts: typeof import("../src/server/operations/shifts");
+  before(async () => {
+    tasks = await import("../src/server/operations/tasks");
+    shifts = await import("../src/server/operations/shifts");
+  });
+
+  it("ticks and unticks for today, shows only tasks for anyone or for me, and logs it", async () => {
+    const managerId = await createStaff("manager", "Júlia Moreira");
+    const anaId = await createStaff("barista", "Ana Costa");
+    const daviId = await createStaff("barista", "Davi Oliveira");
+    const fridge = await tasks.createTask(
+      { kind: "task", title: `Check fridge ${unique()}`, repeat: "opening" },
+      managerId,
+    );
+    const forDavi = await tasks.createTask(
+      { kind: "task", title: `Davi only ${unique()}`, assigneeId: daviId },
+      managerId,
+    );
+    await tasks.createTask({ kind: "note", title: "Sandwiches are sold out" }, managerId);
+
+    const list = await tasks.tasksForToday(anaId);
+    assert.ok(list.some((t) => t.id === fridge.id));
+    assert.ok(!list.some((t) => t.id === forDavi.id));
+    assert.equal((await tasks.handoverNotes())[0]?.from, "Júlia");
+
+    const done = await tasks.setTaskDone({ taskId: fridge.id, done: true, staffId: anaId });
+    assert.equal(done.done, true);
+    assert.equal(done.doneBy, "Ana");
+    const undone = await tasks.setTaskDone({ taskId: fridge.id, done: false, staffId: anaId });
+    assert.equal(undone.done, false);
+    await expectDomainError(tasks.setTaskDone({ taskId: forDavi.id, done: true, staffId: anaId }), "TASK_NOT_FOUND");
+
+    // A repeating task starts unticked on the next day; a done one-off task is gone.
+    const once = await tasks.createTask({ kind: "task", title: `Swap the sign ${unique()}` }, managerId);
+    await tasks.setTaskDone({ taskId: fridge.id, done: true, staffId: anaId });
+    await tasks.setTaskDone({ taskId: once.id, done: true, staffId: anaId });
+    await db.withTransaction(async (tx) => {
+      await tx.query(`SET LOCAL roots.ledger_maintenance = 'on'`);
+      await tx.query(`UPDATE task_checks SET day = day - 1 WHERE task_id = ANY($1::uuid[])`, [[fridge.id, once.id]]);
+    });
+    const tomorrow = await tasks.tasksForToday(anaId);
+    assert.equal(tomorrow.find((t) => t.id === fridge.id)?.done, false);
+    assert.ok(!tomorrow.some((t) => t.id === once.id));
+
+    const log = await db.query<{ action: string }>(
+      `SELECT action FROM staff_audit WHERE staff_id = $1 ORDER BY created_at`,
+      [anaId],
+    );
+    assert.match(log[0]!.action, /^Ticked off “Check fridge/);
+    await assert.rejects(db.query(`UPDATE task_checks SET done = true`), /append-only/);
+  });
+
+  it("lists who is on today and what I recorded", async () => {
+    const managerId = await createStaff("manager", "Júlia Moreira");
+    const anaId = await createStaff("barista", "Ana Costa");
+    await shifts.addShift({
+      staffId: anaId,
+      startsAt: new Date(Date.now() - 3_600_000).toISOString(),
+      endsAt: new Date(Date.now() + 3_600_000).toISOString(),
+      createdBy: managerId,
+    });
+    const on = await shifts.onShiftToday();
+    assert.equal(on.find((s) => s.staffId === anaId)?.who, "Ana C.");
+
+    const customer = await createCustomer({ firstName: "Pedro", lastName: "Lima" });
+    await loyalty.recordPurchase({ code: customer.memberCode, items: { coffee: 2 }, staffId: anaId });
+    const recorded = await shifts.recordedToday(anaId);
+    assert.deepEqual(
+      recorded.map((r) => [r.what, r.detail, r.delta]),
+      [["Pedro L.", "Coffee", 2]],
+    );
+  });
+});

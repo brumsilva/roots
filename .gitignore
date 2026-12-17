@@ -45,3 +45,6 @@ next-env.d.ts
 
 # env files may be committed only as examples
 !.env.example
+
+# Copied from node_modules by scripts/copy-scanner-wasm.mjs
+/public/vendor/
