@@ -21,7 +21,7 @@ export function NavBalcao({ active }: { active: CounterTab }) {
             <Link
               key={tab.key}
               href={tab.href}
-              className={`nt foco${tab.key === active ? "on" : ""}`}
+              className={tab.key === active ? "nt foco on" : "nt foco"}
               aria-current={tab.key === active ? "page" : undefined}
             >
               <Icon name={tab.icon} size={22} />

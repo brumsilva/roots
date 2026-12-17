@@ -151,6 +151,8 @@ export type CustomerListItem = {
   visits: number;
   last_visit: string | null;
   created_at: string;
+  /** "Gets offers" on PainelClientes (added, AG-06). */
+  marketing_opt_in?: boolean;
   programs: ProgramBalance[];
 };
 

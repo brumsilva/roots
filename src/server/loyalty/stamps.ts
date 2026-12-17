@@ -2,7 +2,8 @@ import "server-only";
 import { cardFilled, toProgramBalance } from "@/lib/card-math";
 import type { AdjustResult, ProgramBalance, ProgramChange, PurchaseResult, RedeemResult } from "@/lib/types";
 import { DomainError } from "../api-errors";
-import { withTransaction } from "../db";
+import { queryOne, withTransaction } from "../db";
+import { logStaffAction } from "../operations/team-log";
 import { type MemberRow, type RawBalance, lockMemberByCode, programBalances, rawBalances } from "./members";
 import { DEFAULT_PROGRAM, listActivePrograms, requireProgram } from "./programs";
 import { writeStampEvents } from "./record-events";
@@ -149,6 +150,25 @@ export async function recordAdjustment(
         },
       },
     );
+
+    if (!replayed) {
+      const who = await queryOne<{ name: string }>(
+        `SELECT a.first_name || ' ' || left(a.last_name, 1) || '.' AS name
+           FROM members m JOIN customer_accounts a ON a.id = m.account_id WHERE m.id = $1`,
+        [member.id],
+        tx,
+      );
+      const signed = input.delta > 0 ? `+${input.delta}` : `−${Math.abs(input.delta)}`;
+      await logStaffAction(
+        {
+          staffId: input.staffId,
+          area: "stamps",
+          action: `Fixed ${who?.name ?? "a card"}: ${program.name} ${signed}`,
+          detail: input.note,
+        },
+        tx,
+      );
+    }
 
     const balances = programBalances(programs, (await rawBalances([member.id], tx)).get(member.id));
     const current = balances.find((balance) => balance.id === program.id) ?? toProgramBalance(program, 0, 0);

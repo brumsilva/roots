@@ -4,6 +4,7 @@ import type { ProductBody, ProductPatch } from "@/lib/schemas";
 import type { Allergen, Product } from "@/lib/types";
 import { DomainError } from "./api-errors";
 import { type Db, pool, query, queryOne, withTransaction } from "./db";
+import { logStaffAction } from "./operations/team-log";
 
 // Menu products (design handoff phase 6). Customers read; managers and owners edit (04-regras-e-api.md).
 
@@ -118,14 +119,27 @@ export async function createProduct(input: ProductBody, staffId: string): Promis
       tx,
     );
     await setAllergens(tx, row!.id, input.allergens);
+    await logStaffAction({ staffId, area: "menu", action: `Added ${input.name} to the products` }, tx);
     return row!.id;
   });
   return (await productBy("id", id))!;
 }
 
+/** One line for the team log: "Marked Hot sandwich as sold out". */
+function productAction(name: string, patch: ProductPatch): string {
+  const keys = Object.keys(patch).filter((key) => patch[key as keyof ProductPatch] !== undefined);
+  if (keys.length === 1 && keys[0] === "soldOut")
+    return `Marked ${name} as ${patch.soldOut ? "sold out" : "back in stock"}`;
+  if (keys.length === 1 && keys[0] === "onMenu")
+    return `${patch.onMenu ? "Put" : "Took"} ${name} ${patch.onMenu ? "on" : "off"} the menu`;
+  if (keys.length === 1 && keys[0] === "priceCents")
+    return `Changed the price of ${name} to €${(patch.priceCents! / 100).toFixed(2)}`;
+  return `Edited ${patch.name && patch.name !== name ? `${name} (now ${patch.name})` : name}`;
+}
+
 export async function updateProduct(id: string, patch: ProductPatch, staffId: string): Promise<Product> {
   await withTransaction(async (tx) => {
-    const current = await queryOne(`SELECT 1 FROM products WHERE id = $1 FOR UPDATE`, [id], tx);
+    const current = await queryOne<{ name: string }>(`SELECT name FROM products WHERE id = $1 FOR UPDATE`, [id], tx);
     if (!current) throw new DomainError("PRODUCT_NOT_FOUND");
     await checkProgram(tx, patch.programId);
     const columns: [string, unknown][] = [
@@ -146,6 +160,7 @@ export async function updateProduct(id: string, patch: ProductPatch, staffId: st
       tx,
     );
     if (patch.allergens) await setAllergens(tx, id, patch.allergens);
+    await logStaffAction({ staffId, area: "menu", action: productAction(current.name, patch) }, tx);
   });
   return (await productBy("id", id))!;
 }

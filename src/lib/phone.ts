@@ -30,3 +30,9 @@ export const phoneSchema = z
     }
     return phone;
   });
+
+/** "+353851234567" → "+353 85 123 4567" for Irish mobiles; other numbers stay as stored. */
+export function displayPhone(e164: string): string {
+  const irish = /^\+353(\d{2})(\d{3})(\d{4})$/.exec(e164);
+  return irish ? `+353 ${irish[1]} ${irish[2]} ${irish[3]}` : e164;
+}

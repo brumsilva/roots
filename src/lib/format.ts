@@ -61,3 +61,15 @@ export function whenShort(iso: string, now = new Date()): string {
   if (day === dublinDay(new Date(now.getTime() - 86_400_000))) return "yesterday";
   return shortDate(iso);
 }
+
+/** "Today", "Yesterday", then "12 Dec" (PainelClientes "Last visit"). */
+export function lastVisit(iso: string | null, now = new Date()): string {
+  if (!iso) return "Not yet";
+  const day = dublinDay(new Date(iso));
+  if (day === dublinDay(now)) return "Today";
+  if (day === dublinDay(new Date(now.getTime() - 86_400_000))) return "Yesterday";
+  return shortDate(iso);
+}
+
+/** "14 Dec, 8:41am" */
+export const dateAndClock = (iso: string) => `${shortDate(iso)}, ${clock(iso)}`;

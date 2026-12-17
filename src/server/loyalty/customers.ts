@@ -31,7 +31,7 @@ export async function listCustomers(
 ): Promise<CustomerListItem[]> {
   const rows = await query<Omit<CustomerListItem, "programs">>(
     `WITH s AS (
-       SELECT m.id, a.first_name, a.last_name, a.email, m.created_at,
+       SELECT m.id, a.first_name, a.last_name, a.email, m.created_at, m.marketing_opt_in,
               COUNT(DISTINCT (e.created_at AT TIME ZONE $1)::date)
                 FILTER (WHERE e.event_type = 'purchase')::int AS visits,
               MAX(e.created_at) FILTER (WHERE e.event_type = 'purchase') AS last_visit
@@ -41,7 +41,7 @@ export async function listCustomers(
         WHERE m.closed_at IS NULL
         GROUP BY m.id, a.id
      )
-     SELECT s.id, s.first_name, s.last_name, s.email, s.visits, s.last_visit, s.created_at
+     SELECT s.id, s.first_name, s.last_name, s.email, s.visits, s.last_visit, s.created_at, s.marketing_opt_in
        FROM s
       WHERE ${FILTERS[filter]}
         AND ($2::text IS NULL

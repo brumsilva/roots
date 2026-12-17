@@ -868,3 +868,34 @@ describe("shift tasks (BalcaoTarefas)", () => {
     );
   });
 });
+
+describe("team log (PainelAtividades)", () => {
+  it("records balance fixes and product edits with who did them, never the customer's email", async () => {
+    const log = await import("../src/server/operations/team-log");
+    const products = await import("../src/server/products");
+    const managerId = await createStaff("manager", "Júlia Moreira");
+    const customer = await createCustomer({ firstName: "Pedro", lastName: "Lima" });
+    await loyalty.recordAdjustment({
+      code: customer.memberCode,
+      program: "bowl",
+      delta: 2,
+      note: "Scanner failed, receipt checked",
+      staffId: managerId,
+    });
+    const [latte] = (await products.menu()).filter((p) => p.slug === "latte");
+    await products.updateProduct(latte!.id, { soldOut: true }, managerId);
+    await products.updateProduct(latte!.id, { soldOut: false }, managerId);
+
+    const entries = (await log.teamLog({ limit: 50 })).filter((e) => e.who === "Júlia M.");
+    assert.deepEqual(
+      entries.slice(0, 3).map((e) => [e.area, e.action]),
+      [
+        ["menu", "Marked Latte as back in stock"],
+        ["menu", "Marked Latte as sold out"],
+        ["stamps", "Fixed Pedro L.: Bowls +2"],
+      ],
+    );
+    assert.equal(entries[2]?.detail, "Scanner failed, receipt checked");
+    assert.ok(!JSON.stringify(entries).includes("@example.ie"));
+  });
+});
