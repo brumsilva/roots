@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { phoneSchema } from "./phone";
-import { CUSTOMER_FILTERS, GENDERS } from "./types";
+import { ALLERGENS, CUSTOMER_FILTERS, GENDERS } from "./types";
 
 // Request schemas shared by the API (server) and forms (client). Messages are en-IE and actionable.
 
@@ -58,6 +58,8 @@ export const updateProfileSchema = z.object({
   phone: phoneSchema,
   marketingOptIn: z.boolean(),
   locationOptIn: z.boolean(),
+  /** Optional so older app builds keep working (AG-06). */
+  cardPushOptIn: z.boolean().optional(),
 });
 export type UpdateProfileBody = z.input<typeof updateProfileSchema>;
 
@@ -157,3 +159,38 @@ export const promotionPatchSchema = z.object({ active: z.boolean() });
 export const uuidSchema = z.uuid({ message: "That link isn’t valid." });
 
 export const walletGoogleSchema = z.object({ id: uuidSchema });
+
+export const forgotPasswordSchema = z.object({
+  email: z.string({ message: "Enter a valid email." }).trim().toLowerCase().email("Enter a valid email.").max(254),
+});
+
+/** Reset tokens are 32 random bytes in base64url (43 characters). */
+export const resetTokenSchema = z.string().regex(/^[\w-]{43}$/, "This link isn’t valid.");
+
+export const resetPasswordSchema = z.object({
+  token: resetTokenSchema,
+  password: newPasswordSchema,
+});
+
+const productFields = {
+  name: z.string({ message: "Add a name." }).trim().min(1, "Add a name.").max(80, "Keep it under 80 characters."),
+  summary: z.string().trim().max(120, "Keep it under 120 characters.").nullable(),
+  description: z.string().trim().max(500, "Keep it under 500 characters."),
+  priceCents: z.number({ message: "Enter a price, like 9.90." }).int().positive("Enter a price, like 9.90.").max(100_000),
+  programId: z.string().regex(/^[a-z][a-z0-9_]{1,30}$/).nullable(),
+  onMenu: z.boolean(),
+  soldOut: z.boolean(),
+  allergens: z.array(z.enum(ALLERGENS)).max(14),
+};
+export const productSchema = z.object({
+  ...productFields,
+  summary: productFields.summary.default(null),
+  description: productFields.description.default(""),
+  onMenu: productFields.onMenu.default(true),
+  soldOut: productFields.soldOut.default(false),
+  allergens: productFields.allergens.default([]),
+});
+export type ProductBody = z.infer<typeof productSchema>;
+/** PATCH: only what is sent changes. */
+export const productPatchSchema = z.object(productFields).partial();
+export type ProductPatch = z.infer<typeof productPatchSchema>;

@@ -14,7 +14,9 @@ export async function sendStampPush(memberId: string, changes: ProgramChange[]):
   if (!apnsConfig() || !bundleId || changes.length === 0) return;
 
   const devices = await query<{ device_token: string }>(
-    `SELECT device_token FROM customer_push_devices WHERE member_id = $1`,
+    `SELECT d.device_token FROM customer_push_devices d
+       JOIN members m ON m.id = d.member_id
+      WHERE d.member_id = $1 AND m.card_push_opt_in`,
     [memberId],
   );
   if (devices.length === 0) return;

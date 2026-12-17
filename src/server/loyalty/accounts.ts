@@ -127,6 +127,8 @@ export type ProfileUpdate = {
   phone: string;
   marketingOptIn: boolean;
   locationOptIn: boolean;
+  /** Omitted by older app builds: then it stays as it was. */
+  cardPushOptIn?: boolean;
 };
 
 /** API-C5. The email doesn't change here: that needs an email confirmation. */
@@ -147,8 +149,10 @@ export async function updateCustomerProfile(accountId: string, input: ProfileUpd
       tx,
     ).catch(rethrowTaken);
     await query(
-      `UPDATE members SET marketing_opt_in = $2, location_opt_in = $3 WHERE id = $1`,
-      [member.id, input.marketingOptIn, input.locationOptIn],
+      `UPDATE members SET marketing_opt_in = $2, location_opt_in = $3,
+              card_push_opt_in = COALESCE($4, card_push_opt_in)
+        WHERE id = $1`,
+      [member.id, input.marketingOptIn, input.locationOptIn, input.cardPushOptIn ?? null],
       tx,
     );
     // The pass only carries the café's location while location_opt_in is on.
@@ -230,6 +234,7 @@ export async function exportCustomerData(accountId: string): Promise<CustomerDat
     choices: {
       marketingOptIn: profile.member.marketing_opt_in,
       locationOptIn: profile.member.location_opt_in,
+      cardPushOptIn: profile.member.card_push_opt_in ?? true,
     },
     cards: profile.member.programs,
     history,

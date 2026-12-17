@@ -12,11 +12,12 @@ export type MemberRow = {
   account_id: string | null;
   created_at: string;
   location_opt_in: boolean;
+  card_push_opt_in: boolean;
   marketing_opt_in: boolean;
 };
 
 export const MEMBER_COLUMNS =
-  "m.id, m.member_code, m.account_id, m.created_at, m.location_opt_in, m.marketing_opt_in";
+  "m.id, m.member_code, m.account_id, m.created_at, m.location_opt_in, m.marketing_opt_in, m.card_push_opt_in";
 
 /** SEC-06: 24 random bytes in base64url. Unpredictable, and also the Apple pass token. */
 export const newMemberCode = () => randomBytes(24).toString("base64url");
@@ -60,6 +61,7 @@ export function toMember(row: MemberRow, programs: ProgramBalance[]): Member {
     member_code: row.member_code,
     created_at: row.created_at,
     location_opt_in: row.location_opt_in,
+    card_push_opt_in: row.card_push_opt_in,
     marketing_opt_in: row.marketing_opt_in,
     balance: coffee?.balance ?? 0,
     rewardStamps: coffee?.stampsRequired ?? 10,

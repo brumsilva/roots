@@ -41,6 +41,8 @@ export type Member = {
   created_at: string;
   location_opt_in: boolean;
   marketing_opt_in: boolean;
+  /** Pushes about new stamps and rewards (the "My card" switch). Added for the web, AG-06. */
+  card_push_opt_in?: boolean;
   /** Coffee balance, for legacy clients. */
   balance: number;
   /** Coffee stamps per reward, for legacy clients. */
@@ -74,6 +76,8 @@ export type CustomerEvent = {
   program_id: string;
   /** First name of the team member who served, if known (INV-13). */
   staff_name: string | null;
+  /** That card's balance right after this event (added for the History screen, AG-06). */
+  balance_after?: number;
 };
 
 export type Promotion = {
@@ -84,6 +88,8 @@ export type Promotion = {
   ends_at: string | null;
   active: boolean;
   created_at: string;
+  /** Photo of the product the offer is about, when there is one (design handoff). */
+  image_url?: string | null;
 };
 
 export type PurchaseResult = {
@@ -172,7 +178,7 @@ export type CustomerDataExport = {
     created_at: string;
     member_code: string;
   };
-  choices: { marketingOptIn: boolean; locationOptIn: boolean };
+  choices: { marketingOptIn: boolean; locationOptIn: boolean; cardPushOptIn?: boolean };
   cards: ProgramBalance[];
   history: CustomerEvent[];
 };
@@ -180,3 +186,28 @@ export type CustomerDataExport = {
 export type WalletStatus = { apple: boolean; appleHosted: boolean; google: boolean };
 
 export type ApiErrorBody = { error: string; field?: string; code?: string };
+
+export const ALLERGENS = [
+  "gluten", "milk", "eggs", "nuts", "peanuts", "soya", "sesame",
+  "fish", "crustaceans", "molluscs", "celery", "mustard", "sulphites", "lupin",
+] as const;
+export type Allergen = (typeof ALLERGENS)[number];
+
+export type Product = {
+  id: string;
+  slug: string;
+  name: string;
+  summary: string | null;
+  description: string;
+  priceCents: number;
+  /** The card it earns a stamp on, or null. */
+  programId: string | null;
+  imageUrl: string | null;
+  photoAlt: string | null;
+  onMenu: boolean;
+  soldOut: boolean;
+  /** Empty means "not confirmed yet: ask the team". */
+  allergens: Allergen[];
+  updatedAt: string;
+  updatedBy: string | null;
+};

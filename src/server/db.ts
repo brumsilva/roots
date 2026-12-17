@@ -4,9 +4,13 @@ import { databaseUrl, env, multiline } from "./env";
 
 // Timestamps leave the database as ISO strings so API types stay honest (§4.5).
 const parseTimestamptz = pg.types.getTypeParser(pg.types.builtins.TIMESTAMPTZ);
-pg.types.setTypeParser(pg.types.builtins.TIMESTAMPTZ, (value) =>
-  value === "infinity" || value === "-infinity" ? value : (parseTimestamptz(value) as Date).toISOString(),
-);
+// The module can be evaluated more than once per process (one copy per bundle layer), and each copy
+// wraps the parser it finds, so the wrapped parser may already return a string.
+pg.types.setTypeParser(pg.types.builtins.TIMESTAMPTZ, (value) => {
+  if (value === "infinity" || value === "-infinity") return value;
+  const parsed = parseTimestamptz(value) as Date | string;
+  return typeof parsed === "string" ? parsed : parsed.toISOString();
+});
 pg.types.setTypeParser(pg.types.builtins.DATE, (value) => value);
 
 /** Anything that can run a query: the pool or a client inside a transaction. */

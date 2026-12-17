@@ -41,6 +41,11 @@ export const DOMAIN_ERRORS = {
   PROFILE_NOT_FOUND: { status: 404, message: "We couldn’t find your card. Sign in again." },
   CUSTOMER_NOT_FOUND: { status: 404, message: "That customer doesn’t exist any more." },
   PROMOTION_NOT_FOUND: { status: 404, message: "That offer doesn’t exist any more." },
+  PRODUCT_NOT_FOUND: { status: 404, message: "That product doesn’t exist any more." },
+  RESET_LINK_EXPIRED: {
+    status: 410,
+    message: "Links work once, for 30 minutes. Ask for a new one and use the latest email.",
+  },
 } as const satisfies Record<string, { status: number; message: string; field?: string }>;
 
 export type DomainErrorCode = keyof typeof DOMAIN_ERRORS;

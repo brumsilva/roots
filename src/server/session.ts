@@ -2,6 +2,7 @@ import "server-only";
 import type { Route } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { MANAGERS, type StaffRole } from "@/lib/types";
 import { queryOne } from "./db";
 import { env, sessionSecret } from "./env";
@@ -42,6 +43,8 @@ export async function endSession(role: SessionRole) {
 async function claimsFor(role: SessionRole) {
   const token = (await cookies()).get(SESSION_COOKIES[role])?.value;
   if (!token) return null;
+  // Checking expiry reads the clock, which Cache Components only allows at request time.
+  await connection();
   return verifySessionToken(token, role, sessionSecret());
 }
 
@@ -113,6 +116,10 @@ export async function requireOwnerPage(): Promise<StaffUser> {
 
 export async function requireCustomerPage(returnTo: string): Promise<CustomerSession> {
   const customer = await currentCustomer();
-  if (!customer) redirect(`/join?mode=signin&next=${encodeURIComponent(returnTo)}` as Route);
+  if (!customer) {
+    // The installed app opens on its own welcome screen; the website uses /join.
+    if (returnTo === "/app" || returnTo.startsWith("/app/")) redirect("/app/start" as Route);
+    redirect(`/join?mode=signin&next=${encodeURIComponent(returnTo)}` as Route);
+  }
   return customer;
 }

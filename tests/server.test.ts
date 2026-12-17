@@ -334,6 +334,17 @@ describe("INV-10 opt-ins", () => {
     const rows = await db.query(`SELECT 1 FROM wallet_sync_queue WHERE member_id = $1`, [memberId]);
     assert.equal(rows.length, 1);
   });
+
+  it("keeps the card push choice unless the request sends it (older apps omit it)", async () => {
+    const { accountId } = await createCustomer();
+    const profile = await loyalty.getCustomerProfile(accountId);
+    assert.equal(profile?.member.card_push_opt_in, true);
+    const base = { firstName: "Marina", lastName: "Souza", gender: null, phone: profile!.phone, marketingOptIn: false, locationOptIn: false };
+    const off = await loyalty.updateCustomerProfile(accountId, { ...base, cardPushOptIn: false });
+    assert.equal(off.member.card_push_opt_in, false);
+    const legacy = await loyalty.updateCustomerProfile(accountId, base);
+    assert.equal(legacy.member.card_push_opt_in, false);
+  });
 });
 
 describe("accounts", () => {
@@ -531,5 +542,100 @@ describe("dashboard and customers", () => {
     assert.equal(detail.account.email, close.email);
     assert.equal(detail.history.length, 1);
     assert.equal(detail.wallet, null);
+  });
+});
+
+describe("password reset (Forgot, NewPassword)", () => {
+  let reset: typeof import("../src/server/password-reset");
+  before(async () => {
+    reset = await import("../src/server/password-reset");
+  });
+
+  const linkFor = async (email: string) => {
+    const row = await db.queryOne<{ payload: { url: string } }>(
+      `SELECT payload FROM email_queue WHERE recipient = $1 AND template = 'password_reset' ORDER BY created_at DESC LIMIT 1`,
+      [email],
+    );
+    return row?.payload.url.split("/reset/")[1];
+  };
+
+  it("queues nothing for an unknown email, and says nothing either", async () => {
+    await reset.requestPasswordReset("nobody@example.ie", "http://localhost");
+    assert.equal(await linkFor("nobody@example.ie"), undefined);
+  });
+
+  it("works once, signs out older sessions and stores only the hash", async () => {
+    const customer = await createCustomer();
+    await reset.requestPasswordReset(customer.email.toUpperCase(), "http://localhost");
+    const token = await linkFor(customer.email);
+    assert.ok(token);
+    assert.equal((await db.query(`SELECT 1 FROM password_resets WHERE token_hash = $1`, [token])).length, 0);
+    assert.deepEqual(await reset.peekPasswordReset(token), { email: customer.email });
+
+    await reset.resetPassword(token, "a brand new password");
+    const account = await db.queryOne<{ password_hash: string; sessions_valid_after: string }>(
+      `SELECT password_hash, sessions_valid_after FROM customer_accounts WHERE id = $1`,
+      [customer.accountId],
+    );
+    assert.ok(await passwords.verifyPassword("a brand new password", account!.password_hash));
+    assert.ok(Date.parse(account!.sessions_valid_after) > Date.now() - 60_000);
+    await expectDomainError(reset.resetPassword(token, "another password"), "RESET_LINK_EXPIRED");
+    assert.equal(await reset.peekPasswordReset(token), null);
+  });
+
+  it("only the newest link works, and an expired one is refused", async () => {
+    const customer = await createCustomer();
+    await reset.requestPasswordReset(customer.email, "http://localhost");
+    const first = await linkFor(customer.email);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    await reset.requestPasswordReset(customer.email, "http://localhost");
+    const second = await linkFor(customer.email);
+    assert.notEqual(first, second);
+    await expectDomainError(reset.resetPassword(first!, "a brand new password"), "RESET_LINK_EXPIRED");
+
+    await db.query(`UPDATE password_resets SET expires_at = now() - interval '1 second' WHERE account_id = $1`, [customer.accountId]);
+    await expectDomainError(reset.resetPassword(second!, "a brand new password"), "RESET_LINK_EXPIRED");
+  });
+});
+
+describe("products (Cardapio, PainelProduto)", () => {
+  let products: typeof import("../src/server/products");
+  before(async () => {
+    products = await import("../src/server/products");
+  });
+
+  it("serves the seeded menu in order, sold out included, allergens empty until confirmed", async () => {
+    const list = await products.menu();
+    assert.deepEqual(list.map((p) => p.slug), ["house-acai", "latte", "granola-bowl", "hot-sandwich", "banana-acai"]);
+    assert.equal(list.find((p) => p.slug === "hot-sandwich")?.soldOut, true);
+    assert.equal(list[0]?.priceCents, 990);
+    assert.equal(list[0]?.programId, "bowl");
+    assert.deepEqual(list[0]?.allergens, []);
+  });
+
+  it("creates, edits and takes a product off the menu, recording who changed it", async () => {
+    const staffId = await createStaff("manager", "Júlia Costa");
+    const created = await products.createProduct(
+      { name: "Açaí smoothie", summary: null, description: "", priceCents: 650, programId: null, onMenu: true, soldOut: false, allergens: ["milk"] },
+      staffId,
+    );
+    assert.equal(created.slug, "acai-smoothie");
+    assert.deepEqual(created.allergens, ["milk"]);
+    const edited = await products.updateProduct(created.id, { priceCents: 700, programId: "bowl", allergens: ["milk", "nuts"] }, staffId);
+    assert.equal(edited.priceCents, 700);
+    assert.equal(edited.programId, "bowl");
+    assert.deepEqual(edited.allergens, ["milk", "nuts"]);
+    assert.equal(edited.updatedBy, "Júlia");
+    const cleared = await products.updateProduct(created.id, { programId: null, onMenu: false }, staffId);
+    assert.equal(cleared.programId, null);
+    assert.ok(!(await products.menu()).some((p) => p.id === created.id));
+    assert.ok((await products.allProducts()).some((p) => p.id === created.id));
+  });
+
+  it("refuses an unknown card and an unknown product", async () => {
+    const staffId = await createStaff("owner");
+    const [first] = await products.menu();
+    await expectDomainError(products.updateProduct(first!.id, { programId: "tea" }, staffId), "UNKNOWN_PROGRAM");
+    await expectDomainError(products.updateProduct("00000000-0000-0000-0000-000000000000", { soldOut: true }, staffId), "PRODUCT_NOT_FOUND");
   });
 });

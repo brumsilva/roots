@@ -1,26 +1,113 @@
 @import "tailwindcss";
 
+/* Bramble tokens (design-handoff/tokens/tokens.css). Only these colours exist in the theme (AG-07). */
+@theme {
+  --color-*: initial;
+  --color-surface: #fcf4e2;
+  --color-surface-raised: #fffaf0;
+  --color-ink: #282627;
+  --color-ink-muted: #5e5459;
+  --color-line: #e6d9c3;
+  --color-field-border: #8a7d80;
+  --color-berry: #653870;
+  --color-on-berry: #fcf4e2;
+  --color-berry-soft: #e5c6cd;
+  --color-peach: #f4c19d;
+  --color-terracotta: #e79473;
+  --color-blush: #f4c6ce;
+  --color-mauve: #b47c98;
+  --color-lilac: #b99bc0;
+  --color-error: #b42318;
+  --color-white: #ffffff;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-display: var(--font-titan), "Arial Rounded MT Bold", system-ui, sans-serif;
+  --font-sans: var(--font-dm), system-ui, sans-serif;
+  --font-serif: var(--font-dm-serif), Georgia, serif;
+  --font-hand: var(--font-patrick), "Comic Sans MS", cursive;
+
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 28px;
+  --radius-pill: 999px;
+  --shadow-pop: 0 4px 0 #282627;
+  --shadow-sticker: 0 0 0 4px #fff, 0 2px 6px rgb(40 38 39 / 0.18);
+}
+
+/* The prototype's own stylesheets: classes and measurements match the approved screens exactly. */
+@import "../styles/roots.css";
+@import "../styles/bramble.css";
+
+/* App-level adjustments. The prototype renders phones at a fixed 390 × 844 canvas. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --font-display: var(--font-titan), "Arial Rounded MT Bold", system-ui, sans-serif;
+  --font-sans: var(--font-dm), system-ui, sans-serif;
+  --font-serif: var(--font-dm-serif), Georgia, serif;
+  --font-hand: var(--font-patrick), "Comic Sans MS", cursive;
+  color-scheme: light; /* No dark mode in this design (01-design-system.md). */
+  -webkit-tap-highlight-color: transparent;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html,
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-size-adjust: 100%;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Phone screens fill the viewport, up to the design width plus a little. */
+.tela {
+  width: 100%;
+  max-width: 430px;
+  height: 100dvh;
+  margin: 0 auto;
+}
+@media (min-width: 431px) {
+  .tela {
+    box-shadow: 0 0 0 2px var(--line);
   }
 }
+.tela .rola {
+  padding-top: max(56px, calc(env(safe-area-inset-top) + 12px));
+}
+.tela .barra {
+  padding-bottom: env(safe-area-inset-bottom);
+}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* A full-width poster track: each poster is as wide as the screen. */
+.pst {
+  flex: 0 0 100%;
+}
+
+/* Links that look like the prototype's anchors. */
+a.li,
+a.lin,
+a.oferta {
+  color: inherit;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Reduce Motion: everything appears in its final state (03-animacoes.md). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
 }

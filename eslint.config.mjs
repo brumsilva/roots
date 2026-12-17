@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Scratch files and the design prototypes (reference only, not app code).
+    ".context/**",
+    "design-handoff/**",
   ]),
 ]);
 
