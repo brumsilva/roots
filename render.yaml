@@ -1,0 +1,36 @@
+# A free preview on Render (Frankfurt), with the database on Supabase in the EU.
+# See docs/deploy-free-preview.md. Nothing here holds a secret: values marked `sync: false`
+# are typed in the Render dashboard.
+services:
+  - type: web
+    name: roots
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    healthCheckPath: /api/health
+    autoDeploy: false
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL
+        value: "true"
+      - key: PG_POOL_MAX
+        value: "3"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: JOBS_SECRET
+        generateValue: true
+      - key: STAFF_EMAIL
+        sync: false
+      - key: STAFF_PASSWORD
+        sync: false
+      - key: CAFE_NAME
+        value: Roots
+      - key: CAFE_TIME_ZONE
+        value: Europe/Dublin
+      - key: PUBLIC_BASE_URL
+        sync: false

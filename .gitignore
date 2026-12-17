@@ -48,3 +48,8 @@ next-env.d.ts
 
 # Copied from node_modules by scripts/copy-scanner-wasm.mjs
 /public/vendor/
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/

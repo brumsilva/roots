@@ -10,3 +10,5 @@ package-lock.json
 src/styles/roots.css
 src/styles/bramble.css
 *.md
+test-results/
+playwright-report/
