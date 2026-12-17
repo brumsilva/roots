@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 import type { ProductBody, ProductPatch } from "@/lib/schemas";
 import type { Allergen, Product } from "@/lib/types";
 import { DomainError } from "./api-errors";
-import { type Db, pool, query, queryOne, withTransaction } from "./db";
+import { type Db, type Tx, pool, query, queryOne, withTransaction } from "./db";
 import { logStaffAction } from "./operations/team-log";
 
 // Menu products (design handoff phase 6). Customers read; managers and owners edit (04-regras-e-api.md).
@@ -96,14 +96,18 @@ async function checkProgram(db: Db, programId: string | null | undefined) {
   if (!found) throw new DomainError("UNKNOWN_PROGRAM");
 }
 
-export async function createProduct(input: ProductBody, staffId: string): Promise<Product> {
+/** The photo fields are optional for older callers. */
+type NewProduct = Omit<ProductBody, "imageUrl" | "photoAlt"> & Partial<Pick<ProductBody, "imageUrl" | "photoAlt">>;
+
+export async function createProduct(input: NewProduct, staffId: string): Promise<Product> {
   const id = await withTransaction(async (tx) => {
     await checkProgram(tx, input.programId);
     const taken = await queryOne(`SELECT 1 FROM products WHERE slug = $1`, [slugify(input.name)], tx);
     const slug = taken ? `${slugify(input.name)}-${randomBytes(3).toString("hex")}` : slugify(input.name);
     const row = await queryOne<{ id: string }>(
-      `INSERT INTO products (slug, name, summary, description, price_cents, program_id, on_menu, sold_out, updated_by, position)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, (SELECT COALESCE(max(position), 0) + 1 FROM products))
+      `INSERT INTO products (slug, name, summary, description, price_cents, program_id, on_menu, sold_out, updated_by,
+                             image_url, photo_alt, position)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, (SELECT COALESCE(max(position), 0) + 1 FROM products))
        RETURNING id`,
       [
         slug,
@@ -115,10 +119,13 @@ export async function createProduct(input: ProductBody, staffId: string): Promis
         input.onMenu,
         input.soldOut,
         staffId,
+        input.imageUrl ?? null,
+        input.photoAlt ?? null,
       ],
       tx,
     );
     await setAllergens(tx, row!.id, input.allergens);
+    if (input.recipe) await setRecipe(tx, row!.id, input.recipe);
     await logStaffAction({ staffId, area: "menu", action: `Added ${input.name} to the products` }, tx);
     return row!.id;
   });
@@ -149,10 +156,12 @@ export async function updateProduct(id: string, patch: ProductPatch, staffId: st
       ["price_cents", patch.priceCents],
       ["on_menu", patch.onMenu],
       ["sold_out", patch.soldOut],
+      ["photo_alt", patch.photoAlt],
     ];
     const sets = columns.filter(([, value]) => value !== undefined);
     // program_id can be set to null on purpose ("Nothing"), so it is checked with `in`.
     if ("programId" in patch && patch.programId !== undefined) sets.push(["program_id", patch.programId]);
+    if (patch.imageUrl !== undefined) sets.push(["image_url", patch.imageUrl]);
     sets.push(["updated_by", staffId]);
     await query(
       `UPDATE products SET ${sets.map(([column], index) => `${column} = $${index + 2}`).join(", ")} WHERE id = $1`,
@@ -160,7 +169,53 @@ export async function updateProduct(id: string, patch: ProductPatch, staffId: st
       tx,
     );
     if (patch.allergens) await setAllergens(tx, id, patch.allergens);
+    if (patch.recipe) await setRecipe(tx, id, patch.recipe);
     await logStaffAction({ staffId, area: "menu", action: productAction(current.name, patch) }, tx);
   });
   return (await productBy("id", id))!;
+}
+
+export type RecipeLine = { itemId: string; name: string; unit: string; amount: string; level: number };
+
+async function setRecipe(tx: Tx, productId: string, rows: { itemId: string; amount: string }[]) {
+  if (rows.length) {
+    const known = await query<{ id: string }>(
+      `SELECT id FROM stock_items WHERE id = ANY($1::uuid[]) AND active`,
+      [rows.map((r) => r.itemId)],
+      tx,
+    );
+    if (known.length !== rows.length) throw new DomainError("STOCK_ITEM_NOT_FOUND");
+  }
+  await query(`DELETE FROM product_recipes WHERE product_id = $1`, [productId], tx);
+  await query(
+    `INSERT INTO product_recipes (product_id, item_id, amount)
+     SELECT $1, item_id, amount FROM unnest($2::uuid[], $3::text[]) AS r(item_id, amount)`,
+    [productId, rows.map((r) => r.itemId), rows.map((r) => r.amount)],
+    tx,
+  );
+}
+
+/** PainelProduto "What one uses", with what is on the shelf now. */
+export async function recipeFor(productId: string, db: Db = pool()): Promise<RecipeLine[]> {
+  return query<RecipeLine>(
+    `SELECT r.item_id AS "itemId", i.name, i.unit, r.amount,
+            COALESCE((SELECT SUM(m.delta) FROM stock_movements m WHERE m.item_id = i.id), 0)::int AS level
+       FROM product_recipes r JOIN stock_items i ON i.id = r.item_id
+      WHERE r.product_id = $1
+      ORDER BY i.position, i.name`,
+    [productId],
+    db,
+  );
+}
+
+/** PainelProdutos "Uses from stock": "Açaí 250 g, Strawberries 60 g" per product. */
+export async function recipeSummaries(db: Db = pool()): Promise<Map<string, string>> {
+  const rows = await query<{ product_id: string; summary: string }>(
+    `SELECT r.product_id, string_agg(i.name || ' ' || r.amount, ', ' ORDER BY i.position, i.name) AS summary
+       FROM product_recipes r JOIN stock_items i ON i.id = r.item_id
+      GROUP BY r.product_id`,
+    [],
+    db,
+  );
+  return new Map(rows.map((row) => [row.product_id, row.summary]));
 }

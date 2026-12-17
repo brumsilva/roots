@@ -1078,3 +1078,48 @@ describe("offers: extra stamps on the server (PainelPromocao, 04-regras-e-api.md
     );
   });
 });
+
+describe("recipes and running out (PainelProduto, PainelProdutos)", () => {
+  it("saves what one uses and marks the product sold out when a count runs out", async () => {
+    const products = await import("../src/server/products");
+    const stock = await import("../src/server/operations/stock");
+    const managerId = await createStaff("manager", "Júlia Moreira");
+    const bananas = (await stock.stockItems()).find((i) => i.name === "Bananas")!;
+    const created = await products.createProduct(
+      {
+        name: `Banana bread ${unique()}`,
+        summary: null,
+        description: "",
+        priceCents: 450,
+        programId: null,
+        onMenu: true,
+        soldOut: false,
+        allergens: ["gluten"],
+        recipe: [{ itemId: bananas.id, amount: "1" }],
+      },
+      managerId,
+    );
+    assert.deepEqual(
+      (await products.recipeFor(created.id)).map((r) => [r.name, r.amount]),
+      [["Bananas", "1"]],
+    );
+    assert.equal((await products.recipeSummaries()).get(created.id), "Bananas 1");
+
+    const counted = await stock.recordCount({
+      counts: [{ itemId: bananas.id, counted: 0 }],
+      reason: "waste",
+      staffId: managerId,
+    });
+    assert.equal(counted.menuChanged, true);
+    assert.equal((await products.productBy("id", created.id))?.soldOut, true);
+
+    await expectDomainError(
+      products.updateProduct(
+        created.id,
+        { recipe: [{ itemId: "00000000-0000-0000-0000-000000000000", amount: "1" }] },
+        managerId,
+      ),
+      "STOCK_ITEM_NOT_FOUND",
+    );
+  });
+});

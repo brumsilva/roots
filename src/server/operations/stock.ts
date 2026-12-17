@@ -96,7 +96,7 @@ export async function recordCount(input: {
   reason: CountReason;
   staffId: string;
   idempotencyKey?: string;
-}): Promise<{ items: StockItem[]; replayed: boolean }> {
+}): Promise<{ items: StockItem[]; replayed: boolean; menuChanged: boolean }> {
   return withTransaction(async (tx) => {
     const items = await lockItems(
       tx,
@@ -122,6 +122,28 @@ export async function recordCount(input: {
       if (!inserted) replayed = true;
       else if (delta) changed.push(`${item.name} ${delta > 0 ? "+" : "−"}${Math.abs(delta)}`);
     }
+    // "When an ingredient runs out, the product leaves the menu by itself" (PainelProdutos).
+    const empty = input.counts.filter((count) => count.counted === 0).map((count) => count.itemId);
+    const soldOut = empty.length
+      ? await query<{ name: string }>(
+          `UPDATE products SET sold_out = true, updated_by = $2
+            WHERE NOT sold_out AND id IN (SELECT product_id FROM product_recipes WHERE item_id = ANY($1::uuid[]))
+            RETURNING name`,
+          [empty, input.staffId],
+          tx,
+        )
+      : [];
+    if (soldOut.length) {
+      await logStaffAction(
+        {
+          staffId: input.staffId,
+          area: "menu",
+          action: `Marked ${soldOut.map((p) => p.name).join(", ")} as sold out`,
+          detail: "An ingredient ran out in the stock count.",
+        },
+        tx,
+      );
+    }
     if (!replayed) {
       await logStaffAction(
         {
@@ -133,7 +155,7 @@ export async function recordCount(input: {
         tx,
       );
     }
-    return { items: await stockItems(tx), replayed };
+    return { items: await stockItems(tx), replayed, menuChanged: soldOut.length > 0 };
   });
 }
 

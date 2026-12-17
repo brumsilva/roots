@@ -12,7 +12,7 @@ import type { Allergen, Product } from "@/lib/types";
 import { useCustomer } from "./customer-context";
 import { NavCliente } from "./nav-cliente";
 
-const ALLERGEN_LABEL: Record<Allergen, string> = {
+export const ALLERGEN_LABEL: Record<Allergen, string> = {
   gluten: "Gluten",
   milk: "Milk",
   eggs: "Eggs",
@@ -28,7 +28,6 @@ const ALLERGEN_LABEL: Record<Allergen, string> = {
   sulphites: "Sulphites",
   lupin: "Lupin",
 };
-export { ALLERGEN_LABEL };
 
 /** design-handoff/source/Produto: photo, price sticker, the stamp it earns and allergens. */
 export function ProductScreen({ product }: { product: Product }) {

@@ -204,6 +204,22 @@ const productFields = {
   onMenu: z.boolean(),
   soldOut: z.boolean(),
   allergens: z.array(z.enum(ALLERGENS)).max(14),
+  // PainelProduto "Change photo" picks one of the shop's photos (no uploads yet).
+  imageUrl: z
+    .string()
+    .regex(/^\/photos\/[\w.-]+\.(jpg|jpeg|png|webp)$/, "Pick one of the photos.")
+    .nullable(),
+  photoAlt: z.string().trim().max(160, "Keep it under 160 characters.").nullable(),
+  /** "What one uses": stock items and a free-text amount, like "250 g". */
+  recipe: z
+    .array(
+      z.object({
+        itemId: z.uuid({ message: "Pick an ingredient." }),
+        amount: z.string().trim().min(1, "Say how much.").max(40, "Keep it under 40 characters."),
+      }),
+    )
+    .max(20)
+    .refine((rows) => new Set(rows.map((r) => r.itemId)).size === rows.length, "Each ingredient once."),
 };
 export const productSchema = z.object({
   ...productFields,
@@ -212,6 +228,9 @@ export const productSchema = z.object({
   onMenu: productFields.onMenu.default(true),
   soldOut: productFields.soldOut.default(false),
   allergens: productFields.allergens.default([]),
+  imageUrl: productFields.imageUrl.default(null),
+  photoAlt: productFields.photoAlt.default(null),
+  recipe: productFields.recipe.optional(),
 });
 export type ProductBody = z.infer<typeof productSchema>;
 /** PATCH: only what is sent changes. */
