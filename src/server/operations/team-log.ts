@@ -58,3 +58,40 @@ export const STAFF_SHORT_NAME = `COALESCE(
   NULLIF(btrim(split_part(btrim(s.name), ' ', 1) || ' ' ||
     COALESCE(NULLIF(left(regexp_replace(btrim(s.name), '^\\S+\\s*', ''), 1), '') || '.', '')), ''),
   'Team')`;
+
+/**
+ * PainelAtividades "Log": the team log plus every sale and reward from the ledger, newest first.
+ * Customers appear as first name and last initial (INV-13).
+ */
+export async function activityLog(
+  options: { area?: LogArea; limit?: number } = {},
+  db: Db = pool(),
+): Promise<LogEntry[]> {
+  const area = options.area ?? null;
+  return query<LogEntry>(
+    `SELECT * FROM (
+       SELECT a.id::text, a.area, a.action, a.detail, a.created_at AS at, s.role, ${STAFF_SHORT_NAME} AS who
+         FROM staff_audit a JOIN staff s ON s.id = a.staff_id
+        WHERE ($1::text IS NULL OR a.area = $1)
+       UNION ALL
+       SELECT e.id::text, 'stamps', CASE e.event_type
+                WHEN 'purchase' THEN 'Added ' || e.stamps_delta || ' ' || lower(p.name) || ' stamp' ||
+                                      CASE WHEN e.stamps_delta = 1 THEN '' ELSE 's' END || ' to ' || c.name
+                ELSE 'Redeemed ' || p.reward || ' for ' || c.name END,
+              e.note, e.created_at, s.role, ${STAFF_SHORT_NAME}
+         FROM loyalty_events e
+         JOIN staff s ON s.id = e.staff_id
+         JOIN loyalty_programs p ON p.id = e.program_id
+         JOIN members m ON m.id = e.member_id
+         LEFT JOIN LATERAL (
+           SELECT COALESCE(a.first_name || ' ' || left(a.last_name, 1) || '.', 'a card') AS name
+             FROM (SELECT 1) one LEFT JOIN customer_accounts a ON a.id = m.account_id
+         ) c ON true
+        WHERE e.event_type IN ('purchase', 'redemption') AND ($1::text IS NULL OR $1 = 'stamps')
+     ) log
+     ORDER BY at DESC
+     LIMIT $2`,
+    [area, Math.min(options.limit ?? 100, 200)],
+    db,
+  );
+}

@@ -276,3 +276,21 @@ export const programRuleSchema = z.object({
   avgPriceCents: cents,
   rewardPriceCents: cents,
 });
+
+/** PtTask (managers). Notes are handover notes shown on the counter's Tasks tab. */
+export const newTaskSchema = z.object({
+  kind: z.enum(["task", "note"]).default("task"),
+  title: z.string().trim().min(2, "Say what needs doing.").max(120, "Keep it under 120 characters."),
+  detail: z.string().trim().max(500).default(""),
+  repeat: z.enum(["once", "opening", "closing", "weekly"]).default("once"),
+  dueAt: z.iso.datetime({ offset: true }).nullish(),
+  assigneeId: z.uuid().nullish(),
+  link: z.enum(["stock"]).nullish(),
+});
+
+export const stockOrderSchema = z.object({
+  items: z
+    .array(z.object({ itemId: z.uuid(), quantity: z.number().int().min(1).max(9999) }))
+    .min(1, "Nothing to order.")
+    .max(100),
+});

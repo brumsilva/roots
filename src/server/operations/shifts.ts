@@ -93,3 +93,12 @@ export async function currentLocation(
   );
   return row ?? { id: "", name: "Roots", opensAt: "07:30", closesAt: "17:00" };
 }
+
+/** Everyone with access, for "Who" pickers (PtTask). */
+export async function activeStaff(db: Db = pool()): Promise<{ id: string; who: string; role: StaffRole }[]> {
+  return query(
+    `SELECT s.id, s.role, ${STAFF_SHORT_NAME} AS who FROM staff s WHERE s.active ORDER BY s.name NULLS LAST`,
+    [],
+    db,
+  );
+}

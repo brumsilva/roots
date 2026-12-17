@@ -1,9 +1,9 @@
 import { connection } from "next/server";
 import type { NextRequest } from "next/server";
-import { taskCheckSchema } from "@/lib/schemas";
-import { STAFF_ROLES } from "@/lib/types";
+import { newTaskSchema, taskCheckSchema } from "@/lib/schemas";
+import { MANAGERS, STAFF_ROLES } from "@/lib/types";
 import { handle, json, parseBody } from "@/server/http";
-import { handoverNotes, setTaskDone, tasksForToday } from "@/server/operations/tasks";
+import { createTask, handoverNotes, setTaskDone, tasksForToday } from "@/server/operations/tasks";
 import { requireStaff } from "@/server/session";
 
 /** BalcaoTarefas: today's tasks for whoever is signed in, and the handover notes. */
@@ -19,4 +19,11 @@ export const PATCH = handle(async (request: NextRequest) => {
   const staff = await requireStaff(STAFF_ROLES);
   const body = await parseBody(request, taskCheckSchema);
   return json(await setTaskDone({ taskId: body.id, done: body.done, staffId: staff.id }));
+});
+
+/** PtTask: owners and managers add tasks and notes. */
+export const POST = handle(async (request: NextRequest) => {
+  const staff = await requireStaff(MANAGERS);
+  const body = await parseBody(request, newTaskSchema);
+  return json(await createTask(body, staff.id), { status: 201 });
 });

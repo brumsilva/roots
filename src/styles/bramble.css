@@ -25,7 +25,7 @@ body { margin: 0; font-family: var(--font-sans); background: var(--surface); col
 .brm-chip-tick { font-size: 12px; }
 
 /* Badge */
-.brm-badge { display: inline-block; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 4px var(--space-2); border-radius: var(--radius-pill); }
+.brm-badge { display: inline-block; white-space: nowrap; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 4px var(--space-2); border-radius: var(--radius-pill); }
 .brm-badge-berry { background: var(--berry); color: var(--on-berry); }
 .brm-badge-soft { background: var(--berry-soft); color: var(--ink); }
 .brm-badge-peach { background: var(--peach); color: var(--on-accent); }

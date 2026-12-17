@@ -1123,3 +1123,65 @@ describe("recipes and running out (PainelProduto, PainelProdutos)", () => {
     );
   });
 });
+
+describe("stock panel and activity log (PainelEstoque, PainelAtividades)", () => {
+  it("suggests an order back to twice the minimum, then stops once it is on order", async () => {
+    const stock = await import("../src/server/operations/stock");
+    const staffId = await createStaff("manager", "Júlia Moreira");
+    const item = await db.queryOne<{ id: string }>(
+      `INSERT INTO stock_items (name, unit, minimum, location_id)
+       SELECT $1, 'bags', 5, id FROM locations ORDER BY created_at LIMIT 1 RETURNING id`,
+      [`Granola ${unique()}`],
+    );
+    assert.ok(item);
+    await stock.recordDelivery({ items: [{ itemId: item.id, quantity: 9 }], staffId });
+    await stock.recordCount({ counts: [{ itemId: item.id, counted: 2 }], reason: "unrecorded", staffId });
+
+    const before = (await stock.stockInsights()).find((i) => i.id === item.id);
+    assert.equal(before?.level, 2);
+    assert.equal(before?.suggested, 8);
+    assert.equal(before?.perDay, 7 / 14);
+    assert.equal(before?.daysLeft, 4);
+
+    const after = (await stock.orderSuggested([{ itemId: item.id, quantity: 8 }], staffId)).find(
+      (i) => i.id === item.id,
+    );
+    assert.equal(after?.onOrder, 8);
+    assert.equal(after?.suggested, 0);
+    assert.equal((await stock.latestMovements(1))[0]?.who, "Júlia");
+  });
+
+  it("puts sales in the log by first name and initial, and the area filter leaves them out", async () => {
+    const log = await import("../src/server/operations/team-log");
+    const staffId = await createStaff("barista", "Ana Costa");
+    const customer = await createCustomer({ firstName: "Pedro", lastName: "Lima" });
+    await loyalty.recordPurchase({ code: customer.memberCode, items: { coffee: 2 }, staffId });
+
+    const sale = (await log.activityLog({ area: "stamps", limit: 50 })).find(
+      (e) => e.action === "Added 2 coffee stamps to Pedro L.",
+    );
+    assert.equal(sale?.who, "Ana C.");
+    const stockOnly = await log.activityLog({ area: "stock", limit: 200 });
+    assert.ok(stockOnly.every((e) => e.area === "stock"));
+    assert.ok(!JSON.stringify(sale).includes("@example.ie"));
+  });
+
+  it("lets a manager add a task for someone who is active, and nobody else", async () => {
+    const tasks = await import("../src/server/operations/tasks");
+    const managerId = await createStaff("manager");
+    const baristaId = await createStaff("barista", "Ana Costa");
+    const { id } = await tasks.createTask(
+      { kind: "task", title: "Descale the machine", detail: "", repeat: "weekly", assigneeId: baristaId },
+      managerId,
+    );
+    assert.ok((await tasks.allTasks()).some((t) => t.id === id && t.repeat === "weekly"));
+    await db.query(`UPDATE staff SET active = false WHERE id = $1`, [baristaId]);
+    await expectDomainError(
+      tasks.createTask(
+        { kind: "task", title: "Wipe the tables", detail: "", repeat: "once", assigneeId: baristaId },
+        managerId,
+      ),
+      "STAFF_NOT_FOUND",
+    );
+  });
+});

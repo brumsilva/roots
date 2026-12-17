@@ -234,3 +234,65 @@ export async function orderStock(input: { itemId: string; quantity: number; staf
     return (await lockItems(tx, [input.itemId])).get(input.itemId)!;
   });
 }
+
+export type StockInsight = StockItem & {
+  /** Average used per day over the last 14 days (waste, unrecorded use and counts that came up short). */
+  perDay: number;
+  /** Days until it runs out at that pace; null when nothing was used. */
+  daysLeft: number | null;
+  /** Suggested order: back to twice the minimum, when it is under the minimum and not on order. */
+  suggested: number;
+};
+
+/** PainelEstoque. */
+export async function stockInsights(db: Db = pool()): Promise<StockInsight[]> {
+  const [items, usage] = await Promise.all([
+    stockItems(db),
+    query<{ item_id: string; used: number }>(
+      `SELECT item_id, -SUM(delta)::int AS used FROM stock_movements
+        WHERE delta < 0 AND created_at > now() - interval '14 days' GROUP BY item_id`,
+      [],
+      db,
+    ),
+  ]);
+  const used = new Map(usage.map((u) => [u.item_id, u.used]));
+  return items.map((item) => {
+    const perDay = (used.get(item.id) ?? 0) / 14;
+    const level = Math.max(0, item.level);
+    return {
+      ...item,
+      perDay,
+      daysLeft: perDay > 0 ? Math.floor(level / perDay) : null,
+      suggested: item.onOrder === 0 && level < item.minimum ? item.minimum * 2 - level : 0,
+    };
+  });
+}
+
+export type Movement = {
+  id: string;
+  item: string;
+  kind: string;
+  delta: number;
+  who: string;
+  at: string;
+  note: string | null;
+};
+
+/** "Latest changes" on PainelEstoque. */
+export async function latestMovements(limit = 8, db: Db = pool()): Promise<Movement[]> {
+  return query<Movement>(
+    `SELECT m.id, i.name AS item, m.kind, m.delta, m.note, m.created_at AS at,
+            COALESCE(NULLIF(split_part(btrim(s.name), ' ', 1), ''), 'Team') AS who
+       FROM stock_movements m JOIN stock_items i ON i.id = m.item_id JOIN staff s ON s.id = m.staff_id
+      WHERE m.delta <> 0
+      ORDER BY m.created_at DESC LIMIT $1`,
+    [limit],
+    db,
+  );
+}
+
+/** "Mark as ordered" for the suggested order (managers). */
+export async function orderSuggested(lines: { itemId: string; quantity: number }[], staffId: string) {
+  for (const line of lines) await orderStock({ ...line, staffId });
+  return stockInsights();
+}
