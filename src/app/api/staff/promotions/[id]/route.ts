@@ -8,9 +8,9 @@ import { requireStaff } from "@/server/session";
 
 /** API-S12: pause or resume. */
 export const PATCH = handle(async (request: NextRequest, context: RouteContext<"/api/staff/promotions/[id]">) => {
-  await requireStaff(MANAGERS);
+  const staff = await requireStaff(MANAGERS);
   const parsed = uuidSchema.safeParse((await context.params).id);
   if (!parsed.success) throw new DomainError("PROMOTION_NOT_FOUND");
   const { active } = await parseBody(request, promotionPatchSchema);
-  return json(await setPromotionActive(parsed.data, active));
+  return json(await setPromotionActive(parsed.data, active, staff.id));
 });

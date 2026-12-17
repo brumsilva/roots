@@ -1,12 +1,10 @@
-import type { Metadata, Route } from "next";
-import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { Icon } from "@/components/brand/icons";
 import { STAMP_TILT, StampSticker } from "@/components/brand/stamps";
 import { CustomerFix } from "@/components/staff/customer-fix";
-import { PanelHeader } from "@/components/staff/panel-header";
+import { PanelBack, PanelHeader } from "@/components/staff/panel-header";
 import { dateAndClock } from "@/lib/format";
 import { displayPhone } from "@/lib/phone";
 import { uuidSchema } from "@/lib/schemas";
@@ -69,25 +67,7 @@ async function Customer({ params }: { params: Promise<{ id: string }> }) {
     <>
       <PanelHeader
         field="var(--peach)"
-        top={
-          <Link
-            className="foco"
-            href={"/staff/customers" as Route}
-            style={{
-              display: "inline-flex",
-              gap: "8px",
-              alignItems: "center",
-              minHeight: "44px",
-              color: "inherit",
-              fontWeight: "700",
-              textDecoration: "none",
-              marginBottom: "8px",
-            }}
-          >
-            <Icon name="back" size={20} />
-            Customers
-          </Link>
-        }
+        top={<PanelBack href="/staff/customers">Customers</PanelBack>}
         title={name}
         line={`${account.email}, ${displayPhone(account.phone)}. Member since ${since(member.created_at)}.`}
         actions={<CustomerFix code={member.member_code} programs={member.programs} />}

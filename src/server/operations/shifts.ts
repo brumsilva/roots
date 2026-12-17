@@ -82,11 +82,14 @@ export async function addShift(input: { staffId: string; startsAt: string; endsA
 }
 
 /** The café the counter is at. One shop for now (multi-shop is out of scope, spec §12). */
-export async function currentLocation(db: Db = pool()): Promise<{ id: string; name: string }> {
-  const row = await queryOne<{ id: string; name: string }>(
-    `SELECT id, name FROM locations WHERE active ORDER BY created_at LIMIT 1`,
+export async function currentLocation(
+  db: Db = pool(),
+): Promise<{ id: string; name: string; opensAt: string; closesAt: string }> {
+  const row = await queryOne<{ id: string; name: string; opensAt: string; closesAt: string }>(
+    `SELECT id, name, to_char(opens_at, 'HH24:MI') AS "opensAt", to_char(closes_at, 'HH24:MI') AS "closesAt"
+       FROM locations WHERE active ORDER BY created_at LIMIT 1`,
     [],
     db,
   );
-  return row ?? { id: "", name: "Roots" };
+  return row ?? { id: "", name: "Roots", opensAt: "07:30", closesAt: "17:00" };
 }

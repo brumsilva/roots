@@ -1,6 +1,8 @@
 import "server-only";
+import { overlapToday } from "@/lib/offers";
 import { type Db, pool, query, queryOne } from "../db";
 import { env } from "../env";
+import { listPromotions } from "../loyalty/promotions";
 
 // PainelGeral. Everything is read from the ledgers; nothing here is stored.
 
@@ -23,7 +25,7 @@ export type Overview = {
 
 export async function overview(db: Db = pool()): Promise<Overview> {
   const { CAFE_TIME_ZONE: tz, REWARD_UNIT_COST_EUR } = env();
-  const [summary, days, lowStock, lateTasks, location] = await Promise.all([
+  const [summary, days, lowStock, lateTasks, location, offers] = await Promise.all([
     queryOne<{
       has_stamps: boolean;
       cards: number;
@@ -89,6 +91,7 @@ export async function overview(db: Db = pool()): Promise<Overview> {
       [],
       db,
     ),
+    listPromotions(db),
   ]);
   if (!summary) throw new Error("overview summary returned nothing");
 
@@ -101,6 +104,14 @@ export async function overview(db: Db = pool()): Promise<Overview> {
       detail: `${Math.max(0, item.level)} ${item.unit}, keep at least ${item.minimum}`,
     })),
   ];
+  const clash = overlapToday(offers, new Date());
+  if (clash) {
+    needsYou.push({
+      kind: "offers",
+      title: "Two offers overlap today",
+      detail: `${clash.a.title} and ${clash.b.title}`,
+    });
+  }
   if (lateTasks.length) {
     needsYou.push({
       kind: "tasks",

@@ -962,3 +962,119 @@ describe("loyalty rule versions (PainelFidelidade, PtPublish)", () => {
     );
   });
 });
+
+describe("offers: extra stamps on the server (PainelPromocao, 04-regras-e-api.md)", () => {
+  it("doubles stamps while an offer runs, the biggest offer wins, and the daily limit holds", async () => {
+    const managerId = await createStaff("manager", "Júlia Moreira");
+    const baristaId = await createStaff();
+    const created: string[] = [];
+    const offer = async (input: Partial<import("../src/server/loyalty").NewPromotion>) => {
+      const row = await loyalty.createPromotion(
+        {
+          title: "Double coffee stamps",
+          message: "Every coffee counts twice.",
+          active: true,
+          kind: "stamps",
+          programs: ["coffee"],
+          ...input,
+        },
+        managerId,
+      );
+      created.push(row.id);
+      return row;
+    };
+    const coffee = (programs: { id: string; balance: number }[]) => balanceOf(programs, "coffee");
+    try {
+      const double = await offer({ dailyLimit: 2 });
+      const customer = await createCustomer();
+
+      // 3 coffees with a limit of 2 a day: 2 doubled, 1 plain.
+      const first = await loyalty.recordPurchase({
+        code: customer.memberCode,
+        items: { coffee: 3, bowl: 1 },
+        staffId: baristaId,
+      });
+      assert.equal(coffee(first.result.programs), 5);
+      assert.equal(balanceOf(first.result.programs, "bowl"), 1);
+      assert.equal(first.result.awarded, 5);
+      const row = await db.queryOne<{ items: number; stamps_delta: number; promotion_id: string; note: string }>(
+        `SELECT items, stamps_delta, promotion_id, note FROM loyalty_events
+          WHERE member_id = (SELECT id FROM members WHERE member_code = $1) AND program_id = 'coffee'`,
+        [customer.memberCode],
+      );
+      assert.deepEqual([row!.items, row!.stamps_delta, row!.promotion_id], [3, 5, double.id]);
+      assert.match(row!.note, /3 × coffee from the counter, Double coffee stamps/);
+      const second = await loyalty.recordPurchase({
+        code: customer.memberCode,
+        items: { coffee: 1 },
+        staffId: baristaId,
+      });
+      assert.equal(coffee(second.result.programs), 6);
+
+      // Two offers at once don't add up: the bigger one counts.
+      const triple = await offer({ title: "Triple coffee" });
+      await db.query(`UPDATE promotions SET multiplier = 3 WHERE id = $1`, [triple.id]);
+      const other = await createCustomer();
+      const key = `offer-${unique()}`;
+      const sale = await loyalty.recordPurchase({
+        code: other.memberCode,
+        items: { coffee: 1 },
+        staffId: baristaId,
+        idempotencyKey: key,
+      });
+      assert.equal(coffee(sale.result.programs), 3);
+
+      // A retry after the offer ends is still the same sale: it counts once, with the original stamps.
+      await loyalty.setPromotionActive(triple.id, false, managerId);
+      await loyalty.setPromotionActive(double.id, false, managerId);
+      const retry = await loyalty.recordPurchase({
+        code: other.memberCode,
+        items: { coffee: 1 },
+        staffId: baristaId,
+        idempotencyKey: key,
+      });
+      assert.equal(retry.replayed, true);
+      assert.equal(coffee(retry.result.programs), 3);
+      assert.equal(retry.result.awarded, 3);
+
+      // Not today, or not this card: plain stamps.
+      const { today } = (await db.queryOne<{ today: number }>(
+        `SELECT extract(isodow FROM now() AT TIME ZONE 'Europe/Dublin')::int AS today`,
+      ))!;
+      await offer({ days: [(today % 7) + 1] });
+      await offer({ programs: ["sandwich"] });
+      const plain = await loyalty.recordPurchase({ code: other.memberCode, items: { coffee: 1 }, staffId: baristaId });
+      assert.equal(coffee(plain.result.programs), 4);
+    } finally {
+      for (const id of created) await loyalty.setPromotionActive(id, false);
+    }
+  });
+
+  it("shows customers only what is running now", async () => {
+    const managerId = await createStaff("manager");
+    const later = await loyalty.createPromotion(
+      {
+        title: "Tomorrow only",
+        message: "Soon.",
+        active: true,
+        startsAt: new Date(Date.now() + 86_400_000).toISOString(),
+      },
+      managerId,
+    );
+    const now = await loyalty.createPromotion(
+      { title: "All week", message: "Now.", active: true, kind: "price" },
+      managerId,
+    );
+    const running = await loyalty.activePromotions();
+    assert.ok(running.some((p) => p.id === now.id));
+    assert.ok(!running.some((p) => p.id === later.id));
+    await loyalty.setPromotionActive(now.id, false);
+    await expectDomainError(
+      loyalty.createPromotion(
+        { title: "Bad", message: "Bad card.", active: true, kind: "stamps", programs: ["tea"] },
+        managerId,
+      ),
+      "UNKNOWN_PROGRAM",
+    );
+  });
+});

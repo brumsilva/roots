@@ -1,4 +1,7 @@
+import type { Route } from "next";
+import Link from "next/link";
 import type { ReactNode } from "react";
+import { Icon } from "@/components/brand/icons";
 import { Mark, type MarkName } from "@/components/brand/mark";
 import { Wave } from "@/components/brand/wave";
 
@@ -41,5 +44,28 @@ export function PanelHeader({
       ) : null}
       <Wave />
     </header>
+  );
+}
+
+/** The "‹ Customers" link above a panel title. */
+export function PanelBack({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link
+      className="foco"
+      href={href as Route}
+      style={{
+        display: "inline-flex",
+        gap: "8px",
+        alignItems: "center",
+        minHeight: "44px",
+        color: "inherit",
+        fontWeight: "700",
+        textDecoration: "none",
+        marginBottom: "8px",
+      }}
+    >
+      <Icon name="back" size={20} />
+      {children}
+    </Link>
   );
 }

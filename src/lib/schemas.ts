@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { phoneSchema } from "./phone";
-import { ALLERGENS, CUSTOMER_FILTERS, GENDERS, PROGRAM_COLORS } from "./types";
+import { ALLERGENS, CUSTOMER_FILTERS, GENDERS, OFFER_KINDS, PROGRAM_COLORS } from "./types";
 
 // Request schemas shared by the API (server) and forms (client). Messages are en-IE and actionable.
 
@@ -140,6 +140,7 @@ export const customersQuerySchema = z.object({
 });
 
 const isoDate = z.iso.datetime({ offset: true, message: "Use a full date and time." });
+const clockTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use a time like 14:00.");
 
 export const promotionCreateSchema = z
   .object({
@@ -148,10 +149,25 @@ export const promotionCreateSchema = z
     startsAt: isoDate.nullish(),
     endsAt: isoDate.nullish(),
     active: z.boolean().default(true),
+    // PainelPromocao (optional, AG-06).
+    kind: z.enum(OFFER_KINDS).optional(),
+    programs: z.array(z.string().max(31)).max(10).optional(),
+    days: z.array(z.number().int().min(1).max(7)).max(7).optional(),
+    startTime: clockTime.nullish(),
+    endTime: clockTime.nullish(),
+    dailyLimit: z.number().int().min(1).max(20).nullish(),
   })
   .refine((body) => !body.startsAt || !body.endsAt || Date.parse(body.endsAt) > Date.parse(body.startsAt), {
     message: "The end has to be after the start.",
     path: ["endsAt"],
+  })
+  .refine((body) => !body.startTime || !body.endTime || body.endTime > body.startTime, {
+    message: "The end must be after the start.",
+    path: ["endTime"],
+  })
+  .refine((body) => body.kind !== "stamps" || (body.programs?.length ?? 0) > 0, {
+    message: "Pick at least one card.",
+    path: ["programs"],
   });
 
 export const promotionPatchSchema = z.object({ active: z.boolean() });

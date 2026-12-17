@@ -13,7 +13,8 @@ import {
   rawBalances,
 } from "./members";
 import { DEFAULT_PROGRAM, listActivePrograms, requireProgram } from "./programs";
-import { writeStampEvents } from "./record-events";
+import { bonusItemsFor, stampOfferNow } from "./promotions";
+import { type NewEvent, writeStampEvents } from "./record-events";
 
 export const MAX_ITEMS_PER_SALE = 20;
 
@@ -52,24 +53,32 @@ export async function recordPurchase(
       quantity,
     }));
     const member = await lockMemberByCode(tx, input.code);
-
-    const { replayed } = await writeStampEvents(
-      tx,
-      member,
-      sold.map(({ program, quantity }) => ({
+    // Double stamps are worked out here, at the time of the sale (04-regras-e-api.md).
+    // One transaction client runs one query at a time, so this stays a plain loop.
+    const events: NewEvent[] = [];
+    for (const { program, quantity } of sold) {
+      const offer = await stampOfferNow(tx, program.id);
+      const bonusItems = offer ? await bonusItemsFor(tx, offer, member.id, quantity) : 0;
+      events.push({
         programId: program.id,
         eventType: "purchase",
-        delta: quantity,
-        note: `${quantity} × ${program.itemName} from the counter`,
-      })),
-      { staffId: input.staffId, idempotencyKey: input.idempotencyKey },
-    );
+        delta: quantity + bonusItems * ((offer?.multiplier ?? 1) - 1),
+        items: quantity,
+        promotionId: bonusItems > 0 ? offer!.id : null,
+        note: `${quantity} × ${program.itemName} from the counter${bonusItems > 0 ? `, ${offer!.title}` : ""}`,
+      });
+    }
+
+    const { replayed, deltas } = await writeStampEvents(tx, member, events, {
+      staffId: input.staffId,
+      idempotencyKey: input.idempotencyKey,
+    });
 
     const after = (await rawBalances([member.id], tx)).get(member.id);
     const balances = programBalances(programs, after);
     // For a replay, describe the original sale against today's balance, so the counter shows the same "Done".
     const changes: ProgramChange[] = balances.map((balance) => {
-      const added = sold.find(({ program }) => program.id === balance.id)?.quantity ?? 0;
+      const added = deltas.get(balance.id) ?? 0;
       return { ...balance, added, previousBalance: balance.balance - added };
     });
     const filled = changes

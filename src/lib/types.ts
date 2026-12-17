@@ -100,7 +100,18 @@ export type Promotion = {
   created_at: string;
   /** Photo of the product the offer is about, when there is one (design handoff). */
   image_url?: string | null;
+  // Offer rules (PainelPromocao), added for the web (AG-06). Days are ISO weekdays, times Dublin "HH:MM".
+  kind?: OfferKind;
+  program_ids?: string[];
+  days?: number[];
+  start_time?: string | null;
+  end_time?: string | null;
+  daily_limit?: number | null;
+  multiplier?: number;
 };
+
+export const OFFER_KINDS = ["stamps", "price", "extra", "message"] as const;
+export type OfferKind = (typeof OFFER_KINDS)[number];
 
 export type PurchaseResult = {
   programs: ProgramChange[];

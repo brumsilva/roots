@@ -51,7 +51,8 @@ export const initials = (first?: string | null, last?: string | null) =>
 export const dayMonth = (iso: string) =>
   new Intl.DateTimeFormat("en-IE", { day: "numeric", month: "long", timeZone: TZ }).format(new Date(iso));
 
-const dublinDay = (date: Date) =>
+/** "2026-12-17" in the café’s time zone. */
+export const dublinDay = (date: Date) =>
   new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: TZ }).format(date);
 
 /** "2pm" today, "yesterday", then "12 Dec" (Avisos). */

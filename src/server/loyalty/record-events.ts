@@ -11,6 +11,9 @@ export type NewEvent = {
   eventType: LoyaltyEventType;
   delta: number;
   note: string;
+  /** Purchases: items bought. `delta` can be more when an "Extra stamps" offer applied. */
+  items?: number;
+  promotionId?: string | null;
 };
 
 type ExistingEvent = {
@@ -19,6 +22,7 @@ type ExistingEvent = {
   event_type: LoyaltyEventType;
   stamps_delta: number;
   program_id: string;
+  items: number | null;
 };
 
 /**
@@ -26,17 +30,22 @@ type ExistingEvent = {
  * - Every row already there with the same member, type, delta and program: a replay. Nothing is written.
  * - Anything else already there under those keys: IDEMPOTENCY_CONFLICT.
  */
-async function detectReplay(tx: Tx, member: MemberRow, events: NewEvent[], key: string): Promise<boolean> {
+async function detectReplay(
+  tx: Tx,
+  member: MemberRow,
+  events: NewEvent[],
+  key: string,
+): Promise<ExistingEvent[] | null> {
   // Look the key up under every program, so reusing it with a different set of items is a conflict.
   // Equality lookups keep this on the unique index.
   const existing = await query<ExistingEvent>(
-    `SELECT idempotency_key, member_id, event_type, stamps_delta, program_id
+    `SELECT idempotency_key, member_id, event_type, stamps_delta, program_id, items
        FROM loyalty_events
       WHERE idempotency_key IN (SELECT $1 || ':' || id FROM loyalty_programs)`,
     [key],
     tx,
   );
-  if (existing.length === 0) return false;
+  if (existing.length === 0) return null;
 
   const sameSet =
     existing.length === events.length &&
@@ -46,18 +55,23 @@ async function detectReplay(tx: Tx, member: MemberRow, events: NewEvent[], key: 
           row.idempotency_key === `${key}:${event.programId}` &&
           row.member_id === member.id &&
           row.event_type === event.eventType &&
-          row.stamps_delta === event.delta &&
+          // A sale is the same sale when the items match: an offer may have ended before the retry.
+          (row.items !== null && event.items !== undefined
+            ? row.items === event.items
+            : row.stamps_delta === event.delta) &&
           row.program_id === event.programId,
       ),
     );
   if (!sameSet) throw new DomainError("IDEMPOTENCY_CONFLICT");
-  return true;
+  return existing;
 }
 
 export type WriteResult = {
   replayed: boolean;
   /** Balances under the lock, before this write. For a replay, the current balances. */
   before: Map<string, RawBalance>;
+  /** Stamps per program as written: the original ones for a replay. */
+  deltas: Map<string, number>;
 };
 
 /**
@@ -77,8 +91,9 @@ export async function writeStampEvents(
 ): Promise<WriteResult> {
   const before = (await rawBalances([member.id], tx)).get(member.id) ?? new Map<string, RawBalance>();
 
-  if (options.idempotencyKey && (await detectReplay(tx, member, events, options.idempotencyKey))) {
-    return { replayed: true, before };
+  const replay = options.idempotencyKey ? await detectReplay(tx, member, events, options.idempotencyKey) : null;
+  if (replay) {
+    return { replayed: true, before, deltas: new Map(replay.map((row) => [row.program_id, row.stamps_delta])) };
   }
 
   options.validate?.(before);
@@ -88,10 +103,10 @@ export async function writeStampEvents(
   );
   const inserted = await query<{ id: string }>(
     `INSERT INTO loyalty_events
-       (member_id, staff_id, program_id, event_type, stamps_delta, note, idempotency_key)
-     SELECT $1, $2, program_id, event_type, stamps_delta, note, idempotency_key
-       FROM unnest($3::text[], $4::text[], $5::int[], $6::text[], $7::text[])
-         AS e(program_id, event_type, stamps_delta, note, idempotency_key)
+       (member_id, staff_id, program_id, event_type, stamps_delta, note, idempotency_key, items, promotion_id)
+     SELECT $1, $2, program_id, event_type, stamps_delta, note, idempotency_key, items, promotion_id
+       FROM unnest($3::text[], $4::text[], $5::int[], $6::text[], $7::text[], $8::int[], $9::uuid[])
+         AS e(program_id, event_type, stamps_delta, note, idempotency_key, items, promotion_id)
      ON CONFLICT (idempotency_key) DO NOTHING
      RETURNING id`,
     [
@@ -102,6 +117,8 @@ export async function writeStampEvents(
       events.map((event) => event.delta),
       events.map((event) => event.note),
       keys,
+      events.map((event) => event.items ?? null),
+      events.map((event) => event.promotionId ?? null),
     ],
     tx,
   );
@@ -110,5 +127,5 @@ export async function writeStampEvents(
 
   // INV-09: the Wallet update is queued in the same transaction as the stamps.
   await enqueueWalletSync(tx, member.id);
-  return { replayed: false, before };
+  return { replayed: false, before, deltas: new Map(events.map((event) => [event.programId, event.delta])) };
 }
