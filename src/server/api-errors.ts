@@ -53,7 +53,7 @@ export const DOMAIN_ERRORS = {
   CANT_CHANGE_SELF: { status: 409, message: "You can’t turn off your own access." },
   CANT_CHANGE_OWNER: { status: 403, message: "Only an owner can change an owner’s access." },
   LAST_OWNER: { status: 409, message: "The café needs at least one owner." },
-  QUIET_HOURS: { status: 400, message: "Pick a time between 8am and 9pm.", field: "sendAt" },
+  QUIET_HOURS: { status: 400, message: "That’s inside quiet hours. Pick another time.", field: "sendAt" },
   SEND_TIME_PAST: { status: 400, message: "That time has passed. Pick a later one.", field: "sendAt" },
   CAMPAIGN_NOT_FOUND: { status: 404, message: "That message doesn’t exist any more." },
   CAMPAIGN_ALREADY_SENT: { status: 409, message: "It has already gone out, so it can’t be cancelled." },

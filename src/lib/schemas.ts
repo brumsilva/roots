@@ -333,3 +333,19 @@ export const automaticSchema = z.object({
   key: z.enum(["one_to_go", "reward_ready", "missed_you", "birthday"]),
   enabled: z.boolean(),
 });
+
+const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Pick a time.");
+
+/** PainelAjustes. Amounts arrive in cents; the form turns "0.90" into 90. */
+export const settingsSchema = z
+  .object({
+    shopName: z.string().trim().min(1, "Add the shop name.").max(80, "Keep it under 80 characters."),
+    address: z.string().trim().max(200, "Keep it under 200 characters."),
+    opensAt: hhmm,
+    closesAt: hhmm,
+    rewardCostCents: z.number().int().min(0).max(10_000, "Enter an amount, like 0.90.").nullable(),
+    weekly: z.number().int().min(0, "Use a number from 0 to 7.").max(7, "Use a number from 0 to 7."),
+    quietFrom: hhmm,
+    quietUntil: hhmm,
+  })
+  .refine((v) => v.closesAt > v.opensAt, { message: "Closing must be after opening.", path: ["closesAt"] });

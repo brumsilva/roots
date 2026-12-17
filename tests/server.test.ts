@@ -1335,3 +1335,50 @@ describe("notifications (PainelNotificacoes, PtSend)", () => {
     assert.equal(campaigns.isQuietHour(new Date("2026-07-01T20:30:00Z")), true);
   });
 });
+
+describe("settings (PainelAjustes)", () => {
+  it("saves the shop and the limits, logs what changed, and the limits apply to the next message", async () => {
+    const settings = await import("../src/server/operations/settings");
+    const campaigns = await import("../src/server/operations/campaigns");
+    const ownerId = await createStaff("owner");
+    const customer = await createCustomer({ marketingOptIn: true });
+    const before = await settings.shopSettings();
+    try {
+      const saved = await settings.updateSettings(
+        { ...before, closesAt: "18:00", rewardCostCents: 90, weekly: 0, quietFrom: "13:00", quietUntil: "14:00" },
+        ownerId,
+      );
+      assert.equal(saved.closesAt, "18:00");
+      assert.equal(saved.rewardCostCents, 90);
+      const log = await db.queryOne<{ detail: string }>(
+        `SELECT detail FROM staff_audit WHERE staff_id = $1 AND area = 'settings'`,
+        [ownerId],
+      );
+      assert.equal(log?.detail, "closing time, reward cost, weekly limit, quiet hours");
+
+      // 13:30 Dublin is now quiet; 12:00 isn't, but a weekly limit of 0 means nobody gets it.
+      await expectDomainError(
+        campaigns.createCampaign(
+          { title: "Lunch", body: "Soup's on.", audience: "everyone", channels: ["app"], sendAt: null },
+          ownerId,
+          new Date("2026-12-17T13:30:00Z"),
+        ),
+        "QUIET_HOURS",
+      );
+      const sent = await campaigns.createCampaign(
+        { title: "Noon", body: "Soup's on.", audience: "everyone", channels: ["app"], sendAt: null },
+        ownerId,
+        new Date("2026-12-17T12:00:00Z"),
+      );
+      assert.equal(sent.reach, 0);
+      const got = await db.queryOne<{ n: number }>(
+        `SELECT count(*)::int AS n FROM customer_notifications n JOIN members m ON m.id = n.member_id
+          WHERE m.member_code = $1`,
+        [customer.memberCode],
+      );
+      assert.equal(got?.n, 0);
+    } finally {
+      await settings.updateSettings(before, ownerId);
+    }
+  });
+});
