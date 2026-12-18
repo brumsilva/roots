@@ -48,6 +48,9 @@ Settings → Connections shows "Not set up".
 
 ## Vercel + Neon
 
+`vercel.json` sets the framework to Next.js. Without it, a project created before the app existed
+keeps the "Other" preset: the build passes but only `public/` is served, and every page is a 404.
+
 The app works with Neon as plain Postgres; nothing in the code is Supabase-specific.
 
 1. In Vercel → the project → Storage, connect the Neon database (or set the variables by hand).
