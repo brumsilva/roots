@@ -45,3 +45,23 @@ curl -X POST "$PUBLIC_BASE_URL/api/jobs/run" -H "Authorization: Bearer $JOBS_SEC
 Apple and Google Wallet, iPhone push and email need their own accounts and keys
 (see `.env.example`). Without them the app works and the jobs wait in their queues;
 Settings → Connections shows "Not set up".
+
+## Vercel + Neon
+
+The app works with Neon as plain Postgres; nothing in the code is Supabase-specific.
+
+1. In Vercel → the project → Storage, connect the Neon database (or set the variables by hand).
+   The app reads **`DATABASE_URL`**: use the **pooled** connection string (host has `-pooler`)
+   with `?sslmode=require`. Leave `DATABASE_SSL` and `DATABASE_CA_CERT` empty; Neon's
+   certificate is checked against the system CAs.
+2. Set `PG_POOL_MAX=3`, `SESSION_SECRET` (`openssl rand -base64 48`), `STAFF_EMAIL`,
+   `STAFF_PASSWORD`, `CAFE_TIME_ZONE=Europe/Dublin` and `PUBLIC_BASE_URL`, for Production and Preview.
+3. Check the connection from your machine (read only, prints the host but never the password):
+   ```bash
+   DATABASE_URL='postgresql://…-pooler…/neondb?sslmode=require' npm run db:check
+   ```
+   It says which migrations are missing. Apply them with `npm run db:migrate` (same variable).
+   Use a Neon branch for previews if you don't want them to share the production data.
+4. After a deploy, `/api/health` answers `{"status":"ok"}` when the app reaches the database and
+   the tables exist, and 503 otherwise. Deployments behind Vercel Authentication need you to be
+   signed in to Vercel to open it.

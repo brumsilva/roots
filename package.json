@@ -21,6 +21,8 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:push": "supabase db push",
+    "db:check": "tsx scripts/db-tools.mts check",
+    "db:migrate": "tsx scripts/db-tools.mts migrate",
     "assets:icons": "tsx scripts/generate-app-icons.ts",
     "assets:passes": "tsx scripts/generate-pass-assets.ts",
     "postinstall": "node scripts/copy-scanner-wasm.mjs"

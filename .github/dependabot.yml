@@ -8,6 +8,13 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # TypeScript 7 (the native compiler) isn't supported by typescript-eslint or next build yet.
+      - dependency-name: typescript
+        versions: [">=6"]
+      # Types follow the Node version in .nvmrc (24).
+      - dependency-name: "@types/node"
+        versions: [">=25"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
