@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { AddShift } from "@/components/staff/add-shift";
+import { ClockPanel } from "@/components/staff/clock-panel";
 import { type TeamRow, TeamScreen } from "@/components/staff/team-screen";
 import { dublinDay, shortDate } from "@/lib/format";
 import { hoursText } from "@/lib/offers";
 import { aloneText, lastSeen, rotaTicks, shiftBars, teamLine } from "@/lib/team";
+import { whoIsIn } from "@/server/operations/clock";
 import { currentLocation } from "@/server/operations/shifts";
 import { shiftsToday, teamMembers } from "@/server/operations/team";
 import { requireManagerPage } from "@/server/session";
@@ -62,7 +64,12 @@ async function Team() {
   await connection();
   const me = await requireManagerPage();
   const now = new Date();
-  const [members, shifts, location] = await Promise.all([teamMembers(), shiftsToday(), currentLocation()]);
+  const [members, shifts, location, inNow] = await Promise.all([
+    teamMembers(),
+    shiftsToday(),
+    currentLocation(),
+    whoIsIn(),
+  ]);
   const today = dublinDay(now);
   const shiftOf = new Map(shifts.map((s) => [s.staffId, s]));
   const rows: TeamRow[] = members.map((m, i) => {
@@ -139,6 +146,10 @@ async function Team() {
             />
           </section>
         }
+      />
+      <ClockPanel
+        whoIsIn={inNow.filter((p) => p.state !== "off").map((p) => ({ ...p, state: p.state }))}
+        people={active.map((m) => ({ id: m.id, who: m.who }))}
       />
       <section style={{ display: "flex", flexDirection: "column", gap: "14px", minWidth: "0" }}>
         <h2 className="tt">What each role can do</h2>

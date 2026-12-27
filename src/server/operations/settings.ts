@@ -2,6 +2,7 @@ import "server-only";
 import { apnsConfig } from "../apns";
 import { type Db, pool, query, queryOne, withTransaction } from "../db";
 import { env } from "../env";
+import { toastConfig } from "../toast";
 import { walletAvailability } from "../wallet";
 import { logStaffAction } from "./team-log";
 
@@ -21,7 +22,7 @@ export type ShopSettings = {
 
 export type LocationSummary = { id: string; name: string; people: number; stockItems: number };
 
-export type Connection = { key: "apple" | "google" | "push"; name: string; detail: string; working: boolean };
+export type Connection = { key: "apple" | "google" | "push" | "toast"; name: string; detail: string; working: boolean };
 
 export async function shopSettings(db: Db = pool()): Promise<ShopSettings> {
   const row = await queryOne<ShopSettings>(
@@ -84,6 +85,14 @@ export async function connections(db: Db = pool()): Promise<Connection[]> {
         ? `Reaches ${n} ${n === 1 ? "phone" : "phones"}`
         : "Add the APNs key to turn it on. Messages wait until then.",
       working: push,
+    },
+    {
+      key: "toast",
+      name: "Toast POS",
+      detail: toastConfig()
+        ? "Reading people and POS clock-ins (read only)"
+        : "Add the Toast API credentials to compare hours with the POS",
+      working: Boolean(toastConfig()),
     },
   ];
 }

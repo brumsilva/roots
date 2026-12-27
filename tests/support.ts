@@ -11,7 +11,7 @@ const MIGRATIONS = path.join(import.meta.dirname, "..", "supabase", "migrations"
 
 // Tests must never call Apple, Google or PassEntry.
 for (const key of Object.keys(process.env)) {
-  if (/^(APPLE_|GOOGLE_|PASSENTRY_)/.test(key)) delete process.env[key];
+  if (/^(APPLE_|GOOGLE_|PASSENTRY_|TOAST_)/.test(key)) delete process.env[key];
 }
 process.env.SESSION_SECRET ??= "test-secret-that-is-long-enough-for-hs256-signing";
 process.env.CAFE_TIME_ZONE ??= "Europe/Dublin";

@@ -3,10 +3,11 @@ import { overlapToday } from "@/lib/offers";
 import { type Db, pool, query, queryOne } from "../db";
 import { env } from "../env";
 import { listPromotions } from "../loyalty/promotions";
+import { clockAlertsToday } from "./clock";
 
 // PainelGeral. Everything is read from the ledgers; nothing here is stored.
 
-export type NeedsYou = { kind: "stock" | "tasks" | "offers"; title: string; detail: string };
+export type NeedsYou = { kind: "stock" | "tasks" | "offers" | "clock"; title: string; detail: string };
 
 export type Overview = {
   hasStamps: boolean;
@@ -112,6 +113,7 @@ export async function overview(db: Db = pool()): Promise<Overview> {
       detail: `${clash.a.title} and ${clash.b.title}`,
     });
   }
+  for (const alert of await clockAlertsToday(db)) needsYou.push({ kind: "clock", ...alert });
   if (lateTasks.length) {
     needsYou.push({
       kind: "tasks",

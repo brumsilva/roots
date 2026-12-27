@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { PanelHeader } from "@/components/staff/panel-header";
+import { ClockSettings } from "@/components/staff/clock-settings";
 import { SettingsForm } from "@/components/staff/settings-form";
+import { ToastLinks } from "@/components/staff/toast-links";
 import { Badge } from "@/components/ui/bramble";
 import { plural } from "@/lib/format";
+import { shopLocation } from "@/server/operations/clock";
 import { connections, locationSummaries, shopSettings } from "@/server/operations/settings";
 import { requireOwnerPage } from "@/server/session";
 
@@ -13,7 +16,12 @@ export const metadata: Metadata = { title: "Settings", robots: { index: false } 
 async function Settings() {
   await connection();
   await requireOwnerPage();
-  const [settings, locations, links] = await Promise.all([shopSettings(), locationSummaries(), connections()]);
+  const [settings, locations, links, place] = await Promise.all([
+    shopSettings(),
+    locationSummaries(),
+    connections(),
+    shopLocation(),
+  ]);
 
   return (
     <>
@@ -62,6 +70,8 @@ async function Settings() {
           </section>
         }
       />
+      <ClockSettings initial={place} />
+      <ToastLinks />
     </>
   );
 }
