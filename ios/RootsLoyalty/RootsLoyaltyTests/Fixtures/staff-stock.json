@@ -1,0 +1,64 @@
+{
+  "items": [
+    {
+      "id": "27d366af-9ba3-4241-ba28-e23b36fd32e4",
+      "name": "Oat milk",
+      "unit": "cartons",
+      "category": "Drinks",
+      "minimum": 10,
+      "level": 0,
+      "lastCountedAt": "2026-12-17T08:21:36.611Z",
+      "onOrder": 20
+    },
+    {
+      "id": "9530449d-653f-49cf-80e1-b0fae15b0f49",
+      "name": "Strawberries",
+      "unit": "punnets",
+      "category": "Fruit",
+      "minimum": 6,
+      "level": 10,
+      "lastCountedAt": "2026-12-17T08:21:36.611Z",
+      "onOrder": 0
+    },
+    {
+      "id": "289f8291-1c76-43bc-9881-1a511f49e49d",
+      "name": "12 oz cups",
+      "unit": "sleeves",
+      "category": "Packaging",
+      "minimum": 12,
+      "level": 0,
+      "lastCountedAt": "2026-12-17T08:21:36.611Z",
+      "onOrder": 24
+    },
+    {
+      "id": "8597551f-7aea-4472-aa5b-44e1605e4e6e",
+      "name": "Bananas",
+      "unit": "bunches",
+      "category": "Fruit",
+      "minimum": 4,
+      "level": 0,
+      "lastCountedAt": "2026-12-17T08:21:36.611Z",
+      "onOrder": 8
+    },
+    {
+      "id": "726aef3c-29ec-4118-bc97-31ab65393ef8",
+      "name": "Açaí",
+      "unit": "kg",
+      "category": "Frozen",
+      "minimum": 10,
+      "level": 0,
+      "lastCountedAt": "2026-12-17T08:21:36.611Z",
+      "onOrder": 20
+    },
+    {
+      "id": "160e3cbd-3372-4ead-873a-e748bc567829",
+      "name": "Coffee beans",
+      "unit": "kg",
+      "category": "Drinks",
+      "minimum": 6,
+      "level": 0,
+      "lastCountedAt": "2026-12-17T08:21:36.611Z",
+      "onOrder": 12
+    }
+  ]
+}

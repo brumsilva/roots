@@ -1,0 +1,54 @@
+{
+  "programs": [
+    {
+      "id": "coffee",
+      "name": "Coffee",
+      "itemName": "coffee",
+      "reward": "1 regular coffee, free",
+      "stampsRequired": 10,
+      "color": "blush",
+      "balance": 12,
+      "redeemed": 0,
+      "ready": 1,
+      "progress": 2,
+      "added": 3,
+      "previousBalance": 9
+    },
+    {
+      "id": "bowl",
+      "name": "Bowls",
+      "itemName": "açaí bowl",
+      "reward": "1 small açaí, free",
+      "stampsRequired": 7,
+      "color": "berry",
+      "balance": 2,
+      "redeemed": 0,
+      "ready": 0,
+      "progress": 2,
+      "added": 0,
+      "previousBalance": 2
+    },
+    {
+      "id": "sandwich",
+      "name": "Sandwiches",
+      "itemName": "sandwich",
+      "reward": "1 small açaí, free",
+      "stampsRequired": 6,
+      "color": "peach",
+      "balance": 0,
+      "redeemed": 0,
+      "ready": 0,
+      "progress": 0,
+      "added": 0,
+      "previousBalance": 0
+    }
+  ],
+  "filled": [
+    "coffee"
+  ],
+  "balance": 12,
+  "rewardStamps": 10,
+  "awarded": 3,
+  "rewardReady": true,
+  "rewardUnlocked": true
+}

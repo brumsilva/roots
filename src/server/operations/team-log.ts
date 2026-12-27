@@ -13,6 +13,7 @@ export const LOG_AREAS = [
   "offers",
   "settings",
   "loyalty",
+  "clock",
 ] as const;
 export type LogArea = (typeof LOG_AREAS)[number];
 
@@ -75,7 +76,7 @@ export async function activityLog(
         WHERE ($1::text IS NULL OR a.area = $1)
        UNION ALL
        SELECT e.id::text, 'stamps', CASE e.event_type
-                WHEN 'purchase' THEN 'Added ' || e.stamps_delta || ' ' || lower(p.name) || ' stamp' ||
+                WHEN 'purchase' THEN 'Added ' || e.stamps_delta || ' ' || p.item_name || ' stamp' ||
                                       CASE WHEN e.stamps_delta = 1 THEN '' ELSE 's' END || ' to ' || c.name
                 ELSE 'Redeemed ' || p.reward || ' for ' || c.name END,
               e.note, e.created_at, s.role, ${STAFF_SHORT_NAME}

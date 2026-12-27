@@ -1,0 +1,72 @@
+{
+  "onShift": [],
+  "recorded": [
+    {
+      "id": "f80870cf-25ba-4eac-8b87-1a7509064691",
+      "at": "2026-12-22T19:27:14.390Z",
+      "delta": -10,
+      "what": "Marina S.",
+      "detail": "Coffee, reward"
+    },
+    {
+      "id": "9555caee-89d1-428d-a5cc-a1e95493de95",
+      "at": "2026-12-22T19:27:14.230Z",
+      "delta": 3,
+      "what": "Marina S.",
+      "detail": "Coffee"
+    },
+    {
+      "id": "ae90c5f4-8116-49f6-950e-da5a78be54f3",
+      "at": "2026-12-22T19:27:14.172Z",
+      "delta": 9,
+      "what": "Marina S.",
+      "detail": "Coffee"
+    },
+    {
+      "id": "64eeb521-3538-454e-88e4-04660d875711",
+      "at": "2026-12-22T19:27:14.172Z",
+      "delta": 2,
+      "what": "Marina S.",
+      "detail": "Bowls"
+    }
+  ],
+  "offers": [
+    {
+      "id": "5e2fab38-8c12-4122-98bb-e866ffcb2958",
+      "title": "Double coffee stamps",
+      "message": "Every coffee counts twice.",
+      "starts_at": null,
+      "ends_at": null,
+      "active": true,
+      "created_at": "2026-12-17T08:37:14.121Z",
+      "kind": "stamps",
+      "program_ids": [
+        "coffee"
+      ],
+      "days": [
+        2,
+        4
+      ],
+      "start_time": "00:00",
+      "end_time": "23:59",
+      "daily_limit": 2,
+      "multiplier": 2
+    },
+    {
+      "id": "a821f1e2-7f82-4b39-847d-36d4847cc832",
+      "title": "Granola + latte",
+      "message": "The pair for €12.90",
+      "starts_at": null,
+      "ends_at": null,
+      "active": true,
+      "created_at": "2026-12-17T08:37:10.186Z",
+      "kind": "price",
+      "program_ids": [],
+      "days": [],
+      "start_time": null,
+      "end_time": null,
+      "daily_limit": null,
+      "multiplier": 2
+    }
+  ]
+}

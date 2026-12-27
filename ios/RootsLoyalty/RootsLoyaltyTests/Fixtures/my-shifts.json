@@ -1,0 +1,44 @@
+{
+    "shifts": [
+        {
+            "id": "6c4a7eca-f7d8-44a9-bacf-f36d22cf15ce",
+            "startsAt": "2026-12-23T14:00:00.000Z",
+            "endsAt": "2026-12-23T22:00:00.000Z",
+            "role": "owner",
+            "crew": [
+                {
+                    "staffId": "487593bd-b8a4-40d9-9e35-9049498f70d2",
+                    "who": "Ana C.",
+                    "role": "barista",
+                    "startsAt": "2026-12-23T12:00:00.000Z",
+                    "endsAt": "2026-12-23T20:00:00.000Z"
+                }
+            ],
+            "workedMinutes": 2
+        },
+        {
+            "id": "b3c8f057-ad21-48d1-8bf5-95b313eeb4ac",
+            "startsAt": "2026-12-24T07:00:00.000Z",
+            "endsAt": "2026-12-24T15:00:00.000Z",
+            "role": "owner",
+            "crew": [
+                {
+                    "staffId": "487593bd-b8a4-40d9-9e35-9049498f70d2",
+                    "who": "Ana C.",
+                    "role": "barista",
+                    "startsAt": "2026-12-24T09:00:00.000Z",
+                    "endsAt": "2026-12-24T17:00:00.000Z"
+                }
+            ],
+            "workedMinutes": null
+        },
+        {
+            "id": "f6050397-f8cb-4022-97cd-0329e568bc0c",
+            "startsAt": "2026-12-26T10:00:00.000Z",
+            "endsAt": "2026-12-26T16:00:00.000Z",
+            "role": "owner",
+            "crew": [],
+            "workedMinutes": null
+        }
+    ]
+}

@@ -56,6 +56,34 @@ O handoff vence em visual e texto; a spec vence em contrato de API, dados e regr
 | H18 | Envio agendado na hora exata | `POST /api/jobs/run` (Bearer `JOBS_SECRET`) para um cron, e o painel roda o que estiver vencido ao abrir | Sem cron no plano grátis do Render. |
 | H19 | Escala sem forma de criar turnos | "Add a shift" em Team (`POST /api/staff/shifts`, managers); editar ou apagar um turno ainda não existe | O handoff só desenha a leitura da escala. |
 
+## Desvios do app iOS (spec §7)
+
+As decisões completas estão em `docs/ios-plan.md`. O contrato da API não mudou: o app lê os campos novos com `decodeIfPresent` e funciona com a API antiga (AG-06).
+
+| # | Spec §7 ou handoff | Como ficou | Motivo |
+|---|---|---|---|
+| I1 | Repositório separado (`brumsilva/roots-cafe-club`) | `ios/RootsLoyalty` neste repositório | API e app mudam no mesmo PR; assets e textos num lugar só. |
+| I2 | Evoluir o app existente (portal em português, só café, `quantity`) | Reescrito do zero com a mesma identidade (bundle `ie.roots.loyalty`, Keychain `ie.roots.cafe-loyalty`/`member-code`) | O app antigo seguia o visual anterior; quase nada se aproveitava. Quem tinha o app recebe a atualização e o cartão anônimo é reivindicado. |
+| I3 | `objectVersion 56` e uma entrada no pbxproj por arquivo (AG-08) | Pastas sincronizadas (`objectVersion 77`) | Arquivo novo entra no target sem editar o pbxproj e sem conflito de merge. AG-08 fica obsoleta. |
+| I4 | Swift 5 | Swift 6, concorrência estrita, isolamento padrão `MainActor` | Erros de concorrência viram erros de compilação. Os tipos de `Core/` são `nonisolated`. |
+| I5 | Fontes como `NSDataAsset` registradas em tempo de execução, sem `UIAppFonts` | `UIAppFonts` com os `.ttf` (Titan One, DM Sans, DM Serif Display, Patrick Hand) | O handoff (`01-design-system.md`) pede `UIAppFonts`; o handoff vence em visual. |
+| I6 | `GlassTabBar` | Barra plana: pílula ink com a aba ativa em peach | Regra do handoff: sem glass, brilho ou gradiente. |
+| I7 | Ícones desenhados | SF Symbols nas abas e nos botões redondos | O handoff não entrega ícones em SVG para o app; os símbolos seguem Dynamic Type e VoiceOver. |
+| I8 | "What did she get?" no balcão | "What did they get?" | Não se presume o gênero de ninguém (como H17). |
+| I9 | Nome de quem está no turno em "More" | Só o papel | O login da equipe devolve só o papel; não há rota para o nome (AG-06: nada foi renomeado). |
+| I10 | Entrar com Apple e Google | Escondido, como no web (H7) | Precisa das chaves das contas de desenvolvedor. |
+| I11 | Release com `API_BASE_URL` vazio | Release aponta para `https://roots-phi-eight.vercel.app`; a build phase continua falhando se não for `https://` | Um archive sai pronto para o TestFlight. Trocar o domínio é uma linha no projeto. |
+| I12 | StampIn só pelo polling de 15 s | Push com `celebrate`, mais polling de 3 s por até 3 min enquanto o QR está aberto, além dos 15 s | O cliente está olhando o QR no balcão: a festa precisa chegar em segundos mesmo sem push. |
+| I13 | Painel só na web (`/staff`, telas de 1440 px) | Aba **Panel** no app para owner e manager: Overview, Customers (com detalhe e "Fix a balance"), Offers e Products (interruptores), Stock, Team e Activity. Loyalty, Notifications e Settings abrem o painel web no Safari | No celular cabem a consulta e os interruptores; regras, campanhas e ajustes são formulários longos. Rota nova só de leitura `GET /api/staff/overview` (MANAGERS), com os números do PainelGeral. |
+| I14 | `/staff/login` sempre com a tela de celular | Em telas de 900 px ou mais, o layout do `PainelEntrar` (duas colunas); abaixo disso, o `StaffSignIn`. Um formulário só, o CSS troca o layout | No navegador de um computador, o login é do painel, não do balcão. "Forgot password?" mostra "Ask a manager…" (H8). |
+| I15 | `POST /api/auth/login` devolve `{ok}` | Devolve também `role` e `name` | Campos opcionais (AG-06); o app mostra o nome no painel. |
+| I16 | Aba "More" no balcão | Aba **Shift**: o ponto em cima e o conteúdo de More embaixo | O ponto é o que a equipe abre todo dia; More cabia junto. |
+| I17 | Sem extensões no app | Target `RootsBreakTimer` (WidgetKit) só para a Live Activity do timer da pausa | O timer precisa aparecer com o celular bloqueado; uma notificação sozinha não mostra a contagem. |
+| I18 | Integração com o Toast | Só leitura (Standard API Access): vínculo de pessoas e horas do POS para comparar | A Labor API do Toast não aceita marcações de fora (docs/clock-in-requirements.md §7). |
+| I19 | `Permissions-Policy: geolocation=()` | `geolocation=(self)` | O owner usa "Use where I am now" para marcar a loja em Settings. |
+| I20 | SignIn, StaffSignIn e BoasVindas sem botão de voltar | Um botão redondo de voltar no canto do pôster | No app essas telas são empurradas a partir da Abertura; sem ele, só o gesto de borda voltaria. |
+| I21 | Campos de senha sem ação | Botão de olho para mostrar e ocultar a senha, no app e no web | Pedido do dono: conferir o que foi digitado antes de enviar. |
+
 ---
 
 ## Arquitetura e estrutura

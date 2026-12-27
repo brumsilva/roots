@@ -106,23 +106,32 @@ async function Overview() {
           href: "/staff/stock",
           action: "Restock",
         }
-      : item.kind === "offers"
+      : item.kind === "clock"
         ? {
-            icon: "tag",
-            field: "var(--peach)",
+            icon: "clock",
+            field: "var(--berry-soft)",
             title: item.title,
             detail: item.detail,
-            href: "/staff/offers",
-            action: "Review",
+            href: "/staff/team",
+            action: "Check",
           }
-        : {
-            icon: "list",
-            field: "var(--blush)",
-            title: item.title,
-            detail: item.detail,
-            href: "/staff/activity",
-            action: "View",
-          },
+        : item.kind === "offers"
+          ? {
+              icon: "tag",
+              field: "var(--peach)",
+              title: item.title,
+              detail: item.detail,
+              href: "/staff/offers",
+              action: "Review",
+            }
+          : {
+              icon: "list",
+              field: "var(--blush)",
+              title: item.title,
+              detail: item.detail,
+              href: "/staff/activity",
+              action: "View",
+            },
   );
 
   return (

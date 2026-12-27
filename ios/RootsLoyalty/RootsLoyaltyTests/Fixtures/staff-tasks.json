@@ -1,0 +1,71 @@
+{
+  "tasks": [
+    {
+      "id": "3a1034d9-3660-4bf5-83c6-36e03174e60b",
+      "title": "Check fridge temperatures",
+      "detail": "",
+      "repeat": "opening",
+      "dueAt": null,
+      "link": null,
+      "assignee": null,
+      "done": false,
+      "doneBy": null
+    },
+    {
+      "id": "a7a2620a-7d71-4abf-861a-50816490d172",
+      "title": "Dial in the grinder",
+      "detail": "Write down the dose",
+      "repeat": "opening",
+      "dueAt": null,
+      "link": null,
+      "assignee": null,
+      "done": false,
+      "doneBy": null
+    },
+    {
+      "id": "271fea59-af16-4cd7-8971-f5a1667b820c",
+      "title": "Restock oat milk at the bar",
+      "detail": "Take 4 cartons from the store room",
+      "repeat": "once",
+      "dueAt": null,
+      "link": null,
+      "assignee": null,
+      "done": false,
+      "doneBy": null
+    },
+    {
+      "id": "45253ea4-0c74-41b2-8602-8df235bbf3b6",
+      "title": "Swap the offer sign",
+      "detail": "Double stamps start at 2pm",
+      "repeat": "once",
+      "dueAt": null,
+      "link": null,
+      "assignee": null,
+      "done": false,
+      "doneBy": null
+    },
+    {
+      "id": "87dcfc2b-24a7-4ff6-8147-79f18e2a62e6",
+      "title": "Descale the machine",
+      "detail": "",
+      "repeat": "weekly",
+      "dueAt": null,
+      "link": null,
+      "assignee": null,
+      "done": false,
+      "doneBy": null
+    },
+    {
+      "id": "6d565dff-6935-40a9-91e2-39a2e2ab3a9c",
+      "title": "limpar maquina",
+      "detail": "",
+      "repeat": "closing",
+      "dueAt": null,
+      "link": null,
+      "assignee": "Bruno",
+      "done": false,
+      "doneBy": null
+    }
+  ],
+  "notes": []
+}

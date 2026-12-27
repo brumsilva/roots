@@ -1,0 +1,62 @@
+{
+ "members": [
+  {
+   "id": "71ff6ecf-63b9-431f-b640-ad945a39c4d6",
+   "who": "Aoife B.",
+   "role": "owner",
+   "active": true,
+   "lastSeenAt": "2026-12-17T17:14:13.705Z"
+  },
+  {
+   "id": "e4bd5787-db03-4118-abae-529e9e5c1a6a",
+   "who": "Bruno S.",
+   "role": "owner",
+   "active": true,
+   "lastSeenAt": "2026-12-23T14:35:36.555Z"
+  },
+  {
+   "id": "ed52401f-4055-4b94-a5c1-879e9601cf49",
+   "who": "No name yet",
+   "role": "owner",
+   "active": true,
+   "lastSeenAt": "2026-12-17T00:08:43.864Z"
+  },
+  {
+   "id": "66898ef3-1b5a-49de-9fc1-88c0aa388d86",
+   "who": "Júlia M.",
+   "role": "manager",
+   "active": true,
+   "lastSeenAt": "2026-12-17T20:40:10.390Z"
+  },
+  {
+   "id": "487593bd-b8a4-40d9-9e35-9049498f70d2",
+   "who": "Ana C.",
+   "role": "barista",
+   "active": true,
+   "lastSeenAt": "2026-12-17T08:21:31.145Z"
+  },
+  {
+   "id": "1eb40a02-5471-4420-80f0-e2c0bef0f964",
+   "who": "Ciara B.",
+   "role": "barista",
+   "active": true,
+   "lastSeenAt": "2026-12-17T00:08:51.853Z"
+  },
+  {
+   "id": "33db201c-6f77-410b-8494-6125c53b1bc9",
+   "who": "Noor A.",
+   "role": "barista",
+   "active": false,
+   "lastSeenAt": null
+  }
+ ],
+ "invites": [
+  {
+   "id": "b3c97862-5177-414f-a2a4-5ec96bf199e2",
+   "email": "noor.1797509622697@roots.test",
+   "role": "barista",
+   "expiresAt": "2026-12-24T12:13:45.509Z"
+  }
+ ],
+ "shifts": []
+}

@@ -55,6 +55,12 @@ const schema = z.object({
   GOOGLE_WALLET_PRIVATE_KEY: text,
   GOOGLE_WALLET_ORIGIN: text,
   GOOGLE_WALLET_LOGO_URL: text,
+
+  // Toast POS, read only (Standard API access): people, jobs and the clock-ins made on the POS.
+  TOAST_CLIENT_ID: text,
+  TOAST_CLIENT_SECRET: text,
+  TOAST_API_HOSTNAME: z.preprocess(blank, z.string().url().default("https://ws-api.toasttab.com")),
+  TOAST_RESTAURANT_GUID: text,
 });
 
 export type Env = z.infer<typeof schema>;

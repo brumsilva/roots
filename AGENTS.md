@@ -27,5 +27,6 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - **AG-06** Keep the API backwards compatible with the installed iOS app: add optional fields, never rename or remove (`balance`, `rewardStamps`, `quantity` stay).
 - **AG-07** UI copy is en-IE, in the voice of `design-handoff/01-design-system.md`. Use the Bramble tokens only (Tailwind theme has no other colours).
 - **AG-09** Never run `git stash` without a message (worktrees share the stash).
+- **iOS** The app lives in `ios/RootsLoyalty` (see `ios/README.md`). It uses synchronized folders, so a new `.swift` file needs no `project.pbxproj` entry (replaces the spec's AG-08). Swift 6 with MainActor default isolation; `Core/` types are `nonisolated`. Verify with `xcodebuild … test` on the simulator before calling iOS work done.
 - Data access lives in `src/server/*` (`import "server-only"`). Client components call the API with `fetch(..., { cache: "no-store" })`.
 - Verify with `npm run lint`, `npm run typecheck`, `npm run db:start`, `npm test` and `npm run build`.

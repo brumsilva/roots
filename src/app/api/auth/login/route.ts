@@ -19,5 +19,6 @@ export const POST = handle(async (request: NextRequest) => {
   }
   await clear(accountLimitKeys("staff", email, ip));
   await startSession("staff", result.staff);
-  return json({ ok: true, role: result.staff.role });
+  // `name` is optional for old app builds (AG-06): the app shows it on the counter.
+  return json({ ok: true, role: result.staff.role, name: result.staff.name });
 });

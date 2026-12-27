@@ -78,6 +78,92 @@ body {
   padding-bottom: env(safe-area-inset-bottom);
 }
 
+/* Team sign in (/staff/login): the phone screen StaffSignIn, and on a wide browser the
+   two-column PainelEntrar. One form; the layout swaps here. */
+.entrar {
+  background: var(--ink);
+  color: var(--surface);
+}
+.entrar-arte,
+.so-pc {
+  display: none;
+}
+.entrar-lado {
+  display: contents;
+}
+.entrar-topo {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding-top: 40px;
+}
+.entrar-form {
+  position: relative;
+  flex: none;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 12px 20px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+@media (min-width: 900px) {
+  .entrar.tela {
+    width: 100%;
+    max-width: none;
+    height: auto;
+    min-height: 100dvh;
+    margin: 0;
+    flex-direction: row;
+    flex-wrap: wrap;
+    box-shadow: none;
+    overflow: visible;
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .entrar-topo,
+  .entrar .onda,
+  .so-tel {
+    display: none;
+  }
+  .so-pc {
+    display: revert;
+  }
+  .entrar-arte {
+    display: block;
+    flex: 1 1 480px;
+    position: relative;
+    overflow: hidden;
+    min-height: 100dvh;
+    background: var(--terracotta);
+  }
+  /* The art is drawn for a 680 pt column (PainelEntrar at 1440); narrower windows scale it. */
+  .entrar-palco {
+    position: absolute;
+    inset: 0;
+    transform-origin: 0 0;
+  }
+  .entrar-lado {
+    flex: 1 1 420px;
+    display: grid;
+    place-items: center;
+    padding: 48px 24px;
+  }
+  .entrar-form {
+    width: 100%;
+    max-width: 400px;
+    padding: 0;
+    gap: 18px;
+    background: none;
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1239px) {
+  .entrar-palco {
+    transform: scale(0.75);
+  }
+}
+
 /* A full-width poster track: each poster is as wide as the screen. */
 .pst {
   flex: 0 0 100%;

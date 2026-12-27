@@ -1,0 +1,49 @@
+{
+ "log": [
+  {
+   "id": "9bac2d91-e9ec-4327-85f2-daa805b74683",
+   "area": "stamps",
+   "action": "Added 1 sandwich stamp to Marina S.",
+   "detail": "1 × sandwich from the counter",
+   "at": "2026-12-22T21:59:54.157Z",
+   "role": "owner",
+   "who": "Bruno S."
+  },
+  {
+   "id": "dcfb1499-0415-4e39-ac83-0178dc2e4d1e",
+   "area": "stamps",
+   "action": "Added 1 açaí bowl stamp to Marina S.",
+   "detail": "1 × açaí bowl from the counter",
+   "at": "2026-12-22T21:59:36.846Z",
+   "role": "owner",
+   "who": "Bruno S."
+  },
+  {
+   "id": "7c50bf50-0c40-4880-81bf-2e3cc1a2f125",
+   "area": "stamps",
+   "action": "Added 1 coffee stamp to Marina S.",
+   "detail": "1 × coffee from the counter",
+   "at": "2026-12-22T21:59:19.510Z",
+   "role": "owner",
+   "who": "Bruno S."
+  },
+  {
+   "id": "4c617bb4-a456-4189-b090-cf0ba4f51f27",
+   "area": "stamps",
+   "action": "Added 1 açaí bowl stamp to Marina S.",
+   "detail": "1 × açaí bowl from the counter",
+   "at": "2026-12-22T21:50:29.353Z",
+   "role": "owner",
+   "who": "Bruno S."
+  },
+  {
+   "id": "f80870cf-25ba-4eac-8b87-1a7509064691",
+   "area": "stamps",
+   "action": "Redeemed 1 regular coffee, free for Marina S.",
+   "detail": "Redeemed: 1 regular coffee, free",
+   "at": "2026-12-22T19:27:14.390Z",
+   "role": "owner",
+   "who": "Bruno S."
+  }
+ ]
+}

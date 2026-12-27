@@ -58,6 +58,12 @@ export const DOMAIN_ERRORS = {
   CAMPAIGN_NOT_FOUND: { status: 404, message: "That message doesn’t exist any more." },
   CAMPAIGN_ALREADY_SENT: { status: 409, message: "It has already gone out, so it can’t be cancelled." },
   NO_BIRTHDAYS: { status: 409, message: "Sign-up doesn’t ask for a birthday, so this can’t be turned on." },
+  ALREADY_CLOCKED_IN: { status: 409, message: "You’re already clocked in. Pull to refresh." },
+  NOT_CLOCKED_IN: { status: 409, message: "You’re not clocked in. Clock in first." },
+  ALREADY_ON_BREAK: { status: 409, message: "You’re already on a break." },
+  NOT_ON_BREAK: { status: 409, message: "You’re not on a break. Pull to refresh." },
+  PUNCH_NOT_FOUND: { status: 404, message: "That clock entry isn’t there any more. Refresh the list." },
+  PUNCH_IN_FUTURE: { status: 400, message: "That time hasn’t happened yet. Pick an earlier one.", field: "at" },
   RESET_LINK_EXPIRED: {
     status: 410,
     message: "Links work once, for 30 minutes. Ask for a new one and use the latest email.",

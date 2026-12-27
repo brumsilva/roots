@@ -1155,12 +1155,13 @@ describe("stock panel and activity log (PainelEstoque, PainelAtividades)", () =>
     const log = await import("../src/server/operations/team-log");
     const staffId = await createStaff("barista", "Ana Costa");
     const customer = await createCustomer({ firstName: "Pedro", lastName: "Lima" });
-    await loyalty.recordPurchase({ code: customer.memberCode, items: { coffee: 2 }, staffId });
+    await loyalty.recordPurchase({ code: customer.memberCode, items: { coffee: 2, sandwich: 1 }, staffId });
 
-    const sale = (await log.activityLog({ area: "stamps", limit: 50 })).find(
-      (e) => e.action === "Added 2 coffee stamps to Pedro L.",
-    );
+    const entries = await log.activityLog({ area: "stamps", limit: 50 });
+    const sale = entries.find((e) => e.action === "Added 2 coffee stamps to Pedro L.");
     assert.equal(sale?.who, "Ana C.");
+    // The item, not the card's name: "1 sandwich stamp", never "1 sandwiches stamp".
+    assert.ok(entries.some((e) => e.action === "Added 1 sandwich stamp to Pedro L."));
     const stockOnly = await log.activityLog({ area: "stock", limit: 200 });
     assert.ok(stockOnly.every((e) => e.area === "stock"));
     assert.ok(!JSON.stringify(sale).includes("@example.ie"));
@@ -1432,5 +1433,345 @@ describe("shifts (PainelEquipe, Add a shift)", () => {
       }),
       "STAFF_NOT_FOUND",
     );
+  });
+});
+
+describe("time clock (docs/clock-in-requirements.md)", () => {
+  type Clock = typeof import("../src/server/operations/clock");
+  let clock: Clock;
+  before(async () => {
+    clock = await import("../src/server/operations/clock");
+  });
+
+  const hoursFromNow = (hours: number) => new Date(Date.now() + hours * 3600_000).toISOString();
+  async function shiftFor(staffId: string, startsInHours: number, lengthHours: number) {
+    const row = await db.queryOne<{ id: string }>(
+      `INSERT INTO shifts (staff_id, location_id, starts_at, ends_at)
+       VALUES ($1, (SELECT id FROM locations WHERE active ORDER BY created_at LIMIT 1), $2, $3) RETURNING id`,
+      [staffId, hoursFromNow(startsInHours), hoursFromNow(startsInHours + lengthHours)],
+    );
+    return row!.id;
+  }
+  const punchesOf = (staffId: string) =>
+    db.query<{ kind: string; source: string; latitude: number | null; distance_m: number | null; geofence: string }>(
+      `SELECT kind, source, latitude, distance_m, geofence FROM time_punches WHERE staff_id = $1 ORDER BY at, created_at`,
+      [staffId],
+    );
+
+  it("follows clock in, break and clock out, and refuses a tap out of order (CLK-RF-01, CLK-RF-02)", async () => {
+    const staffId = await createStaff("barista", "Ciara Walsh");
+    await expectDomainError(clock.punch({ staffId, kind: "break_start" }), "NOT_CLOCKED_IN");
+    const first = await clock.punch({ staffId, kind: "clock_in" });
+    assert.equal(first.status.state, "working");
+    assert.deepEqual(first.status.next, ["break_start", "clock_out"]);
+    await expectDomainError(clock.punch({ staffId, kind: "clock_in" }), "ALREADY_CLOCKED_IN");
+    await expectDomainError(clock.punch({ staffId, kind: "break_end" }), "NOT_ON_BREAK");
+    const onBreak = await clock.punch({ staffId, kind: "break_start" });
+    assert.equal(onBreak.status.state, "break");
+    assert.equal(onBreak.status.breakMinutes, 15, "no shift: a 15 minute timer");
+    await expectDomainError(clock.punch({ staffId, kind: "break_start" }), "ALREADY_ON_BREAK");
+    // Clocking out on a break ends the break at the same instant.
+    const out = await clock.punch({ staffId, kind: "clock_out" });
+    assert.equal(out.status.state, "off");
+    assert.deepEqual(
+      (await punchesOf(staffId)).map((p) => p.kind),
+      ["clock_in", "break_start", "break_end", "clock_out"],
+    );
+  });
+
+  it("a repeated key records once, and the same key for another tap is refused (CLK-RF-04)", async () => {
+    const staffId = await createStaff("barista", "Dara Quinn");
+    const key = `clock-${unique()}`;
+    await clock.punch({ staffId, kind: "clock_in", idempotencyKey: key });
+    await clock.punch({ staffId, kind: "clock_in", idempotencyKey: key });
+    assert.equal((await punchesOf(staffId)).length, 1);
+    await expectDomainError(clock.punch({ staffId, kind: "clock_out", idempotencyKey: key }), "IDEMPOTENCY_CONFLICT");
+  });
+
+  it("two taps at once clock in once (the row lock, as INV-08)", async () => {
+    const staffId = await createStaff("barista", "Eoin Ryan");
+    const results = await Promise.allSettled([
+      clock.punch({ staffId, kind: "clock_in", idempotencyKey: `a-${unique()}` }),
+      clock.punch({ staffId, kind: "clock_in", idempotencyKey: `b-${unique()}` }),
+    ]);
+    assert.equal(results.filter((r) => r.status === "fulfilled").length, 1);
+    assert.equal((await punchesOf(staffId)).length, 1);
+  });
+
+  it("checks the distance to the shop, warns the managers and keeps no coordinates on breaks (CLK-LOC)", async () => {
+    await db.query(
+      `UPDATE locations SET latitude = 53.3412, longitude = -6.2622, geofence_m = 150
+        WHERE id = (SELECT id FROM locations WHERE active ORDER BY created_at LIMIT 1)`,
+    );
+    const staffId = await createStaff("barista", "Fionn Kelly");
+    const away = await clock.punch({ staffId, kind: "clock_in", latitude: 53.35, longitude: -6.2622, accuracy: 15 });
+    assert.equal(away.geofence, "outside");
+    assert.ok((away.distanceM ?? 0) > 900);
+    const here = await clock.punch({
+      staffId,
+      kind: "break_start",
+      latitude: 53.3413,
+      longitude: -6.2622,
+      accuracy: 15,
+    });
+    assert.equal(here.geofence, "inside");
+    const rows = await punchesOf(staffId);
+    assert.equal(rows[0]?.latitude, 53.35, "clock in keeps the reading");
+    assert.equal(rows[1]?.latitude, null, "a break keeps only inside or outside");
+    assert.equal(rows[1]?.geofence, "inside");
+    const log = await db.query<{ action: string }>(
+      `SELECT action FROM staff_audit WHERE staff_id = $1 AND area = 'clock'`,
+      [staffId],
+    );
+    assert.match(log[0]?.action ?? "", /^Fionn K\. clocked in \d+ m from the shop$/);
+    // Without a reading the punch still goes in, marked unknown (CLK-RF-06).
+    const out = await clock.punch({ staffId, kind: "clock_out" });
+    assert.equal(out.geofence, "unknown");
+  });
+
+  it("a long shift starts a 30 minute break and links the punches to the shift", async () => {
+    const staffId = await createStaff("barista", "Gráinne Doyle");
+    const shiftId = await shiftFor(staffId, -1, 8);
+    const inNow = await clock.punch({ staffId, kind: "clock_in" });
+    assert.equal(inNow.status.shift?.id, shiftId);
+    const onBreak = await clock.punch({ staffId, kind: "break_start" });
+    assert.equal(onBreak.status.breakMinutes, 30);
+    assert.ok(onBreak.status.breakEndsAt);
+    assert.equal(Date.parse(onBreak.status.breakEndsAt!) - Date.parse(onBreak.status.breakStartedAt!), 30 * 60_000);
+  });
+
+  it("accepts a tap queued offline within 12 hours and ignores an older phone clock (CLK-RF-08)", async () => {
+    const staffId = await createStaff("barista", "Hugh Byrne");
+    const queued = hoursFromNow(-1);
+    await clock.punch({ staffId, kind: "clock_in", deviceAt: queued });
+    const first = await db.queryOne<{ at: string; source: string }>(
+      `SELECT at, source FROM time_punches WHERE staff_id = $1`,
+      [staffId],
+    );
+    assert.equal(first?.source, "offline");
+    assert.equal(Date.parse(first!.at), Date.parse(queued));
+    await clock.punch({ staffId, kind: "clock_out", deviceAt: hoursFromNow(-20) });
+    const last = await db.queryOne<{ source: string }>(
+      `SELECT source FROM time_punches WHERE staff_id = $1 AND kind = 'clock_out'`,
+      [staffId],
+    );
+    assert.equal(last?.source, "app");
+  });
+
+  it("punches only grow; a manager's fix is a new row with a reason (CLK-RF-10)", async () => {
+    const staffId = await createStaff("barista", "Iris Nolan");
+    const managerId = await createStaff("manager", "Júlia Mendes");
+    await clock.punch({ staffId, kind: "clock_in" });
+    await clock.punch({ staffId, kind: "clock_out" });
+    await assert.rejects(db.query(`UPDATE time_punches SET at = now() WHERE staff_id = $1`, [staffId]), /append-only/);
+    await assert.rejects(db.query(`DELETE FROM time_punches WHERE staff_id = $1`, [staffId]), /append-only/);
+
+    const [clockIn] = await db.query<{ id: string }>(
+      `SELECT id FROM time_punches WHERE staff_id = $1 AND kind = 'clock_in'`,
+      [staffId],
+    );
+    await clock.fixPunch({
+      action: "change",
+      punchId: clockIn!.id,
+      at: hoursFromNow(-4),
+      reason: "Forgot to tap",
+      managerId,
+    });
+    const from = hoursFromNow(-6);
+    const to = hoursFromNow(1);
+    let [session] = await clock.timesheets({ from, to, staffId });
+    assert.ok(session);
+    assert.ok(session.workedMinutes >= 239 && session.workedMinutes <= 241);
+    assert.equal(session.flags.edited, true);
+    await expectDomainError(
+      clock.fixPunch({ action: "change", punchId: clockIn!.id, at: hoursFromNow(-3), reason: "Again", managerId }),
+      "PUNCH_NOT_FOUND",
+    );
+    await expectDomainError(
+      clock.fixPunch({ action: "add", staffId, kind: "clock_in", at: hoursFromNow(2), reason: "Tomorrow", managerId }),
+      "PUNCH_IN_FUTURE",
+    );
+    const [clockOut] = await db.query<{ id: string }>(
+      `SELECT id FROM time_punches WHERE staff_id = $1 AND kind = 'clock_out'`,
+      [staffId],
+    );
+    await clock.fixPunch({ action: "remove", punchId: clockOut!.id, reason: "Tapped by mistake", managerId });
+    [session] = await clock.timesheets({ from, to, staffId });
+    assert.equal(session?.flags.open, true);
+    const log = await db.query<{ action: string; detail: string }>(
+      `SELECT action, detail FROM staff_audit WHERE staff_id = $1 AND area = 'clock' ORDER BY created_at`,
+      [managerId],
+    );
+    assert.deepEqual(
+      log.map((l) => l.action),
+      ["Changed a clock-in for Iris N.", "Removed a clock-out for Iris N."],
+    );
+  });
+
+  it("closes a session left open and says so (CLK-RF-09)", async () => {
+    const staffId = await createStaff("barista", "Kate Byrne");
+    await db.query(
+      `INSERT INTO time_punches (staff_id, location_id, kind, at, source, geofence, created_by)
+       VALUES ($1, (SELECT id FROM locations WHERE active ORDER BY created_at LIMIT 1), 'clock_in', $2, 'app', 'inside', $1)`,
+      [staffId, hoursFromNow(-20)],
+    );
+    assert.equal((await clock.clockStatus(staffId)).state, "working");
+    await clock.closeStale(undefined, staffId);
+    const status = await clock.clockStatus(staffId);
+    assert.equal(status.state, "off");
+    const [session] = await clock.timesheets({ from: hoursFromNow(-24), to: hoursFromNow(1), staffId });
+    assert.equal(session?.flags.auto, true);
+    assert.equal(session?.workedMinutes, 8 * 60);
+  });
+
+  it("shows my shifts with who overlaps, by first name and initial (CLK-RF-34)", async () => {
+    const me = await createStaff("barista", "Liam Cole");
+    const mate = await createStaff("barista", "Maeve Dunne");
+    const other = await createStaff("barista", "Niamh Shaw");
+    const mine = await shiftFor(me, 24, 8);
+    await shiftFor(mate, 28, 6);
+    await shiftFor(other, 40, 4);
+    const shifts = await clock.myShifts(me, hoursFromNow(0), hoursFromNow(72));
+    const shift = shifts.find((s) => s.id === mine);
+    assert.deepEqual(
+      shift?.crew.map((c) => c.who),
+      ["Maeve D."],
+    );
+    assert.equal(shift?.workedMinutes, null);
+    assert.ok(!JSON.stringify(shifts).includes("@roots.ie"));
+  });
+
+  it("a calendar link stops working when reset or when the person leaves (CLK-RF-43)", async () => {
+    const staffId = await createStaff("barista", "Orla Hayes");
+    await shiftFor(staffId, 30, 6);
+    const first = await clock.resetCalendarFeed(staffId);
+    assert.match(first, /^[\w-]{43}$/);
+    const feed = await clock.calendarFeed(first);
+    assert.equal(feed?.shifts.length, 1);
+    const second = await clock.resetCalendarFeed(staffId);
+    assert.equal(await clock.calendarFeed(first), null);
+    assert.ok(await clock.calendarFeed(second));
+    await db.query(`UPDATE staff SET active = false WHERE id = $1`, [staffId]);
+    assert.equal(await clock.calendarFeed(second), null);
+    assert.equal(await clock.calendarFeed("not-a-token"), null);
+  });
+
+  it("lists who is in now and who is late (CLK-RF-50)", async () => {
+    const working = await createStaff("barista", "Pádraig Lynch");
+    const late = await createStaff("barista", "Róisín Moore");
+    await clock.punch({ staffId: working, kind: "clock_in" });
+    await shiftFor(late, -0.5, 3);
+    const people = await clock.whoIsIn();
+    assert.equal(people.find((p) => p.staffId === working)?.state, "working");
+    assert.equal(people.find((p) => p.staffId === late)?.state, "late");
+  });
+});
+
+describe("Toast POS, read only (docs/clock-in-requirements.md §7)", () => {
+  type Clock = typeof import("../src/server/operations/clock");
+  type Toast = typeof import("../src/server/toast");
+  let clock: Clock;
+  let toast: Toast;
+  before(async () => {
+    clock = await import("../src/server/operations/clock");
+    toast = await import("../src/server/toast");
+  });
+
+  const withToast = async (work: () => Promise<void>) => {
+    process.env.TOAST_CLIENT_ID = "client";
+    process.env.TOAST_CLIENT_SECRET = "secret";
+    process.env.TOAST_RESTAURANT_GUID = "11111111-1111-1111-1111-111111111111";
+    toast.resetToastToken();
+    try {
+      await work();
+    } finally {
+      delete process.env.TOAST_CLIENT_ID;
+      delete process.env.TOAST_CLIENT_SECRET;
+      delete process.env.TOAST_RESTAURANT_GUID;
+      toast.resetToastToken();
+    }
+  };
+
+  it("is inert without the variables", () => {
+    assert.equal(toast.toastConfig(), null);
+  });
+
+  it("signs in once, sends the restaurant and reads people and POS clock-ins", async () => {
+    await withToast(async () => {
+      const calls: { url: string; headers: Record<string, string> }[] = [];
+      const fake = (async (url: string | URL, init?: RequestInit) => {
+        const href = String(url);
+        calls.push({ url: href, headers: (init?.headers ?? {}) as Record<string, string> });
+        if (href.endsWith("/authentication/v1/authentication/login")) {
+          assert.deepEqual(JSON.parse(String(init?.body)), {
+            clientId: "client",
+            clientSecret: "secret",
+            userAccessType: "TOAST_MACHINE_CLIENT",
+          });
+          return Response.json({ token: { accessToken: "tok", expiresIn: 3600 } });
+        }
+        if (href.includes("/labor/v1/employees")) {
+          return Response.json([
+            { guid: "e2", firstName: "Ana", lastName: "Costa", email: "ana@roots.ie" },
+            { guid: "e1", firstName: "Old", lastName: "Hand", deleted: true },
+          ]);
+        }
+        return Response.json([
+          { guid: "t1", employeeReference: { guid: "e2" }, inDate: "2026-12-22T07:00:00.000+0000", regularHours: 7.5 },
+          { guid: "t2", deleted: true, employeeReference: { guid: "e2" }, inDate: "2026-12-22T07:00:00.000+0000" },
+        ]);
+      }) as typeof fetch;
+      const people = await toast.toastEmployees(fake);
+      assert.deepEqual(people, [{ guid: "e2", name: "Ana Costa", email: "ana@roots.ie" }]);
+      const entries = await toast.toastTimeEntries(
+        new Date("2026-12-01T00:00:00Z"),
+        new Date("2027-01-15T00:00:00Z"),
+        fake,
+      );
+      assert.equal(entries.length, 2, "45 days are two calls of up to 30 days, one live entry each");
+      assert.equal(entries[0]?.minutes, 450);
+      assert.equal(calls.filter((c) => c.url.endsWith("/login")).length, 1, "the token is reused");
+      const read = calls.find((c) => c.url.includes("/timeEntries"))!;
+      assert.equal(read.headers["Toast-Restaurant-External-ID"], "11111111-1111-1111-1111-111111111111");
+      assert.equal(read.headers.Authorization, "Bearer tok");
+      assert.match(read.url, /startDate=2026-12-01T00%3A00%3A00\.000%2B0000/);
+    });
+  });
+
+  it("links people one to one and lines up Toast hours with the app's day", async () => {
+    const owner = await createStaff("owner", "Sorcha Owner");
+    const ana = await createStaff("barista", "Ana Costa");
+    const other = await createStaff("barista", "Tomás Burke");
+    const guid = "22222222-2222-2222-2222-222222222222";
+    await clock.linkToast({ staffId: other, employeeGuid: guid, by: owner });
+    await clock.linkToast({ staffId: ana, employeeGuid: guid, by: owner });
+    const links = await clock.toastLinks();
+    assert.equal(links.find((l) => l.staffId === ana)?.toastEmployeeGuid, guid);
+    assert.equal(links.find((l) => l.staffId === other)?.toastEmployeeGuid, null, "the link moved");
+
+    await clock.punch({ staffId: ana, kind: "clock_in" });
+    const from = new Date(Date.now() - 3600_000).toISOString();
+    const to = new Date(Date.now() + 3600_000).toISOString();
+    const merged = await clock.timesheetsWithToast(
+      { from, to, staffId: ana },
+      {
+        configured: true,
+        entries: async () => [{ employeeGuid: guid, inDate: new Date().toISOString(), minutes: 95 }],
+      },
+    );
+    assert.equal(merged.toast, "on");
+    assert.equal(merged.sessions[0]?.toastMinutes, 95);
+
+    const failing = await clock.timesheetsWithToast(
+      { from, to, staffId: ana },
+      {
+        configured: true,
+        entries: async () => {
+          throw new Error("down");
+        },
+      },
+    );
+    assert.equal(failing.toast, "error", "Toast being down never breaks the hours");
+    assert.equal(failing.sessions.length, 1);
   });
 });

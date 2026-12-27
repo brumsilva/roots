@@ -1,0 +1,30 @@
+{
+    "people": [
+        {
+            "staffId": "e4bd5787-db03-4118-abae-529e9e5c1a6a",
+            "who": "Bruno S.",
+            "role": "owner",
+            "geofence": "inside",
+            "distanceM": 13,
+            "state": "working",
+            "since": "2026-12-23T15:21:34.000Z",
+            "shift": {
+                "startsAt": "2026-12-23T14:00:00.000Z",
+                "endsAt": "2026-12-23T22:00:00.000Z"
+            }
+        },
+        {
+            "staffId": "487593bd-b8a4-40d9-9e35-9049498f70d2",
+            "who": "Ana C.",
+            "role": "barista",
+            "geofence": null,
+            "distanceM": null,
+            "state": "late",
+            "since": "2026-12-23T12:00:00.000Z",
+            "shift": {
+                "startsAt": "2026-12-23T12:00:00.000Z",
+                "endsAt": "2026-12-23T20:00:00.000Z"
+            }
+        }
+    ]
+}

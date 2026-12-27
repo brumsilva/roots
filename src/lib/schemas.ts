@@ -359,3 +359,82 @@ export const shiftSchema = z
     ends: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Pick a time."),
   })
   .refine((v) => v.ends > v.starts, { message: "The shift must end after it starts.", path: ["ends"] });
+
+// Time clock (docs/clock-in-requirements.md, CLK-API).
+
+export const punchKindSchema = z.enum(["clock_in", "break_start", "break_end", "clock_out"], {
+  message: "Pick clock in, break or clock out.",
+});
+
+/** One tap. The location is optional: without it the punch is still recorded (CLK-RF-06). */
+export const punchSchema = z
+  .object({
+    kind: punchKindSchema,
+    latitude: z.number().min(-90).max(90).nullish(),
+    longitude: z.number().min(-180).max(180).nullish(),
+    accuracy: z.number().min(0).max(100_000).nullish(),
+    deviceAt: z.iso.datetime({ offset: true }).nullish(),
+    breakMinutes: z.union([z.literal(15), z.literal(30)]).nullish(),
+  })
+  .refine((v) => (v.latitude == null) === (v.longitude == null), {
+    message: "Send both latitude and longitude, or neither.",
+    path: ["latitude"],
+  });
+
+/** A period for the rota and timesheets: up to 62 days. */
+export const periodQuerySchema = z
+  .object({
+    from: z.iso.datetime({ offset: true, message: "Use a full date and time." }),
+    to: z.iso.datetime({ offset: true, message: "Use a full date and time." }),
+    staffId: z.uuid().optional(),
+  })
+  .refine((v) => Date.parse(v.to) > Date.parse(v.from), { message: "The end must be after the start.", path: ["to"] })
+  .refine((v) => Date.parse(v.to) - Date.parse(v.from) <= 62 * 86_400_000, {
+    message: "Pick up to 62 days.",
+    path: ["to"],
+  });
+
+const fixReason = z
+  .string({ message: "Say why, in a few words." })
+  .trim()
+  .min(3, "Say why, in a few words.")
+  .max(200, "Keep it under 200 characters.");
+
+/** A manager's fix to the clock (CLK-RF-10). */
+export const punchFixSchema = z.discriminatedUnion("action", [
+  z.object({
+    action: z.literal("add"),
+    staffId: z.uuid({ message: "Pick someone." }),
+    kind: punchKindSchema,
+    at: z.iso.datetime({ offset: true, message: "Pick a day and time." }),
+    reason: fixReason,
+  }),
+  z.object({
+    action: z.literal("change"),
+    punchId: z.uuid(),
+    at: z.iso.datetime({ offset: true, message: "Pick a day and time." }),
+    reason: fixReason,
+  }),
+  z.object({ action: z.literal("remove"), punchId: z.uuid(), reason: fixReason }),
+]);
+
+/** Where the shop is, for "at the shop" (owner). Both coordinates or neither. */
+export const shopLocationSchema = z
+  .object({
+    latitude: z.number().min(-90).max(90).nullable(),
+    longitude: z.number().min(-180).max(180).nullable(),
+    radiusM: z.number().int().min(50, "Use 50 to 1000 metres.").max(1000, "Use 50 to 1000 metres."),
+  })
+  .refine((v) => (v.latitude === null) === (v.longitude === null), {
+    message: "Add both latitude and longitude, or neither.",
+    path: ["latitude"],
+  });
+
+/** Toast POS link (owner). A Toast GUID, or null to unlink. */
+export const toastLinkSchema = z.object({
+  staffId: z.uuid({ message: "Pick someone." }),
+  employeeGuid: z
+    .string()
+    .regex(/^[0-9a-f-]{36}$/i, "That isn’t a Toast employee.")
+    .nullable(),
+});

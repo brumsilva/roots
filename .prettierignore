@@ -3,6 +3,8 @@
 .context/
 node_modules/
 design-handoff/
+# Xcode asset catalogues and raw API fixtures stay byte-for-byte
+ios/
 docs/spec.md
 supabase/.temp/
 next-env.d.ts

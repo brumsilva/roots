@@ -1,0 +1,52 @@
+{
+ "customers": [
+  {
+   "id": "0f99542c-8ee6-46da-863b-c26851c77732",
+   "first_name": "Marina",
+   "last_name": "Souza",
+   "email": "fixture.1797967632906@example.test",
+   "visits": 1,
+   "last_visit": "2026-12-22T21:59:54.157Z",
+   "created_at": "2026-12-22T19:27:13.352Z",
+   "marketing_opt_in": true,
+   "programs": [
+    {
+     "id": "coffee",
+     "name": "Coffee",
+     "itemName": "coffee",
+     "reward": "1 regular coffee, free",
+     "stampsRequired": 10,
+     "color": "blush",
+     "balance": 3,
+     "redeemed": 1,
+     "ready": 0,
+     "progress": 3
+    },
+    {
+     "id": "bowl",
+     "name": "Bowls",
+     "itemName": "açaí bowl",
+     "reward": "1 small açaí, free",
+     "stampsRequired": 7,
+     "color": "berry",
+     "balance": 4,
+     "redeemed": 0,
+     "ready": 0,
+     "progress": 4
+    },
+    {
+     "id": "sandwich",
+     "name": "Sandwiches",
+     "itemName": "sandwich",
+     "reward": "1 small açaí, free",
+     "stampsRequired": 6,
+     "color": "peach",
+     "balance": 1,
+     "redeemed": 0,
+     "ready": 0,
+     "progress": 1
+    }
+   ]
+  }
+ ]
+}
