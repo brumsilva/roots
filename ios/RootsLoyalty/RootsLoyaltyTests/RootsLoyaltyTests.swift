@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import Testing
 @testable import RootsLoyalty
@@ -137,8 +138,9 @@ struct PanelContractTests {
 
     @Test func onlyManagersAndOwnersGetThePanelTab() {
         #expect(StaffTab.tabs(for: .barista) == [.scan, .tasks, .stock, .shift])
-        #expect(StaffTab.tabs(for: .manager).contains(.panel))
-        #expect(StaffTab.tabs(for: .owner).contains(.panel))
+        // Owners don't clock in: More takes the place of Shift.
+        #expect(StaffTab.tabs(for: .owner) == [.scan, .tasks, .stock, .panel, .more])
+        #expect(StaffTab.tabs(for: .manager) == [.scan, .tasks, .stock, .panel, .shift])
     }
 }
 
@@ -196,6 +198,61 @@ struct ClockTests {
         let state = BreakActivityAttributes.ContentState(endsAt: Date(timeIntervalSince1970: 1_800_000_000), minutes: 30)
         let data = try JSONEncoder().encode(state)
         #expect(try JSONDecoder().decode(BreakActivityAttributes.ContentState.self, from: data) == state)
+    }
+}
+
+@Suite("Clock log and PDF")
+struct ClockLogTests {
+    private func punch(_ kind: PunchKind, _ iso: String, _ fence: Geofence = .inside, _ distance: Int? = 12) -> LogPunch {
+        LogPunch(id: UUID().uuidString, kind: kind, at: ISO8601DateFormatter().date(from: iso)!, geofence: fence, distanceM: distance)
+    }
+
+    private var week: [LogPunch] {
+        [
+            punch(.clockIn, "2026-12-22T08:00:00Z"), punch(.breakStart, "2026-12-22T12:00:00Z"),
+            punch(.breakEnd, "2026-12-22T12:30:00Z"), punch(.clockOut, "2026-12-22T16:30:00Z", .outside, 1400),
+            punch(.clockIn, "2026-12-23T09:00:00Z"), punch(.clockOut, "2026-12-23T13:15:00Z"),
+        ]
+    }
+
+    @Test func groupsByDayNewestFirstWithUnpaidBreaks() {
+        let days = ClockDay.days(from: week.shuffled(), calendar: .dublin)
+        #expect(days.count == 2)
+        #expect(days[0].workedMinutes == 4 * 60 + 15)
+        #expect(days[1].workedMinutes == 8 * 60)
+        #expect(days[1].breakMinutes == 30)
+        #expect(days[1].punches.map(\.kind) == [.clockIn, .breakStart, .breakEnd, .clockOut])
+        #expect(days[1].summary == "8 h worked, 30 min break")
+        let inProgress = ClockDay.days(from: [punch(.clockIn, "2026-12-24T09:00:00Z")], calendar: .dublin)
+        #expect(inProgress.first?.summary == "Still in")
+    }
+
+    @Test func saysWhereEachPunchWas() {
+        #expect(punch(.clockIn, "2026-12-22T08:00:00Z").place == "At the shop")
+        #expect(punch(.clockOut, "2026-12-22T08:00:00Z", .outside, 1400).place == "1.4 km from the shop")
+        #expect(punch(.clockOut, "2026-12-22T08:00:00Z", .outside, 320).place == "320 m from the shop")
+    }
+
+    @Test func writesAPDFThatSpillsOntoMorePages() throws {
+        // 40 working days of four punches each is more than one A4 page.
+        var punches: [LogPunch] = []
+        let start = ISO8601DateFormatter().date(from: "2026-10-01T08:00:00Z")!
+        for day in 0..<40 {
+            let base = start.addingTimeInterval(Double(day) * 86_400)
+            punches += [
+                LogPunch(id: "\(day)a", kind: .clockIn, at: base, geofence: .inside, distanceM: 10),
+                LogPunch(id: "\(day)b", kind: .breakStart, at: base.addingTimeInterval(4 * 3600), geofence: .inside, distanceM: 10),
+                LogPunch(id: "\(day)c", kind: .breakEnd, at: base.addingTimeInterval(4.5 * 3600), geofence: .inside, distanceM: 10),
+                LogPunch(id: "\(day)d", kind: .clockOut, at: base.addingTimeInterval(8.5 * 3600), geofence: .inside, distanceM: 10),
+            ]
+        }
+        let days = ClockDay.days(from: punches, calendar: .dublin)
+        let url = try ClockLogPDF.write(days: days, name: "Bia Teste", role: .barista)
+        let document = try #require(CGPDFDocument(url as CFURL))
+        #expect(document.numberOfPages == ClockLogPDF.paginate(days).count)
+        #expect(document.numberOfPages > 1)
+        #expect(ClockLogPDF.paginate(days).flatMap { $0 }.count == 40, "every day is on a page")
+        print("PDF written to \(url.path)")
     }
 }
 

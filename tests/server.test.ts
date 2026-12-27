@@ -1436,6 +1436,20 @@ describe("shifts (PainelEquipe, Add a shift)", () => {
   });
 });
 
+/** Where the test taps are made: next to the shop. Every punch needs a reading (owner's rule). */
+const HERE = { latitude: 53.3413, longitude: -6.2622, accuracy: 15 };
+
+/** Puts someone on the rota now (from 2 hours ago), so they may clock in. */
+async function onRota(staffId: string, lengthHours = 8) {
+  const row = await db.queryOne<{ id: string }>(
+    `INSERT INTO shifts (staff_id, location_id, starts_at, ends_at)
+     VALUES ($1, (SELECT id FROM locations WHERE active ORDER BY created_at LIMIT 1),
+             now() - interval '2 hours', now() - interval '2 hours' + make_interval(hours => $2::int)) RETURNING id`,
+    [staffId, lengthHours],
+  );
+  return row!.id;
+}
+
 describe("time clock (docs/clock-in-requirements.md)", () => {
   type Clock = typeof import("../src/server/operations/clock");
   let clock: Clock;
@@ -1460,18 +1474,19 @@ describe("time clock (docs/clock-in-requirements.md)", () => {
 
   it("follows clock in, break and clock out, and refuses a tap out of order (CLK-RF-01, CLK-RF-02)", async () => {
     const staffId = await createStaff("barista", "Ciara Walsh");
-    await expectDomainError(clock.punch({ staffId, kind: "break_start" }), "NOT_CLOCKED_IN");
-    const first = await clock.punch({ staffId, kind: "clock_in" });
+    await onRota(staffId, 4);
+    await expectDomainError(clock.punch({ staffId, kind: "break_start", ...HERE }), "NOT_CLOCKED_IN");
+    const first = await clock.punch({ staffId, kind: "clock_in", ...HERE });
     assert.equal(first.status.state, "working");
     assert.deepEqual(first.status.next, ["break_start", "clock_out"]);
-    await expectDomainError(clock.punch({ staffId, kind: "clock_in" }), "ALREADY_CLOCKED_IN");
-    await expectDomainError(clock.punch({ staffId, kind: "break_end" }), "NOT_ON_BREAK");
-    const onBreak = await clock.punch({ staffId, kind: "break_start" });
+    await expectDomainError(clock.punch({ staffId, kind: "clock_in", ...HERE }), "ALREADY_CLOCKED_IN");
+    await expectDomainError(clock.punch({ staffId, kind: "break_end", ...HERE }), "NOT_ON_BREAK");
+    const onBreak = await clock.punch({ staffId, kind: "break_start", ...HERE });
     assert.equal(onBreak.status.state, "break");
-    assert.equal(onBreak.status.breakMinutes, 15, "no shift: a 15 minute timer");
-    await expectDomainError(clock.punch({ staffId, kind: "break_start" }), "ALREADY_ON_BREAK");
+    assert.equal(onBreak.status.breakMinutes, 15, "a 4 hour shift: a 15 minute timer");
+    await expectDomainError(clock.punch({ staffId, kind: "break_start", ...HERE }), "ALREADY_ON_BREAK");
     // Clocking out on a break ends the break at the same instant.
-    const out = await clock.punch({ staffId, kind: "clock_out" });
+    const out = await clock.punch({ staffId, kind: "clock_out", ...HERE });
     assert.equal(out.status.state, "off");
     assert.deepEqual(
       (await punchesOf(staffId)).map((p) => p.kind),
@@ -1481,29 +1496,35 @@ describe("time clock (docs/clock-in-requirements.md)", () => {
 
   it("a repeated key records once, and the same key for another tap is refused (CLK-RF-04)", async () => {
     const staffId = await createStaff("barista", "Dara Quinn");
+    await onRota(staffId);
     const key = `clock-${unique()}`;
-    await clock.punch({ staffId, kind: "clock_in", idempotencyKey: key });
-    await clock.punch({ staffId, kind: "clock_in", idempotencyKey: key });
+    await clock.punch({ staffId, kind: "clock_in", idempotencyKey: key, ...HERE });
+    await clock.punch({ staffId, kind: "clock_in", idempotencyKey: key, ...HERE });
     assert.equal((await punchesOf(staffId)).length, 1);
-    await expectDomainError(clock.punch({ staffId, kind: "clock_out", idempotencyKey: key }), "IDEMPOTENCY_CONFLICT");
+    await expectDomainError(
+      clock.punch({ staffId, kind: "clock_out", idempotencyKey: key, ...HERE }),
+      "IDEMPOTENCY_CONFLICT",
+    );
   });
 
   it("two taps at once clock in once (the row lock, as INV-08)", async () => {
     const staffId = await createStaff("barista", "Eoin Ryan");
+    await onRota(staffId);
     const results = await Promise.allSettled([
-      clock.punch({ staffId, kind: "clock_in", idempotencyKey: `a-${unique()}` }),
-      clock.punch({ staffId, kind: "clock_in", idempotencyKey: `b-${unique()}` }),
+      clock.punch({ staffId, kind: "clock_in", idempotencyKey: `a-${unique()}`, ...HERE }),
+      clock.punch({ staffId, kind: "clock_in", idempotencyKey: `b-${unique()}`, ...HERE }),
     ]);
     assert.equal(results.filter((r) => r.status === "fulfilled").length, 1);
     assert.equal((await punchesOf(staffId)).length, 1);
   });
 
-  it("checks the distance to the shop, warns the managers and keeps no coordinates on breaks (CLK-LOC)", async () => {
+  it("checks the distance to the shop, warns the managers and keeps every reading (CLK-LOC)", async () => {
     await db.query(
       `UPDATE locations SET latitude = 53.3412, longitude = -6.2622, geofence_m = 150
         WHERE id = (SELECT id FROM locations WHERE active ORDER BY created_at LIMIT 1)`,
     );
     const staffId = await createStaff("barista", "Fionn Kelly");
+    await onRota(staffId);
     const away = await clock.punch({ staffId, kind: "clock_in", latitude: 53.35, longitude: -6.2622, accuracy: 15 });
     assert.equal(away.geofence, "outside");
     assert.ok((away.distanceM ?? 0) > 900);
@@ -1517,24 +1538,24 @@ describe("time clock (docs/clock-in-requirements.md)", () => {
     assert.equal(here.geofence, "inside");
     const rows = await punchesOf(staffId);
     assert.equal(rows[0]?.latitude, 53.35, "clock in keeps the reading");
-    assert.equal(rows[1]?.latitude, null, "a break keeps only inside or outside");
+    assert.equal(rows[1]?.latitude, 53.3413, "a break keeps its reading too");
     assert.equal(rows[1]?.geofence, "inside");
     const log = await db.query<{ action: string }>(
       `SELECT action FROM staff_audit WHERE staff_id = $1 AND area = 'clock'`,
       [staffId],
     );
     assert.match(log[0]?.action ?? "", /^Fionn K\. clocked in \d+ m from the shop$/);
-    // Without a reading the punch still goes in, marked unknown (CLK-RF-06).
-    const out = await clock.punch({ staffId, kind: "clock_out" });
-    assert.equal(out.geofence, "unknown");
+    // Without a reading nothing is recorded (owner's rule: always the location).
+    await expectDomainError(clock.punch({ staffId, kind: "clock_out" }), "LOCATION_REQUIRED");
+    assert.equal((await punchesOf(staffId)).length, 2);
   });
 
   it("a long shift starts a 30 minute break and links the punches to the shift", async () => {
     const staffId = await createStaff("barista", "Gráinne Doyle");
-    const shiftId = await shiftFor(staffId, -1, 8);
-    const inNow = await clock.punch({ staffId, kind: "clock_in" });
+    const shiftId = await onRota(staffId, 8);
+    const inNow = await clock.punch({ staffId, kind: "clock_in", ...HERE });
     assert.equal(inNow.status.shift?.id, shiftId);
-    const onBreak = await clock.punch({ staffId, kind: "break_start" });
+    const onBreak = await clock.punch({ staffId, kind: "break_start", ...HERE });
     assert.equal(onBreak.status.breakMinutes, 30);
     assert.ok(onBreak.status.breakEndsAt);
     assert.equal(Date.parse(onBreak.status.breakEndsAt!) - Date.parse(onBreak.status.breakStartedAt!), 30 * 60_000);
@@ -1542,15 +1563,16 @@ describe("time clock (docs/clock-in-requirements.md)", () => {
 
   it("accepts a tap queued offline within 12 hours and ignores an older phone clock (CLK-RF-08)", async () => {
     const staffId = await createStaff("barista", "Hugh Byrne");
+    await onRota(staffId);
     const queued = hoursFromNow(-1);
-    await clock.punch({ staffId, kind: "clock_in", deviceAt: queued });
+    await clock.punch({ staffId, kind: "clock_in", deviceAt: queued, ...HERE });
     const first = await db.queryOne<{ at: string; source: string }>(
       `SELECT at, source FROM time_punches WHERE staff_id = $1`,
       [staffId],
     );
     assert.equal(first?.source, "offline");
     assert.equal(Date.parse(first!.at), Date.parse(queued));
-    await clock.punch({ staffId, kind: "clock_out", deviceAt: hoursFromNow(-20) });
+    await clock.punch({ staffId, kind: "clock_out", deviceAt: hoursFromNow(-20), ...HERE });
     const last = await db.queryOne<{ source: string }>(
       `SELECT source FROM time_punches WHERE staff_id = $1 AND kind = 'clock_out'`,
       [staffId],
@@ -1561,8 +1583,9 @@ describe("time clock (docs/clock-in-requirements.md)", () => {
   it("punches only grow; a manager's fix is a new row with a reason (CLK-RF-10)", async () => {
     const staffId = await createStaff("barista", "Iris Nolan");
     const managerId = await createStaff("manager", "Júlia Mendes");
-    await clock.punch({ staffId, kind: "clock_in" });
-    await clock.punch({ staffId, kind: "clock_out" });
+    await onRota(staffId);
+    await clock.punch({ staffId, kind: "clock_in", ...HERE });
+    await clock.punch({ staffId, kind: "clock_out", ...HERE });
     await assert.rejects(db.query(`UPDATE time_punches SET at = now() WHERE staff_id = $1`, [staffId]), /append-only/);
     await assert.rejects(db.query(`DELETE FROM time_punches WHERE staff_id = $1`, [staffId]), /append-only/);
 
@@ -1656,10 +1679,41 @@ describe("time clock (docs/clock-in-requirements.md)", () => {
     assert.equal(await clock.calendarFeed("not-a-token"), null);
   });
 
+  it("clocks in only on a day with a shift, and says so beforehand (owner's rule)", async () => {
+    const staffId = await createStaff("barista", "Saoirse Nolan");
+    assert.equal((await clock.clockStatus(staffId)).canClockIn, false);
+    await expectDomainError(clock.punch({ staffId, kind: "clock_in", ...HERE }), "NO_SHIFT_TODAY");
+    // A shift on another day doesn't count.
+    await shiftFor(staffId, 50, 6);
+    await expectDomainError(clock.punch({ staffId, kind: "clock_in", ...HERE }), "NO_SHIFT_TODAY");
+    const shiftId = await onRota(staffId, 6);
+    assert.equal((await clock.clockStatus(staffId)).canClockIn, true);
+    const inNow = await clock.punch({ staffId, kind: "clock_in", ...HERE });
+    assert.equal(inNow.status.shift?.id, shiftId);
+    assert.equal((await punchesOf(staffId)).length, 1);
+  });
+
+  it("my log has every punch with where it was made, newest first (CLK-API-04)", async () => {
+    const staffId = await createStaff("barista", "Tadhg Ward");
+    await onRota(staffId);
+    await clock.punch({ staffId, kind: "clock_in", ...HERE });
+    await clock.punch({ staffId, kind: "break_start", ...HERE });
+    await clock.punch({ staffId, kind: "break_end", ...HERE });
+    await clock.punch({ staffId, kind: "clock_out", latitude: 53.36, longitude: -6.2622, accuracy: 15 });
+    const log = await clock.myPunches(staffId, "1970-01-01T00:00:00Z", hoursFromNow(1));
+    assert.deepEqual(
+      log.map((p) => p.kind),
+      ["clock_out", "break_end", "break_start", "clock_in"],
+    );
+    assert.ok(log.every((p) => p.distanceM !== null));
+    assert.equal(log[0]?.geofence, "outside");
+  });
+
   it("lists who is in now and who is late (CLK-RF-50)", async () => {
     const working = await createStaff("barista", "Pádraig Lynch");
     const late = await createStaff("barista", "Róisín Moore");
-    await clock.punch({ staffId: working, kind: "clock_in" });
+    await onRota(working);
+    await clock.punch({ staffId: working, kind: "clock_in", ...HERE });
     await shiftFor(late, -0.5, 3);
     const people = await clock.whoIsIn();
     assert.equal(people.find((p) => p.staffId === working)?.state, "working");
@@ -1749,7 +1803,8 @@ describe("Toast POS, read only (docs/clock-in-requirements.md §7)", () => {
     assert.equal(links.find((l) => l.staffId === ana)?.toastEmployeeGuid, guid);
     assert.equal(links.find((l) => l.staffId === other)?.toastEmployeeGuid, null, "the link moved");
 
-    await clock.punch({ staffId: ana, kind: "clock_in" });
+    await onRota(ana);
+    await clock.punch({ staffId: ana, kind: "clock_in", ...HERE });
     const from = new Date(Date.now() - 3600_000).toISOString();
     const to = new Date(Date.now() + 3600_000).toISOString();
     const merged = await clock.timesheetsWithToast(

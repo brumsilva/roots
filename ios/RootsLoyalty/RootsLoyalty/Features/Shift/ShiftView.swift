@@ -20,6 +20,7 @@ struct ShiftView: View {
                         if let problem = shift.problem { Notice(text: problem, isError: true) }
                         clock(shift)
                         today(shift)
+                        ClockLogSection(reload: shift.lastPunchKey)
                         PanelCard(padding: 0) {
                             VStack(spacing: 0) {
                                 PanelLink(title: "My shifts", detail: "This week, this month and who’s on", systemImage: "calendar") {
@@ -99,13 +100,17 @@ struct ShiftView: View {
             case .off:
                 Text(shift.status?.lastPunch?.kind == .clockOut
                      ? "Last clocked out \(Format.day(shift.status!.lastPunch!.at).lowercased()) at \(Format.time(shift.status!.lastPunch!.at))."
-                     : "Tap Clock in when you start. We check you’re at the shop, once.")
+                     : "Tap Clock in when you start. Every tap records where you are.")
                     .font(RootsFont.regular)
+                if shift.status?.canClockIn == false {
+                    Notice(text: "You’re not on the rota today, so there’s nothing to clock in to. Ask a manager to add your shift.",
+                           systemImage: "calendar.badge.exclamationmark")
+                }
             }
             if shift.state == .working, (shift.status?.workedMinutes ?? 0) >= 255, (shift.status?.breakTakenMinutes ?? 0) < 15 {
                 Notice(text: "You’re due a break. After 4½ hours it’s at least 15 minutes.", systemImage: "cup.and.saucer")
             }
-            ForEach(Array(shift.next.enumerated()), id: \.element) { index, kind in
+            ForEach(Array(shift.actions.enumerated()), id: \.element) { index, kind in
                 Button { Task { await shift.punch(kind) } } label: {
                     BusyLabel(title: kind.title, busyTitle: kind == .clockIn || kind == .clockOut ? "Checking where you are…" : "Saving…",
                               busy: shift.busy == kind)
@@ -123,8 +128,12 @@ struct ShiftView: View {
                        systemImage: "wifi.slash")
             }
             if shift.locationDenied {
-                Text("Location is off for Roots, so your taps go in without it. You can turn it on in Settings.")
+                Text("Location is off for Roots. Every tap needs it, so turn it on to clock in.")
                     .font(RootsFont.small).foregroundStyle(RootsColor.inkMuted)
+                Button("Open Settings") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                }
+                .buttonStyle(.rootsSecondary)
             }
         }
     }

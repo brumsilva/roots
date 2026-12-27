@@ -438,3 +438,14 @@ export const toastLinkSchema = z.object({
     .regex(/^[0-9a-f-]{36}$/i, "That isn’t a Toast employee.")
     .nullable(),
 });
+
+/** My clock log: a period, or everything when both are left out (the PDF download). */
+export const myPunchesQuerySchema = z
+  .object({
+    from: z.iso.datetime({ offset: true, message: "Use a full date and time." }).optional(),
+    to: z.iso.datetime({ offset: true, message: "Use a full date and time." }).optional(),
+  })
+  .refine((v) => (v.from === undefined) === (v.to === undefined), {
+    message: "Send both dates, or neither.",
+    path: ["to"],
+  });

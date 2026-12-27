@@ -270,7 +270,17 @@ extension APIClient {
     /// A new "Subscribe to my shifts" link; the previous one stops working.
     func resetCalendarFeed() async throws -> CalendarLinks { try await send("POST", "/api/staff/calendar-feed") }
 
-    func whoIsIn() async throws -> [WhoIsIn] {
+    /// My punches in a period, or my whole history when `from` is nil (for the PDF).
+    func myPunches(from: Date? = nil, to: Date? = nil) async throws -> MyPunchesResponse {
+        var query: [String: String] = [:]
+        if let from, let to {
+            let iso = ISO8601DateFormatter()
+            query = ["from": iso.string(from: from), "to": iso.string(from: to)]
+        }
+        return try await send("GET", "/api/staff/my-punches", query: query)
+    }
+
+        func whoIsIn() async throws -> [WhoIsIn] {
         let response: WhoIsInResponse = try await send("GET", "/api/staff/whos-in")
         return response.people
     }

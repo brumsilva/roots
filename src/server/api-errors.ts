@@ -62,6 +62,15 @@ export const DOMAIN_ERRORS = {
   NOT_CLOCKED_IN: { status: 409, message: "You’re not clocked in. Clock in first." },
   ALREADY_ON_BREAK: { status: 409, message: "You’re already on a break." },
   NOT_ON_BREAK: { status: 409, message: "You’re not on a break. Pull to refresh." },
+  NO_SHIFT_TODAY: {
+    status: 409,
+    message: "You’re not on the rota today. Ask a manager to add your shift, then clock in.",
+  },
+  LOCATION_REQUIRED: {
+    status: 400,
+    message: "We need your location to record this. Turn on Location for Roots and try again.",
+    field: "latitude",
+  },
   PUNCH_NOT_FOUND: { status: 404, message: "That clock entry isn’t there any more. Refresh the list." },
   PUNCH_IN_FUTURE: { status: 400, message: "That time hasn’t happened yet. Pick an earlier one.", field: "at" },
   RESET_LINK_EXPIRED: {

@@ -7,6 +7,12 @@ Status: **implementado** (fase 1 e leitura do Toast) em 23 de dezembro de 2026. 
 
 O que ficou de fora está na seção 14.
 
+Revisão de 27 de dezembro de 2026 (pedido do dono), que substitui o que vem abaixo onde houver conflito:
+- **Só com turno:** só dá para marcar entrada num dia em que a pessoa tem turno na escala (um turno em andamento ou que começa naquele dia em Dublin). Sem turno, a API responde `NO_SHIFT_TODAY` e o app nem mostra o botão. Isso substitui o CLK-RF-05, que permitia marcação "Unscheduled".
+- **Sempre com local:** toda marcação (entrada, pausa e saída) leva a leitura do local, e a pausa também guarda as coordenadas. Sem local, a API responde `LOCATION_REQUIRED` e o app pede para ligar a Localização. Isso substitui o CLK-RF-06 e o ponto da seção 6.2 sobre não guardar coordenadas na pausa. As coordenadas continuam sendo apagadas depois de 90 dias.
+- **Owner fora do ponto:** owners não marcam ponto (a API responde 403). No app, o owner tem a aba More no lugar de Shift.
+- **Log no app:** a aba Shift mostra "My clock log" com as duas últimas semanas: cada marcação com hora e onde foi feita. "Download my log (PDF)" gera no aparelho um PDF A4 no design Roots com todo o histórico (`GET /api/staff/my-punches` sem datas).
+
 Escopo pedido:
 - **Ponto pelo app:** a equipe marca entrada, pausa e saída pelo app (clock in, break, clock out).
 - **Local:** cada marcação registra onde foi feita.

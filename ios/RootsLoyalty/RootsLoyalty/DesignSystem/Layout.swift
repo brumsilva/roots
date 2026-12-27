@@ -41,7 +41,9 @@ struct PosterHeader<Leading: View, Extra: View>: View {
         .padding(.top, 12)
         .padding(.bottom, 40)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(field)
+        // The colour runs up behind the status bar and the Dynamic Island, and into the pull-down
+        // bounce, so the top of every screen is the header's colour, never a cream band.
+        .background { field.padding(.top, -1000) }
         .overlay(alignment: .bottom) {
             RootsWave().fill(RootsColor.surface).frame(height: 28)
         }

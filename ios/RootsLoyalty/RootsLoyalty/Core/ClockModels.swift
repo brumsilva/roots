@@ -113,12 +113,14 @@ nonisolated struct ClockStatus: Decodable, Sendable {
     let breakTakenMinutes: Int
     let suggestedBreakMinutes: Int
     let lastPunch: LastPunch?
+    /// False when off the clock with no shift today: no clock-in that day (owner's rule).
+    let canClockIn: Bool
     let shift: MyShift?
     let shop: Shop
 
     enum CodingKeys: String, CodingKey {
         case state, next, clockedInAt, breakStartedAt, breakMinutes, breakEndsAt, workedMinutes, breakTakenMinutes
-        case suggestedBreakMinutes, lastPunch, shift, shop
+        case suggestedBreakMinutes, lastPunch, canClockIn, shift, shop
     }
 
     init(from decoder: Decoder) throws {
@@ -133,6 +135,7 @@ nonisolated struct ClockStatus: Decodable, Sendable {
         breakTakenMinutes = try c.decodeIfPresent(Int.self, forKey: .breakTakenMinutes) ?? 0
         suggestedBreakMinutes = try c.decodeIfPresent(Int.self, forKey: .suggestedBreakMinutes) ?? 15
         lastPunch = try? c.decodeIfPresent(LastPunch.self, forKey: .lastPunch)
+        canClockIn = try c.decodeIfPresent(Bool.self, forKey: .canClockIn) ?? true
         shift = try? c.decodeIfPresent(MyShift.self, forKey: .shift)
         shop = (try? c.decode(Shop.self, forKey: .shop)) ?? Shop(name: "Roots", hasLocation: false, radiusM: 150)
     }
@@ -180,3 +183,108 @@ nonisolated struct WhoIsIn: Decodable, Hashable, Identifiable, Sendable {
 }
 
 nonisolated struct WhoIsInResponse: Decodable, Sendable { let people: [WhoIsIn] }
+
+/// One punch of my clock log (GET /api/staff/my-punches): where it was made, never the coordinates.
+nonisolated struct LogPunch: Decodable, Hashable, Identifiable, Sendable {
+    let id: String
+    let kind: PunchKind
+    let at: Date
+    let source: String
+    let geofence: Geofence
+    let distanceM: Int?
+    let reason: String?
+    let edited: Bool
+
+    enum CodingKeys: String, CodingKey { case id, kind, at, source, geofence, distanceM, reason, edited }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        kind = try c.decode(PunchKind.self, forKey: .kind)
+        at = try c.decode(Date.self, forKey: .at)
+        source = try c.decodeIfPresent(String.self, forKey: .source) ?? "app"
+        geofence = (try? c.decode(Geofence.self, forKey: .geofence)) ?? .unknown
+        distanceM = try c.decodeIfPresent(Int.self, forKey: .distanceM)
+        reason = try c.decodeIfPresent(String.self, forKey: .reason)
+        edited = try c.decodeIfPresent(Bool.self, forKey: .edited) ?? false
+    }
+
+    init(id: String, kind: PunchKind, at: Date, source: String = "app", geofence: Geofence, distanceM: Int?,
+         reason: String? = nil, edited: Bool = false) {
+        self.id = id
+        self.kind = kind
+        self.at = at
+        self.source = source
+        self.geofence = geofence
+        self.distanceM = distanceM
+        self.reason = reason
+        self.edited = edited
+    }
+
+    /// "At the shop", "120 m from the shop", "Added by a manager".
+    var place: String {
+        if source == "manager" { return "Added by a manager" + (reason.map { ": \($0)" } ?? "") }
+        if source == "auto" { return "Clocked out automatically" }
+        switch geofence {
+        case .inside: return "At the shop"
+        case .outside:
+            guard let d = distanceM else { return "Away from the shop" }
+            return d >= 1000 ? String(format: "%.1f km from the shop", Double(d) / 1000) : "\(d) m from the shop"
+        case .unknown: return "Location not checked"
+        }
+    }
+}
+
+nonisolated struct MyPunchesResponse: Decodable, Sendable {
+    let punches: [LogPunch]
+    let me: PanelStaff?
+}
+
+/// One day of the log, oldest punch first, with the worked and break minutes (unpaid breaks).
+nonisolated struct ClockDay: Hashable, Identifiable, Sendable {
+    let day: Date
+    let punches: [LogPunch]
+    let workedMinutes: Int
+    let breakMinutes: Int
+    /// Clocked in and not out yet: the day is still going.
+    var open = false
+    var id: Date { day }
+
+    /// "7 h 30 min worked, 30 min break" or "Still in".
+    var summary: String {
+        if open { return "Still in" }
+        return breakMinutes > 0
+            ? "\(Self.hours(workedMinutes)) worked, \(breakMinutes) min break"
+            : "\(Self.hours(workedMinutes)) worked"
+    }
+
+    static func hours(_ minutes: Int) -> String {
+        let h = minutes / 60, m = minutes % 60
+        if h == 0 { return "\(m) min" }
+        return m == 0 ? "\(h) h" : "\(h) h \(m) min"
+    }
+
+    /// Groups punches (any order) by café day, newest day first.
+    static func days(from punches: [LogPunch], calendar: Calendar) -> [ClockDay] {
+        let groups = Dictionary(grouping: punches) { calendar.startOfDay(for: $0.at) }
+        return groups.keys.sorted(by: >).map { day in
+            let list = groups[day]!.sorted { $0.at < $1.at }
+            var worked = 0.0, rest = 0.0
+            var inAt: Date?, breakAt: Date?
+            for p in list {
+                switch p.kind {
+                case .clockIn: inAt = p.at
+                case .breakStart: breakAt = p.at
+                case .breakEnd:
+                    if let b = breakAt { rest += p.at.timeIntervalSince(b); breakAt = nil }
+                case .clockOut:
+                    if let b = breakAt { rest += p.at.timeIntervalSince(b); breakAt = nil }
+                    if let i = inAt { worked += p.at.timeIntervalSince(i); inAt = nil }
+                }
+            }
+            let breaks = Int(rest / 60)
+            return ClockDay(day: day, punches: list, workedMinutes: max(0, Int(worked / 60) - breaks), breakMinutes: breaks,
+                            open: inAt != nil)
+        }
+    }
+}

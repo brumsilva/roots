@@ -44,6 +44,12 @@ final class ShiftModel {
         }
     }
 
+    /// The buttons to show: none when off the clock on a day without a shift.
+    var actions: [PunchKind] {
+        if state == .off, queued.isEmpty, status?.canClockIn == false { return [] }
+        return next
+    }
+
     var breakMinutes: Int { breakOverride ?? status?.breakMinutes ?? status?.suggestedBreakMinutes ?? 15 }
     var breakStartedAt: Date? {
         if let last = queued.last, last.kind == .breakStart { return last.deviceAt }
@@ -52,6 +58,10 @@ final class ShiftModel {
     var breakEndsAt: Date? { breakStartedAt.map { $0.addingTimeInterval(TimeInterval(breakMinutes * 60)) } }
 
     var locationDenied: Bool { reader.isDenied }
+    /// Changes after every punch, so the log on screen reloads.
+    var lastPunchKey: String {
+        "\(status?.lastPunch?.at.timeIntervalSince1970 ?? 0)-\(queued.count)"
+    }
 
     func load() async {
         await flush()
@@ -73,7 +83,13 @@ final class ShiftModel {
         problem = nil
         defer { busy = nil }
         let tappedAt = Date()
-        let location = await reader.read()
+        // Every tap carries where it was made (owner's rule). No reading, no tap.
+        guard let location = await reader.read() else {
+            problem = reader.isDenied
+                ? "Location is off for Roots. Turn it on in Settings to clock in, take a break or clock out."
+                : "We couldn’t find where you are. Wait a moment and try again."
+            return
+        }
         let minutes = kind == .breakStart ? (status?.suggestedBreakMinutes ?? 15) : nil
         // Same tap, same key, until the server answers (WEB-05): the last punch tells taps apart.
         var operation = operations[kind] ?? PendingOperation()
@@ -82,8 +98,8 @@ final class ShiftModel {
             "queued": "\(queued.count)",
         ]))
         operations[kind] = operation
-        let item = QueuedPunch(kind: kind, key: key, deviceAt: tappedAt, latitude: location?.coordinate.latitude,
-                               longitude: location?.coordinate.longitude, accuracy: location?.horizontalAccuracy,
+        let item = QueuedPunch(kind: kind, key: key, deviceAt: tappedAt, latitude: location.coordinate.latitude,
+                               longitude: location.coordinate.longitude, accuracy: location.horizontalAccuracy,
                                breakMinutes: minutes)
         // Anything already waiting goes first, so the order holds.
         if !queued.isEmpty {

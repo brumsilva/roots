@@ -57,8 +57,11 @@ final class AppModel {
         #endif
         if let role = StaffSessionMarker.role {
             do {
-                _ = try await api.staffToday()
-                phase = .staff(role)
+                // The server knows who this session is; the role saved on the phone can be stale.
+                let today = try await api.staffToday()
+                let current = today.me?.role ?? role
+                StaffSessionMarker.role = current
+                phase = .staff(current)
                 return
             } catch let error as APIError where error.isSignedOut {
                 StaffSessionMarker.role = nil
