@@ -164,6 +164,16 @@ body {
   }
 }
 
+/* The card code under the QR, in groups of four, for the team to type when a scan fails. */
+.code-txt {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  text-align: center;
+  user-select: all;
+}
+
 /* A full-width poster track: each poster is as wide as the screen. */
 .pst {
   flex: 0 0 100%;

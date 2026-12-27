@@ -12,3 +12,16 @@ nonisolated struct BreakActivityAttributes: ActivityAttributes {
 
     var startedAt: Date
 }
+
+nonisolated extension BreakActivityAttributes {
+    /// "3:21pm", "3pm": the app's time style (Format.time), in Dublin time.
+    static func clock(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_IE_POSIX")
+        formatter.timeZone = TimeZone(identifier: "Europe/Dublin")
+        formatter.dateFormat = "h:mma"
+        formatter.amSymbol = "am"
+        formatter.pmSymbol = "pm"
+        return formatter.string(from: date).replacingOccurrences(of: ":00", with: "")
+    }
+}

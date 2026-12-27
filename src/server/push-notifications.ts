@@ -34,7 +34,8 @@ export async function sendStampPush(memberId: string, changes: ProgramChange[]):
   const { title, body } = stampPushCopy(changes);
   const main = changes[0]!;
   const payload = {
-    aps: { alert: { title, body }, sound: "default", category: "ROOTS_STAMP_ADDED" },
+    // mutable-content lets the app's notification extension add the Roots picture (logo and mascot).
+    aps: { alert: { title, body }, sound: "default", category: "ROOTS_STAMP_ADDED", "mutable-content": 1 },
     screen: "loyalty",
     celebrate: true,
     // Added by the design handoff so the app can open the right celebration (03-animacoes.md).

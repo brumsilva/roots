@@ -9,6 +9,7 @@ import { useCustomer } from "./customer-context";
 import { MemberQr } from "./member-qr";
 import { NavCliente } from "./nav-cliente";
 import { WalletButtons } from "./wallet-buttons";
+import { groupedCode } from "@/lib/format";
 
 const CHIP_LABEL: Record<string, string> = { coffee: "Coffee", bowl: "Bowls", sandwich: "Sandwiches" };
 
@@ -64,6 +65,9 @@ export function CardScreen({ initialProgram }: { initialProgram?: string }) {
           <div style={{ textAlign: "center" }}>
             <h1 className="tt">{name}</h1>
             <p className="sm">Pay first, then show this code.</p>
+            <p className="code-txt" aria-label={`Your code, ${profile.member.member_code}`}>
+              {groupedCode(profile.member.member_code)}
+            </p>
           </div>
         </section>
         <div role="group" aria-label="Loyalty card" className="chips" style={{ display: "flex", gap: "8px" }}>

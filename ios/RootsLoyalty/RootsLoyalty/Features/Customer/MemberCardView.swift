@@ -57,6 +57,17 @@ struct MemberCardView: View {
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
                 Text("Pay first, then show this code.").font(RootsFont.small).foregroundStyle(RootsColor.ink)
+                // If the scan fails, the team types this (spaces are ignored at the counter).
+                Text(Format.groupedCode(profile.member.memberCode))
+                    .font(.system(size: 16, weight: .bold, design: .monospaced))
+                    .kerning(0.6)
+                    .foregroundStyle(RootsColor.ink)
+                    .multilineTextAlignment(.center)
+                    .textSelection(.enabled)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(Capsule().fill(RootsColor.surface))
+                    .accessibilityLabel("Your code: \(profile.member.memberCode.map(String.init).joined(separator: " "))")
             }
             .padding(.top, 24)
             .padding(.bottom, 14)

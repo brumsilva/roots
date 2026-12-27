@@ -12,6 +12,7 @@ import { lookFor, rewardWord } from "@/lib/program-look";
 import type { Member, ProgramBalance, Promotion } from "@/lib/types";
 import Link from "next/link";
 import { WebHeader } from "./web-header";
+import { groupedCode } from "@/lib/format";
 
 const LABEL: Record<string, string> = { coffee: "Coffee club", bowl: "Bowls", sandwich: "Sandwiches" };
 
@@ -104,6 +105,9 @@ export function WebCard({ initial, promotions }: { initial: Member; promotions: 
               >
                 <MemberQr code={member.member_code} size={220} label="Your Roots code. Show it at the counter." />
                 <p className="sm">Pay first, then show this code.</p>
+                <p className="code-txt" aria-label={`Your code, ${member.member_code}`}>
+                  {groupedCode(member.member_code)}
+                </p>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between" }}>
                 <span className="st">{LABEL[main.id] ?? main.name}</span>

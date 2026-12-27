@@ -11,8 +11,9 @@ nonisolated enum BreakTimer {
     private static let ids = ["\(prefix)almost", "\(prefix)over"]
 
     static func start(startedAt: Date, endsAt: Date, minutes: Int) async {
-        await scheduleReminders(endsAt: endsAt, minutes: minutes)
+        // The countdown first: it needs no permission, and asking for notifications must not hold it up.
         await startActivity(startedAt: startedAt, endsAt: endsAt, minutes: minutes)
+        await scheduleReminders(endsAt: endsAt, minutes: minutes)
     }
 
     static func stop() async {
@@ -41,6 +42,10 @@ nonisolated enum BreakTimer {
     private static func scheduleReminders(endsAt: Date, minutes: Int) async {
         let center = UNUserNotificationCenter.current()
         let settings = await center.notificationSettings()
+        #if DEBUG
+        // Simulator screenshots: the system prompt would cover the Dynamic Island.
+        if ProcessInfo.processInfo.environment["ROOTS_DEBUG_NO_ASK"] == "1" { return }
+        #endif
         if settings.authorizationStatus == .notDetermined {
             _ = try? await center.requestAuthorization(options: [.alert, .sound, .badge])
         }
@@ -63,6 +68,7 @@ nonisolated enum BreakTimer {
         content.sound = .default
         content.interruptionLevel = .timeSensitive
         content.threadIdentifier = "roots.break"
+        if let art = NotificationArt.attachment(.breakTime) { content.attachments = [art] }
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, seconds), repeats: false)
         try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
     }
