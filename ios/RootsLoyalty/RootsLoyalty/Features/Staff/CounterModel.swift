@@ -46,7 +46,8 @@ final class CounterModel {
     // MARK: Scan
 
     func find(_ scanned: String) async {
-        let trimmed = scanned.trimmingCharacters(in: .whitespacesAndNewlines)
+        // The card shows the code in groups of four; the spaces aren't part of it.
+        let trimmed = scanned.components(separatedBy: .whitespacesAndNewlines).joined()
         guard !trimmed.isEmpty, !looking else { return }
         looking = true
         notFound = false

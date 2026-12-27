@@ -194,6 +194,20 @@ struct ClockTests {
         #expect(ShiftView.hours(120) == "2 h")
     }
 
+    @Test func cardCodeReadsInGroupsOfFour() {
+        #expect(Format.groupedCode("BEdXjlUN4tvl32a4WVdu") == "BEdX jlUN 4tvl 32a4 WVdu")
+        #expect(Format.groupedCode("abcdef") == "abcd ef")
+        #expect(BreakActivityAttributes.clock(ISO8601DateFormatter().date(from: "2026-12-27T15:21:00Z")!) == "3:21pm")
+        #expect(BreakActivityAttributes.clock(ISO8601DateFormatter().date(from: "2026-07-01T14:00:00Z")!) == "3pm")
+    }
+
+    @Test func notificationPictureHasTheRootsLook() throws {
+        let image = NotificationArt.image(.breakTime)
+        #expect(image.size == CGSize(width: 900, height: 600))
+        let attachment = try #require(NotificationArt.attachment(.stamp))
+        #expect(attachment.identifier == "roots-art")
+    }
+
     @Test func breakAttributesRoundTrip() throws {
         let state = BreakActivityAttributes.ContentState(endsAt: Date(timeIntervalSince1970: 1_800_000_000), minutes: 30)
         let data = try JSONEncoder().encode(state)

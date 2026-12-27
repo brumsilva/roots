@@ -54,6 +54,15 @@ nonisolated enum Format {
         formatter.dateFormat = "EEEE d MMMM"
         return formatter
     }()
+    /// "BEdX jlUN 4tvl 32a4 WVdu": the card code in groups of four, easy to read out and type.
+    nonisolated static func groupedCode(_ code: String) -> String {
+        stride(from: 0, to: code.count, by: 4).map { start -> String in
+            let from = code.index(code.startIndex, offsetBy: start)
+            let to = code.index(from, offsetBy: min(4, code.count - start))
+            return String(code[from..<to])
+        }.joined(separator: " ")
+    }
+
     /// "Tuesday 15 December"
     nonisolated static func longDay(_ date: Date) -> String { longDayFormatter.string(from: date) }
     private nonisolated static let weekdayDayFormatter = formatter("EEE d MMM")

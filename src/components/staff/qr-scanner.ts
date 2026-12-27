@@ -34,5 +34,6 @@ export async function createQrDetector(): Promise<Detector | null> {
 export function codeFromScan(raw: string): string {
   const value = raw.trim();
   const match = /\/card\/([\w-]+)/.exec(value);
-  return match?.[1] ?? value;
+  // The card shows the code in groups of four ("BEdX jlUN 4tvl"); the spaces aren't part of it.
+  return match?.[1] ?? value.replace(/\s+/g, "");
 }

@@ -74,3 +74,8 @@ export function lastVisit(iso: string | null, now = new Date()): string {
 
 /** "14 Dec, 8:41am" */
 export const dateAndClock = (iso: string) => `${shortDate(iso)}, ${clock(iso)}`;
+
+/** "BEdX jlUN 4tvl 32a4 WVdu": the card code in groups of four, easy to read out and type. */
+export function groupedCode(code: string): string {
+  return code.replace(/(.{4})(?=.)/g, "$1 ");
+}
