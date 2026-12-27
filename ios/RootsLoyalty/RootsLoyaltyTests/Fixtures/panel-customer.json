@@ -1,0 +1,119 @@
+{
+ "member": {
+  "id": "0f99542c-8ee6-46da-863b-c26851c77732",
+  "member_code": "BEdXjlUN4tvl32a4WVduW71Cda0B3wB4",
+  "created_at": "2026-12-22T19:27:13.352Z",
+  "location_opt_in": false,
+  "card_push_opt_in": true,
+  "marketing_opt_in": true,
+  "balance": 3,
+  "rewardStamps": 10,
+  "programs": [
+   {
+    "id": "coffee",
+    "name": "Coffee",
+    "itemName": "coffee",
+    "reward": "1 regular coffee, free",
+    "stampsRequired": 10,
+    "color": "blush",
+    "balance": 3,
+    "redeemed": 1,
+    "ready": 0,
+    "progress": 3
+   },
+   {
+    "id": "bowl",
+    "name": "Bowls",
+    "itemName": "açaí bowl",
+    "reward": "1 small açaí, free",
+    "stampsRequired": 7,
+    "color": "berry",
+    "balance": 4,
+    "redeemed": 0,
+    "ready": 0,
+    "progress": 4
+   },
+   {
+    "id": "sandwich",
+    "name": "Sandwiches",
+    "itemName": "sandwich",
+    "reward": "1 small açaí, free",
+    "stampsRequired": 6,
+    "color": "peach",
+    "balance": 1,
+    "redeemed": 0,
+    "ready": 0,
+    "progress": 1
+   }
+  ]
+ },
+ "account": {
+  "first_name": "Marina",
+  "last_name": "Souza",
+  "email": "fixture.1797967632906@example.test",
+  "phone": "+353871234567"
+ },
+ "history": [
+  {
+   "id": "9bac2d91-e9ec-4327-85f2-daa805b74683",
+   "event_type": "purchase",
+   "stamps_delta": 1,
+   "note": "1 × sandwich from the counter",
+   "created_at": "2026-12-22T21:59:54.157Z",
+   "program_id": "sandwich",
+   "staff_name": "Bruno",
+   "balance_after": 1
+  },
+  {
+   "id": "dcfb1499-0415-4e39-ac83-0178dc2e4d1e",
+   "event_type": "purchase",
+   "stamps_delta": 1,
+   "note": "1 × açaí bowl from the counter",
+   "created_at": "2026-12-22T21:59:36.846Z",
+   "program_id": "bowl",
+   "staff_name": "Bruno",
+   "balance_after": 4
+  },
+  {
+   "id": "7c50bf50-0c40-4880-81bf-2e3cc1a2f125",
+   "event_type": "purchase",
+   "stamps_delta": 1,
+   "note": "1 × coffee from the counter",
+   "created_at": "2026-12-22T21:59:19.510Z",
+   "program_id": "coffee",
+   "staff_name": "Bruno",
+   "balance_after": 3
+  },
+  {
+   "id": "4c617bb4-a456-4189-b090-cf0ba4f51f27",
+   "event_type": "purchase",
+   "stamps_delta": 1,
+   "note": "1 × açaí bowl from the counter",
+   "created_at": "2026-12-22T21:50:29.353Z",
+   "program_id": "bowl",
+   "staff_name": "Bruno",
+   "balance_after": 3
+  },
+  {
+   "id": "f80870cf-25ba-4eac-8b87-1a7509064691",
+   "event_type": "redemption",
+   "stamps_delta": -10,
+   "note": "Redeemed: 1 regular coffee, free",
+   "created_at": "2026-12-22T19:27:14.390Z",
+   "program_id": "coffee",
+   "staff_name": "Bruno",
+   "balance_after": 2
+  },
+  {
+   "id": "9555caee-89d1-428d-a5cc-a1e95493de95",
+   "event_type": "purchase",
+   "stamps_delta": 3,
+   "note": "3 × coffee from the counter",
+   "created_at": "2026-12-22T19:27:14.230Z",
+   "program_id": "coffee",
+   "staff_name": "Bruno",
+   "balance_after": 12
+  }
+ ],
+ "wallet": null
+}

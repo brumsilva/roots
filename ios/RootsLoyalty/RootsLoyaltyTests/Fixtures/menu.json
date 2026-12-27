@@ -1,0 +1,86 @@
+{
+  "products": [
+    {
+      "id": "8576fa64-4ead-4fa1-82e2-702f5363aab5",
+      "slug": "house-acai",
+      "name": "House açaí",
+      "summary": "Kiwi, strawberry, blueberry, granola",
+      "description": "Frozen açaí, kiwi, strawberry, blueberry and our own granola.",
+      "priceCents": 990,
+      "programId": "bowl",
+      "imageUrl": "/photos/house-acai.jpg",
+      "photoAlt": "House açaí",
+      "onMenu": true,
+      "soldOut": false,
+      "allergens": [
+        "milk"
+      ],
+      "updatedAt": "2026-12-17T08:53:58.737Z",
+      "updatedBy": "Júlia"
+    },
+    {
+      "id": "72c315bb-9c26-450b-857d-9e4a6d50529b",
+      "slug": "latte",
+      "name": "Latte",
+      "summary": "Double espresso, your choice of milk",
+      "description": "A double espresso with steamed milk. Ask for oat, soya or regular.",
+      "priceCents": 450,
+      "programId": "coffee",
+      "imageUrl": "/photos/latte.jpg",
+      "photoAlt": "Latte with leaf latte art",
+      "onMenu": true,
+      "soldOut": false,
+      "allergens": [],
+      "updatedAt": "2026-12-17T00:27:22.752Z",
+      "updatedBy": null
+    },
+    {
+      "id": "82bc53d2-6f62-45b2-b897-d7bb93a09fcb",
+      "slug": "granola-bowl",
+      "name": "Granola bowl",
+      "summary": "Blackberry, banana, strawberry",
+      "description": "Our own granola with blackberry, banana and strawberry.",
+      "priceCents": 990,
+      "programId": "bowl",
+      "imageUrl": "/photos/granola-bowl.jpg",
+      "photoAlt": "Granola bowl with blackberries, banana and strawberries",
+      "onMenu": true,
+      "soldOut": false,
+      "allergens": [],
+      "updatedAt": "2026-12-17T00:27:22.752Z",
+      "updatedBy": null
+    },
+    {
+      "id": "dd670c11-203f-481c-9de0-fc68b1480e7a",
+      "slug": "hot-sandwich",
+      "name": "Hot sandwich",
+      "summary": "Baked fresh, made to go",
+      "description": "Baked fresh every morning and made to go.",
+      "priceCents": 1200,
+      "programId": "sandwich",
+      "imageUrl": "/photos/hot-sandwich.jpg",
+      "photoAlt": "Toasted sandwich cut in half",
+      "onMenu": true,
+      "soldOut": true,
+      "allergens": [],
+      "updatedAt": "2026-12-17T00:27:22.752Z",
+      "updatedBy": null
+    },
+    {
+      "id": "bd962774-0fb2-4d2e-bfed-18ca004dea1f",
+      "slug": "banana-acai",
+      "name": "Banana açaí",
+      "summary": "Almond, goji, blueberry",
+      "description": "Frozen açaí with banana, almond, goji and blueberry.",
+      "priceCents": 990,
+      "programId": "bowl",
+      "imageUrl": "/photos/banana-acai.jpg",
+      "photoAlt": "Açaí bowl with banana, almond, goji and blueberry",
+      "onMenu": true,
+      "soldOut": false,
+      "allergens": [],
+      "updatedAt": "2026-12-17T00:27:22.752Z",
+      "updatedBy": null
+    }
+  ]
+}

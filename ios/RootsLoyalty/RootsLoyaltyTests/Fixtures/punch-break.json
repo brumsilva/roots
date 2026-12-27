@@ -1,0 +1,45 @@
+{
+    "status": {
+        "state": "break",
+        "next": [
+            "break_end",
+            "clock_out"
+        ],
+        "clockedInAt": "2026-12-23T15:21:34.000Z",
+        "breakStartedAt": "2026-12-23T15:51:51.867Z",
+        "breakMinutes": 15,
+        "breakEndsAt": "2026-12-23T16:06:51.867Z",
+        "workedMinutes": 2,
+        "breakTakenMinutes": 28,
+        "suggestedBreakMinutes": 15,
+        "lastPunch": {
+            "kind": "break_start",
+            "at": "2026-12-23T15:51:51.867Z",
+            "geofence": "inside",
+            "distanceM": 13
+        },
+        "shift": {
+            "id": "6c4a7eca-f7d8-44a9-bacf-f36d22cf15ce",
+            "startsAt": "2026-12-23T14:00:00.000Z",
+            "endsAt": "2026-12-23T22:00:00.000Z",
+            "role": "owner",
+            "crew": [
+                {
+                    "staffId": "487593bd-b8a4-40d9-9e35-9049498f70d2",
+                    "who": "Ana C.",
+                    "role": "barista",
+                    "startsAt": "2026-12-23T12:00:00.000Z",
+                    "endsAt": "2026-12-23T20:00:00.000Z"
+                }
+            ],
+            "workedMinutes": 2
+        },
+        "shop": {
+            "name": "Drury Street",
+            "hasLocation": true,
+            "radiusM": 150
+        }
+    },
+    "geofence": "inside",
+    "distanceM": 13
+}
