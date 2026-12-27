@@ -64,11 +64,16 @@ struct StaffSignInView: View {
 }
 
 enum StaffTab: String, CaseIterable {
-    case scan, tasks, stock, panel, shift
+    case scan, tasks, stock, panel, shift, more
 
-    /// Baristas keep the counter; owners and managers also get the panel (spec §5.2).
+    /// Everyone keeps the counter. Managers and owners get the panel. The time clock (Shift) is for
+    /// the people on the rota, managers and baristas; owners get More instead.
     static func tabs(for role: StaffRole) -> [StaffTab] {
-        role.canAdjust ? allCases : allCases.filter { $0 != .panel }
+        switch role {
+        case .owner: [.scan, .tasks, .stock, .panel, .more]
+        case .manager: [.scan, .tasks, .stock, .panel, .shift]
+        case .barista: [.scan, .tasks, .stock, .shift]
+        }
     }
 
     var title: String { rawValue.capitalizedFirst }
@@ -79,6 +84,7 @@ enum StaffTab: String, CaseIterable {
         case .stock: "shippingbox"
         case .panel: "square.grid.2x2"
         case .shift: "clock"
+        case .more: "ellipsis"
         }
     }
 }
@@ -102,6 +108,7 @@ struct StaffPortalView: View {
                 case .stock: NavigationStack { StockView() }
                 case .panel: PanelTab(role: role)
                 case .shift: NavigationStack { ShiftView(role: role) }
+                case .more: NavigationStack { MoreView(role: role) }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -530,5 +537,32 @@ struct DeliveryView: View {
             let failure = APIError.from(error)
             self.error = failure.isRejection ? failure.errorDescription : Copy.noAnswer
         }
+    }
+}
+
+// MARK: - More (BalcaoMais), for owners: who's on, what I recorded, offers. No time clock.
+
+struct MoreView: View {
+    @Environment(AppModel.self) private var model
+    let role: StaffRole
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                PosterHeader(field: RootsColor.berry, text: RootsColor.onBerry, title: "More", line: "\(role.label) at Roots",
+                             pose: .zen, mascotColor: RootsColor.peach, mascotHeight: 96, motion: .float) {
+                    Wordmark(color: RootsColor.onBerry, height: 30)
+                }
+                VStack(alignment: .leading, spacing: 18) {
+                    TeamTodaySections(role: role)
+                    Button("Sign out") { Task { await model.exitStaff() } }.buttonStyle(.rootsSecondary)
+                }
+                .foregroundStyle(RootsColor.ink)
+                .padding(.horizontal, RootsSpace.margin)
+                TabBarSpacer()
+            }
+        }
+        .rootsScreen()
+        .toolbar(.hidden, for: .navigationBar)
     }
 }

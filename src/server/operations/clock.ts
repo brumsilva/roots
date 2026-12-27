@@ -79,14 +79,35 @@ export type ClockStatus = {
   /** What "Start break" would set the timer to now. */
   suggestedBreakMinutes: 15 | 30;
   lastPunch: { kind: PunchKind; at: string; geofence: Geofence; distanceM: number | null } | null;
+  /** False when off the clock and not on the rota today. */
+  canClockIn: boolean;
   shift: MyShift | null;
   shop: { name: string; hasLocation: boolean; radiusM: number };
 };
 
+/**
+ * The shift that allows a clock-in at `at`: one running then, or one that starts on the same café
+ * day (Europe/Dublin). No shift that day, no clock-in (owner's rule, CLK-RF-05).
+ */
+async function shiftOnDay(staffId: string, at: string, db: Db): Promise<{ id: string } | null> {
+  const { CAFE_TIME_ZONE: tz } = env();
+  const row = await queryOne<{ id: string }>(
+    `SELECT id FROM shifts
+      WHERE staff_id = $1
+        AND ((starts_at <= $2 AND ends_at > $2)
+             OR (starts_at AT TIME ZONE $3)::date = ($2::timestamptz AT TIME ZONE $3)::date)
+      ORDER BY (starts_at <= $2 AND ends_at > $2) DESC, abs(extract(epoch FROM starts_at - $2::timestamptz))
+      LIMIT 1`,
+    [staffId, at, tz],
+    db,
+  );
+  return row ?? null;
+}
+
 /** Where one person stands now, with today's (or the next) shift and who is on it (CLK-API-01). */
 export async function clockStatus(staffId: string, db: Db = pool()): Promise<ClockStatus> {
   const since = new Date(Date.now() - 36 * 3600_000).toISOString();
-  const [punches, place, shifts] = await Promise.all([
+  const [punches, place, shifts, rota] = await Promise.all([
     punchesFor(staffId, since, db),
     shop(db),
     myShifts(
@@ -95,6 +116,7 @@ export async function clockStatus(staffId: string, db: Db = pool()): Promise<Clo
       new Date(Date.now() + 36 * 3600_000).toISOString(),
       db,
     ),
+    shiftOnDay(staffId, new Date().toISOString(), db),
   ]);
   const sessions = sessionsFrom(punches);
   const open = sessions.at(-1)?.flags.open ? sessions.at(-1)! : null;
@@ -127,6 +149,8 @@ export async function clockStatus(staffId: string, db: Db = pool()): Promise<Clo
       breakTakenMinutes: taken,
     }),
     lastPunch: last ? { kind: last.kind, at: last.at, geofence: last.geofence, distanceM: last.distanceM } : null,
+    // Off the clock with no shift today: the app says why instead of showing "Clock in".
+    canClockIn: state !== "off" || rota !== null,
     shift,
     shop: { name: place.name, hasLocation: place.lat !== null, radiusM: place.radiusM },
   };
@@ -170,6 +194,11 @@ export async function punch(
         if (seen.staffId !== input.staffId || seen.kind !== input.kind) throw new DomainError("IDEMPOTENCY_CONFLICT");
         return { geofence: seen.geofence, distanceM: seen.distanceM };
       }
+    }
+
+    // Every tap carries where it was made (owner's rule): no reading, no record.
+    if (typeof input.latitude !== "number" || typeof input.longitude !== "number") {
+      throw new DomainError("LOCATION_REQUIRED");
     }
 
     await closeStale(tx, input.staffId);
@@ -218,20 +247,15 @@ export async function punch(
       place.lat !== null && place.lng !== null ? { lat: place.lat, lng: place.lng, radiusM: place.radiusM } : null,
       reading,
     );
-    // Breaks keep only "at the shop or not": no coordinates during someone's break (§6.2).
-    const keepCoordinates = reading && (input.kind === "clock_in" || input.kind === "clock_out");
+    // Every punch keeps its reading, breaks included (owner's rule; cleared after the retention period).
+    const keepCoordinates = reading !== null;
 
-    const shiftId =
-      input.kind === "clock_in"
-        ? ((
-            await queryOne<{ id: string }>(
-              `SELECT id FROM shifts WHERE staff_id = $1 AND starts_at - interval '2 hours' <= $2 AND ends_at >= $2
-                ORDER BY abs(extract(epoch FROM starts_at - $2::timestamptz)) LIMIT 1`,
-              [input.staffId, at],
-              tx,
-            )
-          )?.id ?? null)
-        : (open?.shiftId ?? null);
+    let shiftId = open?.shiftId ?? null;
+    if (input.kind === "clock_in") {
+      const rota = await shiftOnDay(input.staffId, at, tx);
+      if (!rota) throw new DomainError("NO_SHIFT_TODAY");
+      shiftId = rota.id;
+    }
 
     let breakMinutes: 15 | 30 | null = null;
     if (input.kind === "break_start") {
@@ -404,7 +428,8 @@ export async function myPunches(staffId: string, from: string, to: string, db: D
   return query<Punch>(
     `SELECT ${PUNCH_COLUMNS} FROM time_punches p
       WHERE p.staff_id = $1 AND p.at >= $2 AND p.at < $3 AND ${EFFECTIVE}
-      ORDER BY p.at DESC`,
+      ORDER BY p.at DESC
+      LIMIT 5000`,
     [staffId, from, to],
     db,
   );

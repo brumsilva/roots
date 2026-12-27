@@ -407,6 +407,18 @@ nonisolated struct StaffToday: Decodable, Sendable {
     let onShift: [OnShift]
     let recorded: [RecordedToday]
     let offers: [Promotion]
+    /// Who the session belongs to. Optional: older servers don't send it (AG-06).
+    let me: PanelStaff?
+
+    enum CodingKeys: String, CodingKey { case onShift, recorded, offers, me }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        onShift = try c.decode([OnShift].self, forKey: .onShift)
+        recorded = try c.decode([RecordedToday].self, forKey: .recorded)
+        offers = try c.decode([Promotion].self, forKey: .offers)
+        me = try? c.decodeIfPresent(PanelStaff.self, forKey: .me)
+    }
 }
 
 nonisolated struct StaffTask: Decodable, Hashable, Identifiable, Sendable {
